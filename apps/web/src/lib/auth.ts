@@ -22,6 +22,8 @@ function create() {
       schema: { user, session, account, verification },
     }),
     emailAndPassword: { enabled: true, minPasswordLength: 6 },
+    // The owner stays signed in for 60 days.
+    session: { expiresIn: 60 * 24 * 60 * 60 },
     // Sign-in, setup and password changes run only through our Server
     // Actions, which limit wrong tries. The public endpoints would skip that
     // limit, so they're off.
@@ -73,6 +75,9 @@ export async function hasOwner() {
 // The signed-in owner, or a redirect to the sign-in page. Every admin page and
 // admin Server Action starts with this; hiding a button is not a guard.
 export async function requireAdmin() {
+  // For real visits only. Next.js also prepares pages ahead of time, and the
+  // sign-in and the due dates need the real clock.
+  await connection();
   // Read the request first: it waits for a visitor, so the build never
   // sets up sign-in (it has no secrets).
   const requestHeaders = await headers();

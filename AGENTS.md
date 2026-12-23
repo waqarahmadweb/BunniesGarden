@@ -55,6 +55,10 @@ These are the business rules. Code follows them; change them here first.
 - A sold rabbit keeps its sold date and final price, for the sales history.
 - A rabbit's page names its parents when they are ours, also when a parent
   is a pet.
+- Health facts (vaccinated, dewormed, litter trained) show only when true.
+  Nothing is said about the rest.
+- A sold rabbit's page stays up, says "Sold" and leads to similar rabbits.
+- Reviews are real buyers' words, entered by the owner. Never made up.
 - The shop shows only rabbits that are for sale. Reserved ones show with a
   "Reserved" mark and can't be picked.
 
@@ -73,6 +77,8 @@ These are the business rules. Code follows them; change them here first.
 
 ### Buying
 
+- A buyer can order a baby from a litter before it is listed. It has no price
+  yet; the owner agrees on it.
 - Two ways only: an **order form** and a **WhatsApp button**. No online
   payment.
 - An order is a request. The owner confirms it in the admin, which marks the
@@ -86,6 +92,8 @@ These are the business rules. Code follows them; change them here first.
 - **Two kinds of task:** room tasks (for all rabbits, for example cleaning
   the room) and rabbit tasks (one rabbit, for example nail trim, scabies
   check, grooming, play time).
+- Rabbit tasks are for **pets** only. When a pet is put up for sale its tasks
+  rest, and come back if it becomes a pet again.
 - Each task repeats every N days (7, 10, 15, 30, or any number).
 - **Done** saves the date and an optional note. The next due date is the
   last done date plus N days.

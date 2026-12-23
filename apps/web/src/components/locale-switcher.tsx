@@ -4,11 +4,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { GlobeIcon } from '@/components/ui/icons';
 import { Link, usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { cn } from '@/lib/cn';
 
-// Links to the same page in every other language. `big`: a button with a
-// globe, for the admin.
-export function LocaleSwitcher({ big = false }: { big?: boolean }) {
+// A button with a globe to the same page in every other language.
+export function LocaleSwitcher() {
   const t = useTranslations('LocaleSwitcher');
   const current = useLocale();
   const pathname = usePathname();
@@ -23,14 +21,9 @@ export function LocaleSwitcher({ big = false }: { big?: boolean }) {
             href={pathname}
             locale={locale}
             lang={locale}
-            className={cn(
-              'text-ink',
-              big
-                ? 'inline-flex min-h-11 items-center gap-2 rounded-full bg-chip px-4 text-body font-bold'
-                : 'text-small underline-offset-4 hover:underline',
-            )}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-chip px-4 text-body font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-meadow"
           >
-            {big && <GlobeIcon className="size-5" />}
+            <GlobeIcon className="size-5" />
             {/* Each language's own name ("اردو"), from the browser's Intl data. */}
             {new Intl.DisplayNames([locale], { type: 'language' }).of(locale)}
           </Link>

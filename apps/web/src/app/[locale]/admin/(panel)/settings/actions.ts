@@ -25,6 +25,10 @@ export async function saveSettings(
     String(data.get(key) ?? '')
       .trim()
       .slice(0, 200);
+  const long = (key: string) =>
+    String(data.get(key) ?? '')
+      .trim()
+      .slice(0, 800);
   const whatsapp = toWhatsappNumber(text('whatsapp'));
   const links = {
     instagram: text('instagram'),
@@ -41,7 +45,13 @@ export async function saveSettings(
   if (!whatsapp || Object.keys(errors).length > 0)
     return { ...previous, errors };
 
-  const values = { whatsapp, city: text('city'), ...links };
+  const values = {
+    whatsapp,
+    city: text('city'),
+    ...links,
+    deliveryEn: long('deliveryEn'),
+    deliveryUr: long('deliveryUr'),
+  };
   await db()
     .insert(settings)
     .values({ id: 1, ...values })

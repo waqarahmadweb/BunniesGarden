@@ -28,6 +28,15 @@ export const filePalette: Palette = {
   nose: '#e07a2e',
 };
 
+// The admin's app icon: a white rabbit on the green.
+export const adminPalette: Palette = {
+  ground: filePalette.rabbit,
+  rabbit: '#ffffff',
+  inner: filePalette.inner,
+  eye: filePalette.rabbit,
+  nose: filePalette.nose,
+};
+
 export function logoSvg(colors: Palette, { ground = true } = {}) {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',

@@ -1,5 +1,5 @@
 import 'server-only';
-import { asc, desc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
+import { asc, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { careLogs, careTasks, rabbits } from '@/db/schema';
 import { careDue, statusOrder } from '@/lib/care';
@@ -19,8 +19,9 @@ export async function careList(today: string) {
     })
     .from(careTasks)
     .leftJoin(rabbits, eq(careTasks.rabbitId, rabbits.id))
-    // A sold rabbit lives elsewhere: its tasks rest, history and all.
-    .where(or(isNull(careTasks.rabbitId), ne(rabbits.status, 'sold')));
+    // Only the room and pets. The tasks of a rabbit put up for sale rest,
+    // history and all, and come back if it becomes a pet again.
+    .where(or(isNull(careTasks.rabbitId), eq(rabbits.status, 'pet')));
 
   const logs =
     tasks.length > 0
@@ -51,11 +52,11 @@ export async function careList(today: string) {
 
 export type CareItem = Awaited<ReturnType<typeof careList>>[number];
 
-// Rabbits a task can be for: all that still live here, by name.
+// Rabbits a task can be for: the pets, by name.
 export async function careRabbits() {
   return db()
     .select({ id: rabbits.id, name: rabbits.name, status: rabbits.status })
     .from(rabbits)
-    .where(ne(rabbits.status, 'sold'))
+    .where(eq(rabbits.status, 'pet'))
     .orderBy(asc(rabbits.name));
 }

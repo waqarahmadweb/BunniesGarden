@@ -14,6 +14,7 @@ type Option = { value: string; label: string };
 export type OrderOptions = {
   rabbits: Option[];
   pairs: Option[];
+  litters: Option[];
   boys: Option[];
   girls: Option[];
 };
@@ -44,16 +45,18 @@ export function OrderForm({
   });
 
   // Links from rabbit and pair pages fill in what to order:
-  // ?rabbit=<slug>, ?pair=<id>, or ?boy=<slug>&girl=<slug>.
+  // ?rabbit=<slug>, ?pair=<id>, ?litter=<id>, or ?boy=<slug>&girl=<slug>.
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const rabbit = query.get('rabbit');
     const pair = query.get('pair');
+    const litter = query.get('litter');
     const boy = query.get('boy');
     const girl = query.get('girl');
     setValues((current) => {
       if (rabbit) return { ...current, item: `rabbit:${rabbit}` };
       if (pair) return { ...current, item: `pair:${pair}` };
+      if (litter) return { ...current, item: `litter:${litter}` };
       if (boy || girl) {
         return { ...current, item: 'custom', boy: boy ?? '', girl: girl ?? '' };
       }
@@ -153,6 +156,15 @@ export function OrderForm({
               </option>
             ))}
           </optgroup>
+          {options.litters.length > 0 && (
+            <optgroup label={t('groupLitters')}>
+              {options.litters.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <option value="custom">{t('custom')}</option>
           <option value="unsure">{t('notSure')}</option>
         </select>
@@ -263,6 +275,12 @@ export function OrderForm({
         {pending && <SpinnerIcon className="size-5" />}
         {pending ? t('sending') : t('send')}
       </button>
+      <p className="text-small text-muted">
+        {t('privacy')}{' '}
+        <Link href="/privacy" className="font-bold underline">
+          {t('privacyLink')}
+        </Link>
+      </p>
     </form>
   );
 }

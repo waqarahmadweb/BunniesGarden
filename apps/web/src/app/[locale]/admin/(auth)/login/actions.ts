@@ -43,5 +43,5 @@ export async function signIn(
     throw error;
   }
   await signInLimit.clear(key);
-  return redirect({ href: '/admin/rabbits', locale: localeOf(data) });
+  return redirect({ href: '/admin/overview', locale: localeOf(data) });
 }

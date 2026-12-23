@@ -73,6 +73,15 @@ export default async function OrderPage({
                 {t('taken')}
               </p>
             )}
+            {order.litterId && (
+              <Link
+                href={`/admin/litters/${order.litterId}`}
+                className="inline-flex items-center gap-2 self-start text-body font-bold text-brand"
+              >
+                {t('seeLitter')}
+                <ArrowIcon className="size-4" />
+              </Link>
+            )}
             {order.rabbits.length > 0 && (
               <ul className="flex flex-col divide-y divide-border">
                 {order.rabbits.map((rabbit) => (

@@ -69,6 +69,10 @@ export const rabbits = pgTable('rabbits', {
   // Coat colour for the drawing shown until photos are uploaded.
   coat: text('coat').notNull().default('#d9b48f'),
   photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+  // What buyers ask about first. The page names only what is true.
+  vaccinated: boolean('vaccinated').notNull().default(false),
+  dewormed: boolean('dewormed').notNull().default(false),
+  litterTrained: boolean('litter_trained').notNull().default(false),
   // Parents, when they are our own rabbits.
   motherId: uuid('mother_id').references((): AnyPgColumn => rabbits.id, {
     onDelete: 'set null',
@@ -143,6 +147,10 @@ export const orders = pgTable('orders', {
   girlId: uuid('girl_id').references(() => rabbits.id, {
     onDelete: 'set null',
   }),
+  // A baby asked for from a litter on the way.
+  litterId: uuid('litter_id').references(() => litters.id, {
+    onDelete: 'set null',
+  }),
   name: text('name').notNull(),
   phone: text('phone').notNull(),
   city: text('city').notNull(),
@@ -171,10 +179,8 @@ export const guides = pgTable('guides', {
   summaryEn: text('summary_en').notNull().default(''),
   summaryUr: text('summary_ur').notNull().default(''),
   minutes: integer('minutes').notNull().default(5),
-  // A YouTube video id; null until the video is filmed.
+  // A YouTube video id; null when the guide has no video.
   videoId: text('video_id'),
-  // A video is planned: shows the "With video" tag before it is ready.
-  hasVideo: boolean('has_video').notNull().default(false),
   sections: jsonb('sections').$type<GuideSection[]>().notNull().default([]),
   // Order in lists: lower first.
   position: integer('position').notNull().default(0),
@@ -197,7 +203,35 @@ export const settings = pgTable('settings', {
   facebook: text('facebook').notNull().default(''),
   youtube: text('youtube').notNull().default(''),
   theme: jsonb('theme').$type<SiteTheme>(),
+  // Where, how and for how much rabbits are sent. Empty hides it.
+  deliveryEn: text('delivery_en').notNull().default(''),
+  deliveryUr: text('delivery_ur').notNull().default(''),
   ...timestamps,
+});
+
+// What real buyers said, written in by the owner.
+export const reviews = pgTable('reviews', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  city: text('city').notNull().default(''),
+  stars: integer('stars').notNull().default(5),
+  textEn: text('text_en').notNull(),
+  textUr: text('text_ur').notNull().default(''),
+  photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+  published: boolean('published').notNull().default(true),
+  ...timestamps,
+});
+
+// Buyers waiting for a breed: "tell me when you have one".
+export const breedAlerts = pgTable('breed_alerts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  // A breed's name, or empty for any.
+  breed: text('breed').notNull().default(''),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  // Set once the owner has told them.
+  answeredAt: timestamp('answered_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 // ---- Care to-do list (admin only) -----------------------------------------

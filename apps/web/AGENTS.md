@@ -36,6 +36,8 @@ src/
         pairs/           ready-made pairs and the pair builder
         pairs/[slug]/    one ready-made pair's page, with its loading skeleton
         order/           the order form and its server action
+        privacy/         what the site keeps about visitors
+        coming-soon/     litters on the way; [slug]/ one litter's page
         about/, contact/ about me; contact ways and questions people ask
         guides/          care guides list; guides/[slug]/ one guide with its video
       admin/
@@ -47,6 +49,8 @@ src/
           pairs/         ready-made pairs list, new/, [id]/ edit with photos
           litters/       Coming soon litters list, new/, [id]/ edit with photos,
                          [id]/list/ turns the babies into rabbits
+          waiting/       buyers who asked for a breed
+          reviews/       what buyers said: list, new/, [id]/ edit
           guides/        care guides list, new/, [id]/ edit with its parts
           account/       the owner's email and password change
           orders/        orders list with filters and pages; [id]/ one order: confirm,
@@ -57,6 +61,8 @@ src/
     global-error.tsx     last resort when the root layout fails
     icon.tsx             site icon; apple-icon.tsx for phones
     opengraph-image.tsx  link preview picture
+    shop.webmanifest/, admin.webmanifest/, app-icons/
+                         the site as two installable apps (src/lib/web-app.ts)
     sitemap.ts, robots.ts  for search engines
   config/
     site.ts              brand name, currency, time zone

@@ -11,3 +11,16 @@ declare module 'next-intl' {
     Formats: typeof formats;
   }
 }
+
+declare global {
+  // The browser's own install question, kept until the button asks it
+  // (src/instrumentation-client.ts).
+  type InstallPrompt = {
+    event: Event & { prompt: () => Promise<unknown> };
+    // The app it is for: the shop's or the admin's manifest.
+    manifest: string;
+  };
+  interface Window {
+    installPrompt?: InstallPrompt | null;
+  }
+}

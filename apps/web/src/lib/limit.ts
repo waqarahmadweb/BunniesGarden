@@ -56,6 +56,9 @@ export const signInLimit = limit('sign-in', 5, 15);
 // Past it, buyers can still send their order on WhatsApp.
 export const orderLimit = limit('order', 10, 60);
 
+// The same for "tell me when you have this breed".
+export const alertLimit = limit('alert', 10, 60);
+
 // Addresses are personal: forget them a day after they were last needed.
 export const forgetOldTries = () =>
   db()

@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { AdminNav } from '@/components/admin/admin-nav';
@@ -16,6 +17,7 @@ import { Logo } from '@/components/layout/logo';
 
 // The menu with the count of new orders, for the signed-in owner only.
 async function Nav() {
+  await connection();
   // Read the request first: it waits for a visitor, so the build never
   // sets up sign-in (it has no secrets).
   const requestHeaders = await headers();
@@ -56,7 +58,7 @@ export default async function AdminPanelLayout({
     <div className="flex flex-1 flex-col bg-canvas">
       <header className="sticky top-0 z-(--z-header) flex items-center justify-between gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur-md">
         <Link
-          href="/admin/rabbits"
+          href="/admin/overview"
           className="flex items-center gap-2 font-display text-h3 text-brand"
         >
           <Logo className="size-10" />
@@ -68,7 +70,7 @@ export default async function AdminPanelLayout({
           </Suspense>
           {/* Reads the address, which admin pages with an id only know per visit. */}
           <Suspense fallback={<Skeleton className="h-11 w-24 rounded-full" />}>
-            <LocaleSwitcher big />
+            <LocaleSwitcher />
           </Suspense>
           <Link
             href="/"

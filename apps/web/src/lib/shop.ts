@@ -1,10 +1,10 @@
 import 'server-only';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { isLop } from '@/config/breeds';
 import { site } from '@/config/site';
 import { db } from '@/db';
-import { guides, litters, pairs, rabbits } from '@/db/schema';
+import { guides, litters, pairs, rabbits, reviews } from '@/db/schema';
 import type { Locale } from '@/i18n/routing';
 import {
   ageFrom,
@@ -13,6 +13,7 @@ import {
   pairSaving,
   todayIn,
 } from '@/lib/rabbits';
+import { slugify } from '@/lib/slug';
 
 // Admin changes call updateTag(shopTag), so the shop shows them at once.
 export const shopTag = 'shop';
@@ -20,6 +21,9 @@ export const shopTag = 'shop';
 // Urdu text falls back to English when the owner left it empty.
 const pick = (locale: Locale, en: string, ur: string) =>
   locale === 'ur' && ur ? ur : en;
+
+// A litter has no name, so its page address ends in the start of its id.
+export const litterCode = (id: string) => id.slice(0, 8);
 
 // What the shop shows, in one language, with ages for today. Cached for an
 // hour so ages move on by themselves, and cleared on every admin change.
@@ -44,7 +48,7 @@ export async function shopData(locale: Locale) {
   ]);
 
   // Parents' names, which buyers ask for. Also of rabbits not for sale.
-  const parentIds = rabbitRows
+  const parentIds = [...rabbitRows, ...litterRows]
     .flatMap((rabbit) => [rabbit.fatherId, rabbit.motherId])
     .filter((id): id is string => id !== null);
   const parentNames = new Map(
@@ -57,6 +61,14 @@ export async function shopData(locale: Locale) {
         ).map((parent) => [parent.id, parent.name])
       : [],
   );
+
+  const parentsOf = (row: {
+    fatherId: string | null;
+    motherId: string | null;
+  }) =>
+    [row.fatherId, row.motherId].flatMap((id) =>
+      id ? (parentNames.get(id) ?? []) : [],
+    );
 
   const rabbitList = rabbitRows.map((rabbit) => ({
     id: rabbit.id,
@@ -73,8 +85,10 @@ export async function shopData(locale: Locale) {
     photos: rabbit.photos,
     color: pick(locale, rabbit.colorEn, rabbit.colorUr),
     about: pick(locale, rabbit.aboutEn, rabbit.aboutUr),
-    parents: [rabbit.fatherId, rabbit.motherId].flatMap((id) =>
-      id ? (parentNames.get(id) ?? []) : [],
+    parents: parentsOf(rabbit),
+    // Only what is true: nothing is said about the rest.
+    health: (['vaccinated', 'dewormed', 'litterTrained'] as const).filter(
+      (fact) => rabbit[fact],
     ),
     age: ageFrom(rabbit.birthDate, today),
     // For age filters and sorting.
@@ -110,6 +124,8 @@ export async function shopData(locale: Locale) {
   // the litter shows as ready now.
   const upcoming = litterRows.map((litter) => ({
     id: litter.id,
+    slug: `${slugify(litter.breed)}-${litterCode(litter.id)}`,
+    parents: parentsOf(litter),
     breed: litter.breed,
     birthDate: litter.birthDate,
     readyDate: litter.readyDate,
@@ -153,7 +169,7 @@ export async function guidesIn(locale: Locale) {
     summary: pick(locale, guide.summaryEn, guide.summaryUr),
     minutes: guide.minutes,
     videoId: guide.videoId,
-    video: guide.hasVideo,
+    video: guide.videoId !== null,
     sections: guide.sections.map((section) => ({
       heading: pick(locale, section.headingEn, section.headingUr),
       text: pick(locale, section.textEn, section.textUr),
@@ -161,19 +177,68 @@ export async function guidesIn(locale: Locale) {
   }));
 }
 
+// A rabbit that found a home, for links shared before. Null when there is
+// none at this address.
+export async function soldRabbit(slug: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(shopTag);
+
+  const [row] = await db()
+    .select()
+    .from(rabbits)
+    .where(and(eq(rabbits.slug, slug), eq(rabbits.status, 'sold')));
+  if (!row) return null;
+  return {
+    name: row.name,
+    breed: row.breed,
+    sex: row.sex,
+    coat: row.coat,
+    lop: isLop(row.breed),
+    photos: row.photos,
+    price: row.soldPrice ?? row.price ?? 0,
+  };
+}
+
+// The newest published reviews, in one language.
+export async function shopReviews(locale: Locale) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(shopTag);
+
+  const rows = await db()
+    .select()
+    .from(reviews)
+    .where(eq(reviews.published, true))
+    .orderBy(desc(reviews.createdAt))
+    .limit(6);
+  return rows.map((review) => ({
+    id: review.id,
+    name: review.name,
+    city: review.city,
+    stars: review.stars,
+    text: pick(locale, review.textEn, review.textUr),
+    photo: review.photos.at(0) ?? null,
+  }));
+}
+
 // Page addresses to build ahead of time. Never empty: the build needs at
 // least one, and an unknown address shows "not found" anyway.
-export async function shopSlugs(kind: 'rabbit' | 'pair' | 'guide') {
+export async function shopSlugs(kind: 'rabbit' | 'pair' | 'litter' | 'guide') {
   const data = await shopData('en');
   const list =
     kind === 'rabbit'
       ? data.rabbits.map((rabbit) => rabbit.slug)
       : kind === 'pair'
         ? data.pairs.map((pair) => pair.slug)
-        : data.guides.map((guide) => guide.slug);
+        : kind === 'litter'
+          ? data.upcoming.map((litter) => litter.slug)
+          : data.guides.map((guide) => guide.slug);
   return (list.length > 0 ? list : ['none']).map((slug) => ({ slug }));
 }
 
+export type SoldRabbit = NonNullable<Awaited<ReturnType<typeof soldRabbit>>>;
+export type ShopReview = Awaited<ReturnType<typeof shopReviews>>[number];
 export type ShopData = Awaited<ReturnType<typeof shopData>>;
 export type ShopRabbit = ShopData['rabbits'][number];
 export type ShopPair = ShopData['pairs'][number];

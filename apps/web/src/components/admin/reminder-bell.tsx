@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { BellIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
@@ -11,6 +12,7 @@ import { todayIn } from '@/lib/rabbits';
 // The reminders bell: how many care jobs are late or due today, and the list
 // itself on tap. Reminders live only here (decision 0005).
 export async function ReminderBell() {
+  await connection();
   // Read the request first: it waits for a visitor, so the build never
   // sets up sign-in (it has no secrets).
   const requestHeaders = await headers();

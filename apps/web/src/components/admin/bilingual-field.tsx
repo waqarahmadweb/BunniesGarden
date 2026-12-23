@@ -18,6 +18,7 @@ export function BilingualField({
   ur: startUr = '',
   rows,
   maxLength,
+  placeholder,
   error,
   onChange,
 }: {
@@ -30,6 +31,8 @@ export function BilingualField({
   // More than one line when set.
   rows?: number;
   maxLength: number;
+  // An example, in the English field.
+  placeholder?: string;
   error?: string | null;
   // For lists that keep the values themselves (a guide's parts).
   onChange?: (change: { en?: string; ur?: string }) => void;
@@ -90,6 +93,7 @@ export function BilingualField({
       <Field id={`${name}-en`} label={labelEn} error={error}>
         <Control
           {...shared('en')}
+          placeholder={placeholder}
           onChange={(
             event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
           ) => changeEn(event.target.value)}

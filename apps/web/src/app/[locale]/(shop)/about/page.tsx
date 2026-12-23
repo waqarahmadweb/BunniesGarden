@@ -42,7 +42,7 @@ export default async function AboutPage() {
           <p className="text-body text-muted">{t('story1')}</p>
           <p className="text-body text-muted">{t('story2')}</p>
         </div>
-        <figure className="reveal flex flex-col gap-3">
+        <div className="reveal">
           <div className="relative grid aspect-4/3 grid-cols-3 items-end gap-2 overflow-hidden rounded-xl bg-meadow px-6 pt-10 pb-6 shadow-pop">
             <RabbitArt
               coat="#e3a868"
@@ -52,10 +52,7 @@ export default async function AboutPage() {
             <RabbitArt coat="#f4f1ec" className="-translate-y-4" />
             <RabbitArt coat="#7a5543" className="motion-safe:animate-float" />
           </div>
-          <figcaption className="text-center text-small text-muted">
-            {t('photoSoon')}
-          </figcaption>
-        </figure>
+        </div>
       </section>
 
       {/* How they are raised */}

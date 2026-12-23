@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { SpinnerIcon } from '@/components/ui/icons';
+import { SpinnerIcon, TrashIcon } from '@/components/ui/icons';
 
 function SureButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
@@ -11,7 +11,7 @@ function SureButton({ label }: { label: string }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex items-center gap-2 rounded-full bg-error px-5 py-2.5 text-body font-bold text-white disabled:opacity-80"
+      className="inline-flex items-center gap-2 rounded-full bg-error px-6 py-3 text-body font-bold text-white disabled:opacity-80"
     >
       {pending && <SpinnerIcon className="size-5" />}
       {label}
@@ -19,7 +19,7 @@ function SureButton({ label }: { label: string }) {
   );
 }
 
-// A delete link that asks once more, since what it removes goes for good.
+// A delete button that asks once more, since what it removes goes for good.
 // The action gets the id and the language to come back in.
 export function ConfirmDelete({
   id,
@@ -38,8 +38,9 @@ export function ConfirmDelete({
       <button
         type="button"
         onClick={() => setAsking(true)}
-        className="self-start text-small font-bold text-muted underline underline-offset-4"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-error bg-card px-6 py-3 text-body font-bold text-error transition-colors duration-(--duration-fast) hover:bg-error-soft sm:w-auto sm:self-start"
       >
+        <TrashIcon className="size-5" />
         {labels.open}
       </button>
     );
@@ -56,7 +57,7 @@ export function ConfirmDelete({
       <button
         type="button"
         onClick={() => setAsking(false)}
-        className="rounded-full px-5 py-2.5 text-body font-bold"
+        className="rounded-full bg-card px-6 py-3 text-body font-bold"
       >
         {labels.cancel}
       </button>

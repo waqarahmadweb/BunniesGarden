@@ -1,19 +1,22 @@
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { GuideCard } from '@/components/guides/guide-card';
-import { PairBuilder } from '@/components/pairs/pair-builder';
 import { PairCover } from '@/components/pairs/pair-cover';
 import { ReadyPairs } from '@/components/pairs/ready-pairs';
+import { RabbitArt } from '@/components/rabbits/rabbit-art';
 import { RabbitCard } from '@/components/rabbits/rabbit-card';
+import { Reviews } from '@/components/shop/reviews';
+import { coats } from '@/config/coats';
 import { ComingSoon } from './coming-soon';
 import {
   ArrowIcon,
+  CalendarIcon,
   ChatIcon,
   HeartIcon,
   HomeIcon,
 } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
-import { shopData } from '@/lib/shop';
+import { shopData, shopReviews } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
 
@@ -25,7 +28,7 @@ export async function Home() {
   const t = await getTranslations('Home');
   const contact = await siteSettings();
   const format = await getFormatter();
-  const { rabbits, forSale, pairs, guides, upcoming } = await shopData(
+  const { rabbits, pairs, guides, upcoming } = await shopData(
     await getLocale(),
   );
   const money = (value: number) => format.number(value, 'money');
@@ -33,7 +36,7 @@ export async function Home() {
     contact.whatsapp,
     t('whatsappMessage', { brand: site.name }),
   );
-  const heroPair = pairs[0];
+  const heroPair = pairs.at(0);
 
   return (
     <div className="font-sans">
@@ -82,48 +85,61 @@ export async function Home() {
               >
                 {t('heroRabbits')}
               </a>
-              <a
-                href="#build"
+              <Link
+                href="/pairs#build"
                 className="rounded-full bg-card px-6 py-3 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
               >
                 {t('heroBuild')}
-              </a>
+              </Link>
+              {upcoming.length > 0 && (
+                <Link
+                  href="/coming-soon"
+                  className="inline-flex items-center gap-2 rounded-full bg-hay px-6 py-3 text-body font-bold shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
+                >
+                  <CalendarIcon className="size-5" />
+                  {t('upcoming.title')}
+                </Link>
+              )}
             </div>
           </div>
 
-          {/* A ready-made pair: the shop's signature */}
-          <div className="intro-2 mx-auto w-full max-w-md">
-            <Link
-              href={`/pairs/${heroPair.slug}`}
-              className="group block rotate-2 rounded-xl bg-card p-5 shadow-pop transition-transform duration-(--duration-slow) hover:rotate-0 motion-safe:animate-float rtl:-rotate-2"
-            >
-              <div className="overflow-hidden rounded-lg">
-                <PairCover
-                  pair={heroPair}
-                  alt={`${heroPair.male.name} ${t('ready.and')} ${heroPair.female.name}`}
-                  sizes="28rem"
-                />
-              </div>
-              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-                <div>
-                  <p className="font-display text-h3">
-                    {heroPair.male.name} {t('ready.and')} {heroPair.female.name}
-                  </p>
-                  <p className="text-small text-muted line-through">
-                    {t('ready.separately', {
-                      amount: money(heroPair.separately),
-                    })}
+          {/* A ready-made pair: the shop's signature. Hidden while there is
+              none, for example when its rabbits are reserved. */}
+          {heroPair && (
+            <div className="intro-2 mx-auto w-full max-w-md">
+              <Link
+                href={`/pairs/${heroPair.slug}`}
+                className="group block rotate-2 rounded-xl bg-card p-5 shadow-pop transition-transform duration-(--duration-slow) hover:rotate-0 motion-safe:animate-float rtl:-rotate-2"
+              >
+                <div className="overflow-hidden rounded-lg">
+                  <PairCover
+                    pair={heroPair}
+                    alt={`${heroPair.male.name} ${t('ready.and')} ${heroPair.female.name}`}
+                    sizes="28rem"
+                  />
+                </div>
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                  <div>
+                    <p className="font-display text-h3">
+                      {heroPair.male.name} {t('ready.and')}{' '}
+                      {heroPair.female.name}
+                    </p>
+                    <p className="text-small text-muted line-through">
+                      {t('ready.separately', {
+                        amount: money(heroPair.separately),
+                      })}
+                    </p>
+                  </div>
+                  <p className="font-display text-h2 text-brand">
+                    {money(heroPair.price)}
                   </p>
                 </div>
-                <p className="font-display text-h2 text-brand">
-                  {money(heroPair.price)}
+                <p className="mt-3 w-fit rounded-full bg-accent-soft px-3 py-1 text-small font-bold">
+                  {t('ready.save', { amount: money(heroPair.saving) })}
                 </p>
-              </div>
-              <p className="mt-3 w-fit rounded-full bg-accent-soft px-3 py-1 text-small font-bold">
-                {t('ready.save', { amount: money(heroPair.saving) })}
-              </p>
-            </Link>
-          </div>
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Grass edge into the next section */}
@@ -159,17 +175,37 @@ export async function Home() {
 
       <ReadyPairs pairs={pairs} contact={contact} />
 
-      <PairBuilder
-        rabbits={forSale}
-        readyPairs={pairs.map(({ maleId, femaleId, price, saving }) => ({
-          maleId,
-          femaleId,
-          price,
-          saving,
-        }))}
-      />
+      {/* Making your own pair has its own page: here only the way in. */}
+      <section className="bg-meadow">
+        <div className="mx-auto flex max-w-(--container-page) flex-col items-center gap-6 px-6 py-14 text-center sm:flex-row sm:text-start">
+          <span
+            aria-hidden
+            className="flex shrink-0 items-center -space-x-4 rtl:space-x-reverse"
+          >
+            <span className="grid size-24 place-items-center rounded-full bg-sky ring-4 ring-card">
+              <RabbitArt coat={coats[3]} lop className="size-18" />
+            </span>
+            <span className="grid size-24 place-items-center rounded-full bg-blush ring-4 ring-card">
+              <RabbitArt coat={coats[2]} lop className="size-18" />
+            </span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-h2">{t('build.title')}</h2>
+            <p className="text-body text-muted">{t('build.text')}</p>
+          </div>
+          <Link
+            href="/pairs#build"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-6 py-3 text-body font-bold text-white shadow-card transition-[gap] duration-(--duration-base) hover:gap-3"
+          >
+            {t('build.start')}
+            <ArrowIcon className="size-5" />
+          </Link>
+        </div>
+      </section>
 
-      <ComingSoon litters={upcoming} contact={contact} />
+      <ComingSoon litters={upcoming} />
+
+      <Reviews reviews={await shopReviews(await getLocale())} />
 
       {/* How they're raised */}
       <section className="mx-auto max-w-(--container-page) px-6 py-16">

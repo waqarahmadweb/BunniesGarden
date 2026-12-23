@@ -12,6 +12,8 @@ export type SiteSettings = {
   theme: SiteTheme | null;
   whatsapp: string;
   city: string | null;
+  // The owner's delivery text per language; Urdu falls back to English.
+  delivery: { en: string; ur: string };
   social: {
     instagram: string | null;
     facebook: string | null;
@@ -32,6 +34,10 @@ export async function siteSettings(): Promise<SiteSettings> {
     theme: row?.theme ?? null,
     whatsapp: row?.whatsapp ?? '',
     city: orNull(row?.city),
+    delivery: {
+      en: row?.deliveryEn ?? '',
+      ur: row?.deliveryUr || (row?.deliveryEn ?? ''),
+    },
     social: {
       instagram: orNull(row?.instagram),
       facebook: orNull(row?.facebook),

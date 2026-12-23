@@ -9,10 +9,11 @@ import {
   startUpload,
 } from '@/app/[locale]/admin/(panel)/photos/actions';
 import {
-  CloseIcon,
+  ArrowIcon,
   PlayIcon,
   PlusIcon,
   SpinnerIcon,
+  TrashIcon,
 } from '@/components/ui/icons';
 import type { Photo } from '@/db/schema';
 import type { PhotoOwner } from '@/lib/admin/photos';
@@ -209,7 +210,7 @@ export function PhotoManager({
 
       {photos.length === 0 ? (
         <p className="rounded-lg bg-meadow p-4 text-small text-muted">
-          {t('empty')}
+          {t(owner === 'review' ? 'emptyReview' : 'empty')}
         </p>
       ) : (
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -243,66 +244,66 @@ export function PhotoManager({
                 )}
               </div>
 
+              {/* Big enough for a thumb: every button is 44 pixels high. */}
               {removing === photo.src ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-col gap-2">
                   <button
                     type="button"
                     disabled={locked}
                     onClick={() => remove(photo)}
-                    className="rounded-full bg-error px-3 py-1.5 text-tiny font-bold text-white disabled:opacity-60"
+                    className="min-h-11 rounded-full bg-error px-3 text-small font-bold text-white disabled:opacity-60"
                   >
                     {t('removeSure')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setRemoving(null)}
-                    className="rounded-full px-3 py-1.5 text-tiny font-bold"
+                    className="min-h-11 rounded-full bg-card px-3 text-small font-bold ring-1 ring-border"
                   >
                     {t('cancel')}
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="mt-auto flex flex-col gap-2">
                   {index > 0 && (
                     <button
                       type="button"
                       disabled={locked}
                       onClick={() => move(index, 0)}
-                      className="rounded-full bg-card px-2.5 py-1 text-tiny font-bold ring-1 ring-border disabled:opacity-40"
+                      className="min-h-11 rounded-full bg-meadow px-3 text-small font-bold text-brand disabled:opacity-40"
                     >
                       {t('makeCover')}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => move(index, index - 1)}
-                    disabled={locked || index === 0}
-                    aria-label={t('earlier')}
-                    className="grid size-7 place-items-center rounded-full bg-card text-small ring-1 ring-border disabled:opacity-40"
-                  >
-                    <span aria-hidden className="rtl:-scale-x-100">
-                      ‹
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => move(index, index + 1)}
-                    disabled={locked || index === photos.length - 1}
-                    aria-label={t('later')}
-                    className="grid size-7 place-items-center rounded-full bg-card text-small ring-1 ring-border disabled:opacity-40"
-                  >
-                    <span aria-hidden className="rtl:-scale-x-100">
-                      ›
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRemoving(photo.src)}
-                    aria-label={t('remove')}
-                    className="ms-auto grid size-7 place-items-center rounded-full bg-card text-error ring-1 ring-border"
-                  >
-                    <CloseIcon className="size-4" />
-                  </button>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => move(index, index - 1)}
+                      disabled={locked || index === 0}
+                      aria-label={t('earlier')}
+                      className="grid min-h-11 place-items-center rounded-lg bg-card ring-1 ring-border disabled:opacity-40"
+                    >
+                      <ArrowIcon className="size-5 rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => move(index, index + 1)}
+                      disabled={locked || index === photos.length - 1}
+                      aria-label={t('later')}
+                      className="grid min-h-11 place-items-center rounded-lg bg-card ring-1 ring-border disabled:opacity-40"
+                    >
+                      <ArrowIcon className="size-5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setRemoving(photo.src)}
+                      aria-label={t('remove')}
+                      className="grid min-h-11 place-items-center rounded-lg bg-error-soft text-error disabled:opacity-40"
+                    >
+                      <TrashIcon className="size-5" />
+                    </button>
+                  </div>
                 </div>
               )}
             </li>

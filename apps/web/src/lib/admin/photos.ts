@@ -2,8 +2,13 @@ import 'server-only';
 import type { Photo } from '@/db/schema';
 import { cloudinaryAccount } from '@/lib/cloudinary';
 
-export type PhotoOwner = 'rabbit' | 'pair' | 'litter';
-export const photoOwners: readonly PhotoOwner[] = ['rabbit', 'pair', 'litter'];
+export type PhotoOwner = 'rabbit' | 'pair' | 'litter' | 'review';
+export const photoOwners: readonly PhotoOwner[] = [
+  'rabbit',
+  'pair',
+  'litter',
+  'review',
+];
 const maxPhotos = 20;
 
 // Each rabbit, pair and litter keeps its files in its own folder.

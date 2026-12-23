@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { ChatIcon, PhoneIcon, PinIcon, PlusIcon } from '@/components/ui/icons';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
@@ -57,6 +58,7 @@ export default async function ContactPage() {
               {t('city', { city: contact.city })}
             </p>
           )}
+          <DeliveryInfo />
         </div>
 
         {/* Questions people ask */}

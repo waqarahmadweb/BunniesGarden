@@ -90,8 +90,6 @@ export async function saveGuide(
     summaryUr: text('summaryUr', 300),
     minutes,
     videoId,
-    // A video link means a video; without one it can still be planned.
-    hasVideo: Boolean(videoId) || data.get('hasVideo') === 'on',
     sections,
     position,
     published: data.get('published') === 'on',

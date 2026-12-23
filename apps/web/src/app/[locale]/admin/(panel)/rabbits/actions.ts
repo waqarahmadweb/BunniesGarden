@@ -66,6 +66,9 @@ export async function saveRabbit(
     aboutEn: text('aboutEn', 600),
     aboutUr: text('aboutUr', 600),
     coat,
+    vaccinated: data.get('vaccinated') === 'on',
+    dewormed: data.get('dewormed') === 'on',
+    litterTrained: data.get('litterTrained') === 'on',
     ...(await readParents(data, id)),
     ...soldDetails(status, price, {
       soldOn:

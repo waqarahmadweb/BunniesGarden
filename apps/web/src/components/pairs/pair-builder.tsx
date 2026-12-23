@@ -105,7 +105,7 @@ export function PairBuilder({
           </div>
 
           {/* Your pair: stays in view beside the choices on wide screens */}
-          <aside className="flex flex-col gap-5 rounded-xl bg-card p-6 shadow-pop lg:sticky lg:top-20">
+          <aside className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-6 shadow-pop lg:sticky lg:top-20">
             <h3 className="flex items-center gap-3 font-display text-h3">
               <StepNumber step={3} />
               {t('build.stepSend')}
@@ -131,12 +131,12 @@ export function PairBuilder({
               aria-live="polite"
               className="flex flex-col gap-3 border-t border-border pt-4"
             >
-              <div className="flex items-baseline justify-between gap-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <p className="text-body font-bold">{t('build.total')}</p>
                 <p
                   key={runningTotal}
                   className={cn(
-                    'font-display text-h1 motion-safe:animate-pop',
+                    'font-display text-h2 whitespace-nowrap motion-safe:animate-pop',
                     total !== null ? 'text-brand' : 'text-muted',
                   )}
                 >
@@ -161,9 +161,9 @@ export function PairBuilder({
                 href={send}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-body font-bold text-white"
+                className="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-4 text-center text-body font-bold text-white"
               >
-                <ChatIcon className="size-5" />
+                <ChatIcon className="size-5 shrink-0" />
                 {t('build.send')}
               </a>
             ) : null}
@@ -379,11 +379,14 @@ function Slot({
           artClassName="size-11"
         />
       </span>
-      <span className="min-w-0 flex-1 font-display text-h3">
-        {sexSymbol[sex]} {rabbit.name}
-      </span>
-      <span className="font-display text-body font-bold whitespace-nowrap">
-        {money(rabbit.price)}
+      {/* The price under the name: side by side they don't fit a narrow column. */}
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-h3 wrap-anywhere">
+          {sexSymbol[sex]}&nbsp;{rabbit.name}
+        </span>
+        <span className="block font-display text-body font-bold">
+          {money(rabbit.price)}
+        </span>
       </span>
     </div>
   );

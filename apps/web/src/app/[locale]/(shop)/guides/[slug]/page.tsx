@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { GuideCard } from '@/components/guides/guide-card';
-import { ArrowIcon, ChatIcon, PlayIcon } from '@/components/ui/icons';
+import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -65,27 +65,19 @@ export default async function GuidePage({
       </header>
 
       <div className="mx-auto flex max-w-(--container-prose) flex-col gap-10 px-6 py-12">
-        {guide.video &&
-          (guide.videoId ? (
-            <div className="reveal relative aspect-video overflow-hidden rounded-xl bg-ink shadow-pop">
-              {/* youtube-nocookie: no tracking cookies until the visitor presses play */}
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${guide.videoId}`}
-                title={t('videoTitle', { title: guide.title })}
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 size-full"
-              />
-            </div>
-          ) : (
-            <div className="reveal grid aspect-video place-items-center rounded-xl bg-ink text-white">
-              <div className="flex flex-col items-center gap-3 px-6 text-center">
-                <PlayIcon className="size-14" />
-                <p className="text-body">{t('videoSoon')}</p>
-              </div>
-            </div>
-          ))}
+        {guide.videoId && (
+          <div className="reveal relative aspect-video overflow-hidden rounded-xl bg-ink shadow-pop">
+            {/* youtube-nocookie: no tracking cookies until the visitor presses play */}
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${guide.videoId}`}
+              title={t('videoTitle', { title: guide.title })}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 size-full"
+            />
+          </div>
+        )}
 
         {guide.sections.map((section) => (
           <section key={section.heading} className="reveal flex flex-col gap-3">

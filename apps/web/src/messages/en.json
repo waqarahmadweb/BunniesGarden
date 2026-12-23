@@ -15,7 +15,30 @@
     "close": "Close menu",
     "whatsapp": "WhatsApp",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "comingSoon": "Coming soon",
+    "shop": {
+      "all": {
+        "title": "All rabbits",
+        "text": "Ready for a new home now"
+      },
+      "pairs": {
+        "title": "Ready-made pairs",
+        "text": "A boy and a girl, best price"
+      },
+      "build": {
+        "title": "Make your own pair",
+        "text": "Pick any boy and any girl"
+      },
+      "comingSoon": {
+        "title": "Coming soon",
+        "text": "Babies you can reserve early"
+      },
+      "order": {
+        "title": "Order form",
+        "text": "Send me what you would like"
+      }
+    }
   },
   "LocaleSwitcher": {
     "label": "Language"
@@ -25,7 +48,9 @@
     "pages": "Pages",
     "contact": "Contact",
     "social": "Follow us",
-    "rights": "© {brand}"
+    "rights": "© {brand}",
+    "pet": "Pet the rabbit",
+    "privacy": "Privacy"
   },
   "Home": {
     "eyebrow": "Home-raised rabbits",
@@ -78,7 +103,8 @@
       "picked": "Picked",
       "message": "Hi, I'd like to make this pair from {brand}: {boy} and {girl}. Total {total}.",
       "matchesReady": "Good news: this is a ready-made pair for {price}. You save {amount}.",
-      "order": "Order this pair"
+      "order": "Order this pair",
+      "start": "Start"
     },
     "promise": {
       "title": "How they're raised",
@@ -88,7 +114,7 @@
     },
     "care": {
       "title": "Care guides",
-      "text": "Short guides for new owners, some with videos.",
+      "text": "Short guides for new owners.",
       "minutes": "{minutes} min read",
       "video": "With video",
       "read": "Read the guide",
@@ -115,7 +141,8 @@
       "reserve": "Ask to reserve",
       "reserveMessage": "Hi, I would like to reserve a {breed} baby from the litter ready on {date} at {brand}.",
       "boys": "{count, plural, one {# boy} other {# boys}}",
-      "girls": "{count, plural, one {# girl} other {# girls}}"
+      "girls": "{count, plural, one {# girl} other {# girls}}",
+      "all": "All litters"
     }
   },
   "Rabbit": {
@@ -133,13 +160,20 @@
     "others": "More rabbits",
     "facts": "About {name}",
     "order": "Order {name}",
-    "parents": "Parents"
+    "parents": "Parents",
+    "health": {
+      "vaccinated": "Vaccinated",
+      "dewormed": "Dewormed",
+      "litterTrained": "Litter trained"
+    }
   },
   "Gallery": {
     "photoOf": "{name}, photo {number} of {total}",
     "show": "Show photo {number}",
-    "soon": "Real photos and a short video are coming soon.",
-    "videoOf": "Video of {name}"
+    "videoOf": "Video of {name}",
+    "label": "Photos of {name}",
+    "previous": "Photo before",
+    "next": "Next photo"
   },
   "RabbitsPage": {
     "title": "All rabbits",
@@ -182,6 +216,18 @@
     "ask": "Ask about this pair on WhatsApp",
     "others": "More pairs"
   },
+  "ComingSoonPage": {
+    "title": "Coming soon",
+    "intro": "Litters growing up at home right now. Ask early to reserve a baby before they are listed.",
+    "empty": "No litters on the way right now. Meet the rabbits that are ready today.",
+    "seeRabbits": "See the rabbits",
+    "back": "All litters",
+    "litter": "{breed} babies",
+    "ready": "Ready to go home",
+    "how": "Tell me which baby you like, and I will reply with more photos.",
+    "others": "More litters",
+    "order": "Reserve with the order form"
+  },
   "OrderPage": {
     "title": "Order a rabbit",
     "intro": "Fill this in and I will call or message you to agree on the day and place.",
@@ -215,7 +261,11 @@
     "doneTextUnsaved": "Your order is ready. Please send it on WhatsApp now so it reaches us.",
     "doneSend": "Send on WhatsApp",
     "doneMessage": "Hi, I would like to order from {brand}.\nItem: {item}\nName: {name}\nPhone: {phone}\nCity: {city}\nNote: {note}",
-    "another": "Order something else"
+    "another": "Order something else",
+    "baby": "Baby",
+    "groupLitters": "Babies coming soon",
+    "privacy": "Your details are used only for your order.",
+    "privacyLink": "Privacy"
   },
   "AboutPage": {
     "title": "About me",
@@ -223,7 +273,6 @@
     "storyTitle": "How it started",
     "story1": "It began with two rabbits in a spare room. Their first litter came, and so did friends asking if they could take one home.",
     "story2": "Today I keep a small group at home and raise every litter myself. I know each rabbit by name, and I only send them to homes that are ready for them.",
-    "photoSoon": "A photo of the rabbits at home is coming soon.",
     "raisedTitle": "How they are raised",
     "raised": {
       "home": {
@@ -284,16 +333,78 @@
   },
   "GuidesPage": {
     "title": "Care guides",
-    "intro": "Short, plain guides for new rabbit owners. Some come with a video."
+    "intro": "Short, plain guides for new rabbit owners."
   },
   "GuidePage": {
     "back": "All guides",
-    "videoSoon": "The video for this guide is coming soon.",
     "videoTitle": "Video: {title}",
     "more": "More guides",
     "askTitle": "Still have a question?",
     "askText": "Send me a message and I will help.",
     "askMessage": "Hi, I read your guide \"{title}\" on {brand} and have a question."
+  },
+  "Share": {
+    "share": "Share",
+    "copied": "Link copied"
+  },
+  "Delivery": {
+    "title": "Delivery"
+  },
+  "Reviews": {
+    "title": "What buyers say",
+    "stars": "{count} out of 5 stars",
+    "photoOf": "Photo from {name}"
+  },
+  "BreedAlert": {
+    "title": "Looking for another breed?",
+    "text": "Leave your number, and I will message you when I have one.",
+    "breed": "Breed",
+    "any": "Any breed",
+    "name": "Your name",
+    "phone": "Phone number",
+    "send": "Tell me",
+    "sending": "Sending...",
+    "done": "Thank you! I will message you when I have one.",
+    "failed": "This could not be sent. Please message me on WhatsApp instead.",
+    "errors": {
+      "name": "Please write your name.",
+      "phone": "Please write a Pakistani mobile number, for example 0300 1234567."
+    },
+    "privacy": "Your number is used only to answer you.",
+    "privacyLink": "Privacy"
+  },
+  "SoldPage": {
+    "sold": "Sold",
+    "text": "{name} has found a new home. Here are others you may like.",
+    "others": "Rabbits you can still have"
+  },
+  "PrivacyPage": {
+    "title": "Privacy",
+    "intro": "What this site keeps about you, in plain words.",
+    "what": {
+      "title": "What I keep",
+      "text": "Only what you type yourself: your name, phone number, city and note from the order form, or your name and number when you ask me to tell you about a breed."
+    },
+    "why": {
+      "title": "Why",
+      "text": "To answer you, agree on your order and arrange pick-up or delivery. I don't use it for advertising."
+    },
+    "who": {
+      "title": "Who sees it",
+      "text": "Only me. I don't sell it or pass it on. It is stored with the companies that run this website for me. If you message me on WhatsApp, WhatsApp's own rules apply too."
+    },
+    "visits": {
+      "title": "Visits to the site",
+      "text": "The site counts visits to see which pages people like, without knowing who you are. To stop fake orders, your internet address is kept for a short time. Some guides show a YouTube video, and YouTube may set cookies once you press play."
+    },
+    "delete": {
+      "title": "Have it deleted",
+      "text": "Send me a message and I will delete your details."
+    }
+  },
+  "Install": {
+    "shop": "Install as an app",
+    "admin": "Install the admin app"
   },
   "Admin": {
     "title": "Admin",
@@ -311,7 +422,9 @@
       "guides": "Guides",
       "more": "More",
       "close": "Close the menu",
-      "overview": "Overview"
+      "overview": "Overview",
+      "waiting": "Waiting list",
+      "reviews": "Reviews"
     },
     "bell": {
       "label": "Reminders",
@@ -429,7 +542,11 @@
         "saved": "Saved.",
         "soldOn": "Sold on",
         "soldPrice": "Sold for (PKR)",
-        "soldPriceHint": "Leave empty for the normal price."
+        "soldPriceHint": "Leave empty for the normal price.",
+        "health": "Health (tick only what is true)",
+        "vaccinated": "Vaccinated",
+        "dewormed": "Dewormed",
+        "litterTrained": "Litter trained"
       },
       "errors": {
         "name": "Please write a name.",
@@ -541,7 +658,10 @@
       "errors": {
         "whatsapp": "Please write a Pakistani mobile number, for example 0300 1234567.",
         "link": "Please paste the full link, starting with https://"
-      }
+      },
+      "deliveryEn": "Delivery (English, optional)",
+      "deliveryUr": "Delivery (Urdu, optional)",
+      "deliveryExample": "For example: Lahore by hand, PKR 500. Other cities by bus cargo, PKR 1,500."
     },
     "photos": {
       "title": "Photos and videos",
@@ -564,7 +684,8 @@
         "upload": "A file could not be uploaded. Please try again.",
         "save": "The change could not be saved. Please try again."
       },
-      "videoOf": "Video {number}"
+      "videoOf": "Video {number}",
+      "emptyReview": "No photo yet. A review can do without."
     },
     "orders": {
       "title": "Orders",
@@ -612,7 +733,8 @@
       "adminNoteHint": "Only you see this. For example: will pay on Friday.",
       "saveNote": "Save note",
       "savingNote": "Saving...",
-      "savedNote": "Saved."
+      "savedNote": "Saved.",
+      "seeLitter": "See this litter"
     },
     "guides": {
       "title": "Care guides",
@@ -628,7 +750,6 @@
       "draft": "Draft",
       "parts": "{count, plural, one {# part} other {# parts}}",
       "withVideo": "With video",
-      "videoPlanned": "Video planned",
       "form": {
         "titleEn": "Title (English)",
         "titleUr": "Title (Urdu)",
@@ -639,7 +760,6 @@
         "positionHint": "Lower numbers show first.",
         "video": "YouTube video link (optional)",
         "videoHint": "Paste the link from YouTube's Share button.",
-        "hasVideo": "A video is planned (shows \"Video soon\" until the link is added)",
         "published": "Published (shown in the shop)",
         "parts": "Parts",
         "part": "Part {number}",
@@ -768,6 +888,51 @@
       "sales": "{count, plural, =0 {Sold this month} one {Sold this month (# rabbit)} other {Sold this month (# rabbits)}}",
       "noOrders": "No new orders.",
       "noCare": "Nothing due. All caught up!"
+    },
+    "waiting": {
+      "title": "Waiting list",
+      "intro": "People who asked you to tell them when you have a breed.",
+      "empty": "Nobody is waiting. New ones from the shop show here.",
+      "answered": "Already told",
+      "any": "Any breed",
+      "available": "{count, plural, one {You have # for sale now} other {You have # for sale now}}",
+      "chat": "WhatsApp",
+      "told": "Mark as told",
+      "remove": "Remove",
+      "message": "Hi {name}, this is {brand}. You asked about {breed}: I have one for you now. Would you like to see photos?",
+      "messageAny": "Hi {name}, this is {brand}. You asked about a rabbit: I have some for you now. Would you like to see photos?",
+      "removeSure": "Yes, remove",
+      "keep": "Keep"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "intro": "What real buyers told you, shown on the home page. Ask them first.",
+      "add": "Add a review",
+      "edit": "Edit review",
+      "newTitle": "Add a review",
+      "back": "All reviews",
+      "empty": "No reviews yet. Add one when a buyer sends you kind words.",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "form": {
+        "name": "Buyer's name",
+        "city": "City (optional)",
+        "stars": "Stars",
+        "textEn": "What they said (English)",
+        "textUr": "What they said (Urdu)",
+        "published": "Show on the home page",
+        "save": "Save review",
+        "saving": "Saving...",
+        "saved": "Saved."
+      },
+      "delete": "Delete review",
+      "deleteText": "Delete this review and its photo?",
+      "deleteSure": "Yes, delete it",
+      "cancel": "Cancel",
+      "errors": {
+        "name": "Please write the buyer's name.",
+        "text": "Please write what they said in English."
+      }
     }
   },
   "NotFound": {

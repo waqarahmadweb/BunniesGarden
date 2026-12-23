@@ -6,6 +6,9 @@ import { PairCover } from '@/components/pairs/pair-cover';
 import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
+import { ProductData } from '@/components/shop/product-data';
+import { ShareButton } from '@/components/shop/share-button';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
@@ -70,6 +73,14 @@ export default async function PairPage({
 
   return (
     <div className="font-sans">
+      <ProductData
+        name={`${pair.male.name} + ${pair.female.name}`}
+        description={pair.about}
+        path={`/pairs/${pair.slug}`}
+        price={pair.price}
+        status="for_sale"
+        photos={pair.photos}
+      />
       <section className="bg-meadow">
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
@@ -141,7 +152,10 @@ export default async function PairPage({
                   <ChatIcon className="size-4" />
                   {tHeader('whatsapp')}
                 </a>
+                <ShareButton title={names} />
               </div>
+
+              <DeliveryInfo />
             </div>
           </div>
         </div>

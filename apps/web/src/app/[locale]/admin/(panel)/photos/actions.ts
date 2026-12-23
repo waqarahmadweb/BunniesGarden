@@ -3,7 +3,7 @@
 import { eq } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
 import { db } from '@/db';
-import { litters, pairs, rabbits, type Photo } from '@/db/schema';
+import { litters, pairs, rabbits, reviews, type Photo } from '@/db/schema';
 import {
   cleanPhotos,
   folderOf,
@@ -16,7 +16,12 @@ import { cloudinaryAccount, destroyPhoto, signParams } from '@/lib/cloudinary';
 import { shopTag } from '@/lib/shop';
 import { videoCopy } from '@/lib/video';
 
-const tables = { rabbit: rabbits, pair: pairs, litter: litters } as const;
+const tables = {
+  rabbit: rabbits,
+  pair: pairs,
+  litter: litters,
+  review: reviews,
+} as const;
 
 function check(owner: PhotoOwner, id: string) {
   if (!photoOwners.includes(owner) || !isId(id))

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { BilingualField } from '@/components/admin/bilingual-field';
 import { useSaveForm } from '@/components/admin/use-save-form';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
@@ -54,6 +55,18 @@ export function SettingsForm({ current }: { current: SiteSettings }) {
           className={inputClass()}
         />
       </Field>
+      <BilingualField
+        name="delivery"
+        labelEn={t('deliveryEn')}
+        labelUr={t('deliveryUr')}
+        en={current.delivery.en}
+        ur={
+          current.delivery.ur === current.delivery.en ? '' : current.delivery.ur
+        }
+        rows={4}
+        maxLength={800}
+        placeholder={t('deliveryExample')}
+      />
       {links.map((key) => (
         <Field
           key={key}

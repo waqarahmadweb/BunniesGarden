@@ -50,7 +50,7 @@ export async function submitOrder(
 
   const errors = validateOrder(input);
   // Only rabbits still for sale can be ordered.
-  const { forSale: rabbits, pairs } = await shopData(locale);
+  const { forSale: rabbits, pairs, upcoming } = await shopData(locale);
   const t = await getTranslations({ locale, namespace: 'OrderPage' });
   const tHome = await getTranslations({ locale, namespace: 'Home' });
   const format = await getFormatter({ locale });
@@ -65,6 +65,7 @@ export async function submitOrder(
     pairId?: string;
     boyId?: string;
     girlId?: string;
+    litterId?: string;
     price?: number;
   } = {};
   const [kind, key] = input.item.split(':');
@@ -85,6 +86,15 @@ export async function submitOrder(
         girlId: pair.femaleId,
         price: pair.price,
       });
+    }
+  } else if (kind === 'litter') {
+    // A baby has no price yet: the owner agrees on it with the buyer.
+    const litter = upcoming.find((l) => l.id === key);
+    if (litter) {
+      item = `${t('baby')}: ${litter.breed}, ${tHome('upcoming.readyOn', {
+        date: format.dateTime(new Date(litter.readyDate), 'long'),
+      })}`;
+      ids.litterId = litter.id;
     }
   } else if (input.item === 'custom') {
     const boy = rabbits.find((r) => r.slug === input.boy && r.sex === 'male');

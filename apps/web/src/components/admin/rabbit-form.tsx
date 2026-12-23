@@ -206,6 +206,23 @@ export function RabbitForm({
         rows={3}
         maxLength={600}
       />
+      <fieldset className="flex flex-wrap gap-x-6 gap-y-1 sm:col-span-2">
+        <legend className="mb-1 text-body font-bold">{t('form.health')}</legend>
+        {(['vaccinated', 'dewormed', 'litterTrained'] as const).map((name) => (
+          <label
+            key={name}
+            className="flex cursor-pointer items-center gap-3 py-2 text-body"
+          >
+            <input
+              type="checkbox"
+              name={name}
+              defaultChecked={rabbit?.[name]}
+              className="size-5 accent-brand"
+            />
+            {t(`form.${name}`)}
+          </label>
+        ))}
+      </fieldset>
       <ParentFields
         choices={parents}
         motherId={rabbit?.motherId}

@@ -10,11 +10,14 @@ import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import type { SiteSettings } from '@/lib/settings';
+import { InstallButton } from '@/components/install-button';
+import { FooterBunny } from '@/components/layout/footer-bunny';
 import { Logo } from '@/components/layout/logo';
 
 const pages = [
   { href: '/rabbits', key: 'rabbits' },
   { href: '/pairs', key: 'pairs' },
+  { href: '/coming-soon', key: 'comingSoon' },
   { href: '/guides', key: 'guides' },
   { href: '/about', key: 'about' },
   { href: '/contact', key: 'contact' },
@@ -37,7 +40,7 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
   });
 
   return (
-    <footer className="relative mt-8 bg-brand text-white">
+    <footer className="relative mt-24 bg-brand text-white">
       {/* Grass edge from the page into the footer */}
       <svg
         viewBox="0 0 1440 60"
@@ -47,8 +50,9 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
       >
         <path d="M0 60V30c120-22 240-22 360 0s240 22 360 0 240-22 360 0 240 22 360 0v30Z" />
       </svg>
+      <FooterBunny />
 
-      <div className="relative mx-auto grid max-w-(--container-page) gap-10 px-6 pt-12 pb-10 md:grid-cols-3">
+      <div className="relative mx-auto grid max-w-(--container-page) gap-10 px-6 pt-12 pb-10 sm:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-3">
           <p className="flex items-center gap-2 font-display text-h2">
             <Logo className="size-12" />
@@ -85,6 +89,10 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
             {nav('whatsapp')}
             <bdi dir="ltr">{whatsappDisplay(contact.whatsapp)}</bdi>
           </a>
+          <InstallButton
+            app="shop"
+            className="inline-flex items-center gap-2 self-start rounded-full px-5 py-3 text-body font-bold text-white ring-2 ring-white/60 transition-colors duration-(--duration-fast) hover:bg-white/15"
+          />
           {contact.city && (
             <p className="flex items-center gap-2 text-body text-white">
               <PinIcon className="size-5" />
@@ -115,9 +123,12 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
       </div>
 
       <div className="border-t border-white/20">
-        <p className="mx-auto max-w-(--container-page) px-6 py-5 text-small text-white">
-          {t('rights', { brand: site.name })}
-        </p>
+        <div className="mx-auto flex max-w-(--container-page) flex-wrap justify-between gap-x-6 gap-y-2 px-6 py-5 text-small text-white">
+          <p>{t('rights', { brand: site.name })}</p>
+          <Link href="/privacy" className="underline underline-offset-4">
+            {t('privacy')}
+          </Link>
+        </div>
       </div>
     </footer>
   );

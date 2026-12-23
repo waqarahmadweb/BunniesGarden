@@ -118,6 +118,16 @@
   scrollbar-width: none;
 }
 
+/* The origin of an SVG part's movement is the part itself, not the drawing. */
+@utility transform-fill {
+  transform-box: fill-box;
+}
+
+/* The phone menu: as tall as the screen below the header at most. */
+@utility max-h-menu {
+  max-height: calc(100dvh - var(--spacing) * 20);
+}
+
 /* Bars at the bottom of a phone stay clear of its home line. */
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

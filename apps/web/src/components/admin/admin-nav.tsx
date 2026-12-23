@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import {
+  BellIcon,
   BookIcon,
   CalendarIcon,
   CheckIcon,
@@ -12,20 +13,24 @@ import {
   OrderIcon,
   RabbitIcon,
   SettingsIcon,
+  StarIcon,
   UserIcon,
 } from '@/components/ui/icons';
+import { InstallButton } from '@/components/install-button';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
 // Admin sections, the everyday ones first. `tab` ones have their own place in
 // the phone's bottom bar; the rest open from "More".
 const sections = [
+  { href: '/admin/overview', key: 'overview', icon: HomeIcon, tab: true },
   { href: '/admin/rabbits', key: 'rabbits', icon: RabbitIcon, tab: true },
   { href: '/admin/orders', key: 'orders', icon: OrderIcon, tab: true },
   { href: '/admin/care', key: 'care', icon: CheckIcon, tab: true },
-  { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: true },
-  { href: '/admin/overview', key: 'overview', icon: HomeIcon, tab: false },
+  { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: false },
   { href: '/admin/litters', key: 'litters', icon: CalendarIcon, tab: false },
+  { href: '/admin/waiting', key: 'waiting', icon: BellIcon, tab: false },
+  { href: '/admin/reviews', key: 'reviews', icon: StarIcon, tab: false },
   { href: '/admin/guides', key: 'guides', icon: BookIcon, tab: false },
   { href: '/admin/settings', key: 'settings', icon: SettingsIcon, tab: false },
   { href: '/admin/account', key: 'account', icon: UserIcon, tab: false },
@@ -76,6 +81,8 @@ export function AdminNav({
       {section.key === 'orders' && count('ms-auto')}
     </Link>
   );
+  const install =
+    'flex items-center gap-3 rounded-lg bg-accent-soft px-4 py-3 text-start text-body font-bold';
   const tab = (active: boolean) =>
     cn(
       'relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-tiny font-bold',
@@ -96,6 +103,7 @@ export function AdminNav({
         {/* Stays in view on long pages, under the header. */}
         <div className="sticky top-24 flex flex-col gap-1">
           {sections.map(row)}
+          <InstallButton app="admin" className={install} />
         </div>
       </nav>
 
@@ -115,9 +123,10 @@ export function AdminNav({
         {more && (
           <div
             id="admin-more"
-            className="absolute inset-x-0 bottom-full flex flex-col gap-1 rounded-t-xl bg-card p-4"
+            className="absolute inset-x-0 bottom-full flex max-h-menu flex-col gap-1 overflow-y-auto rounded-t-xl bg-card p-4"
           >
             {sections.filter((section) => !section.tab).map(row)}
+            <InstallButton app="admin" className={install} />
             <div className="mt-1 border-t border-border pt-3">{signOut}</div>
           </div>
         )}

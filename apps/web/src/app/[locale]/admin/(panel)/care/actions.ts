@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { refresh } from 'next/cache';
 import { site } from '@/config/site';
 import { db } from '@/db';
@@ -37,7 +37,7 @@ async function readTask(data: FormData) {
       ? await db()
           .select({ id: rabbits.id })
           .from(rabbits)
-          .where(eq(rabbits.id, target))
+          .where(and(eq(rabbits.id, target), eq(rabbits.status, 'pet')))
       : [];
     if (!found) errors.for = 'rabbit';
     else rabbitId = found.id;

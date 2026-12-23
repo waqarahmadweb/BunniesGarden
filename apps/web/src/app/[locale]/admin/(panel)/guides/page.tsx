@@ -50,8 +50,7 @@ export default async function AdminGuidesPage() {
                   <span className="block text-small text-muted">
                     {tCare('minutes', { minutes: guide.minutes })} ·{' '}
                     {t('parts', { count: guide.sections.length })}
-                    {guide.hasVideo &&
-                      ` · ${guide.videoId ? t('withVideo') : t('videoPlanned')}`}
+                    {guide.videoId && ` · ${t('withVideo')}`}
                   </span>
                 </span>
                 <span

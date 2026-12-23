@@ -4,13 +4,22 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { RabbitArt } from '@/components/rabbits/rabbit-art';
 import { PhotoGallery } from '@/components/rabbits/photo-gallery';
+import { SoldRabbitPage } from '@/components/rabbits/sold-rabbit';
+import { DeliveryInfo } from '@/components/shop/delivery-info';
+import { ProductData } from '@/components/shop/product-data';
+import { ShareButton } from '@/components/shop/share-button';
 import { RabbitCard } from '@/components/rabbits/rabbit-card';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
-import { ArrowIcon, ChatIcon, HeartIcon } from '@/components/ui/icons';
+import {
+  ArrowIcon,
+  ChatIcon,
+  CheckIcon,
+  HeartIcon,
+} from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { shopData, shopSlugs } from '@/lib/shop';
+import { shopData, shopSlugs, soldRabbit } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
 import { shareMetadata } from '@/lib/seo';
@@ -23,14 +32,24 @@ export async function generateStaticParams() {
 async function findRabbit(slug: string) {
   const data = await shopData((await rootLocale()) as Locale);
   const rabbit = data.rabbits.find((r) => r.slug === slug);
-  if (!rabbit) notFound();
-  return { rabbit, data };
+  // Not in the shop: sold, or never there.
+  const sold = rabbit ? null : await soldRabbit(slug);
+  if (!rabbit && !sold) notFound();
+  return { rabbit, sold, data };
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/rabbits/[slug]'>): Promise<Metadata> {
-  const { rabbit } = await findRabbit((await params).slug);
+  const { rabbit, sold } = await findRabbit((await params).slug);
+  if (!rabbit) {
+    const t = await getTranslations('SoldPage');
+    return {
+      title: `${sold?.name}, ${t('sold')}`,
+      // Search engines should show the rabbits people can still have.
+      robots: { index: false },
+    };
+  }
   return shareMetadata(
     (await rootLocale()) as Locale,
     rabbit.name,
@@ -42,7 +61,10 @@ export async function generateMetadata({
 export default async function RabbitPage({
   params,
 }: PageProps<'/[locale]/rabbits/[slug]'>) {
-  const { rabbit, data } = await findRabbit((await params).slug);
+  const { rabbit, sold, data } = await findRabbit((await params).slug);
+  if (!rabbit) {
+    return sold && <SoldRabbitPage rabbit={sold} forSale={data.forSale} />;
+  }
   const t = await getTranslations('Rabbit');
   const contact = await siteSettings();
   const tHome = await getTranslations('Home');
@@ -78,6 +100,14 @@ export default async function RabbitPage({
 
   return (
     <div className="font-sans">
+      <ProductData
+        name={`${rabbit.name}, ${rabbit.breed}`}
+        description={rabbit.about}
+        path={`/rabbits/${rabbit.slug}`}
+        price={rabbit.price}
+        status={rabbit.status === 'reserved' ? 'reserved' : 'for_sale'}
+        photos={rabbit.photos}
+      />
       <section className="bg-meadow">
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
@@ -143,6 +173,20 @@ export default async function RabbitPage({
                 ))}
               </dl>
 
+              {rabbit.health.length > 0 && (
+                <ul className="flex flex-wrap gap-2 text-small font-bold">
+                  {rabbit.health.map((fact) => (
+                    <li
+                      key={fact}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-2 text-brand shadow-card"
+                    >
+                      <CheckIcon className="size-4" />
+                      {t(`health.${fact}`)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               {/* One compact row: order first, then WhatsApp and pairing */}
               <div className="intro-4 flex flex-wrap items-center gap-3">
                 {/* A reserved rabbit can only be asked about, not ordered or paired. */}
@@ -175,7 +219,10 @@ export default async function RabbitPage({
                     {t('pair', { name: rabbit.name })}
                   </Link>
                 )}
+                <ShareButton title={rabbit.name} />
               </div>
+
+              <DeliveryInfo />
 
               {pair && (
                 <Link

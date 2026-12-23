@@ -12,12 +12,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/',
     '/rabbits',
     '/pairs',
+    '/coming-soon',
     '/order',
     '/guides',
     '/about',
     '/contact',
+    '/privacy',
     ...data.rabbits.map((rabbit) => `/rabbits/${rabbit.slug}`),
     ...data.pairs.map((pair) => `/pairs/${pair.slug}`),
+    ...data.upcoming.map((litter) => `/coming-soon/${litter.slug}`),
     ...data.guides.map((guide) => `/guides/${guide.slug}`),
   ];
 

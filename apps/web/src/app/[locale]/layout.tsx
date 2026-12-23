@@ -10,6 +10,7 @@ import { SiteSettingsProvider } from '@/components/site-settings';
 import { siteSettings } from '@/lib/settings';
 import { openGraphBase } from '@/lib/seo';
 import { themeTokens } from '@/lib/theme';
+import { webAppName } from '@/lib/web-app';
 
 // Every language is built ahead of time.
 export function generateStaticParams() {
@@ -28,6 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('description'),
     openGraph: openGraphBase(locale),
     twitter: { card: 'summary_large_image' },
+    // The shop as an app; the admin layout names its own.
+    manifest: '/shop.webmanifest',
+    appleWebApp: { title: webAppName.shop.short },
   };
 }
 

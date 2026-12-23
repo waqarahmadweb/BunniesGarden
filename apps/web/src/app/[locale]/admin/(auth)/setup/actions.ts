@@ -44,5 +44,5 @@ export async function createOwner(
     if (error instanceof APIError) return { errors: { form: 'notAllowed' } };
     throw error;
   }
-  return redirect({ href: '/admin/rabbits', locale });
+  return redirect({ href: '/admin/overview', locale });
 }

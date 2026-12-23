@@ -21,6 +21,8 @@ export function ReadyPairs({
   const format = useFormatter();
   const money = (value: number) => format.number(value, 'money');
 
+  if (pairs.length === 0) return null;
+
   return (
     <section id="ready" className="scroll-mt-16 bg-hay">
       <div className="mx-auto max-w-(--container-page) px-6 py-16">

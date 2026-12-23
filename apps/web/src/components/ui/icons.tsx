@@ -240,3 +240,59 @@ export function MoreIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function TrashIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4.5 7h15M9.5 7V4.5h5V7" />
+      <path d="M6.5 7l.8 12.5h9.4L17.5 7" />
+      <path d="M10.2 10.5v5.5M13.8 10.5v5.5" />
+    </svg>
+  );
+}
+
+export function ChevronIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="m6 9.5 6 6 6-6" />
+    </svg>
+  );
+}
+
+export function ShareIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="17" cy="5.5" r="2.5" />
+      <circle cx="17" cy="18.5" r="2.5" />
+      <path d="m8.2 10.7 6.6-3.9M8.2 13.3l6.6 3.9" />
+    </svg>
+  );
+}
+
+export function StarIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="m12 4 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8Z" />
+    </svg>
+  );
+}
+
+export function TruckIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 6h11v11H3ZM14 10h4l3 3.5V17h-7" />
+      <circle cx="7.5" cy="17.5" r="2" />
+      <circle cx="17" cy="17.5" r="2" />
+    </svg>
+  );
+}
+
+export function InstallIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="6" y="3" width="12" height="18" rx="2.5" />
+      <path d="M12 7v7M9 11.5l3 3 3-3M10.5 18h3" />
+    </svg>
+  );
+}
