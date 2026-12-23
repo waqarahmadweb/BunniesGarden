@@ -37,7 +37,10 @@ export default async function AdminPanelLayout({
           <Suspense fallback={<Skeleton className="size-11 rounded-full" />}>
             <ReminderBell />
           </Suspense>
-          <LocaleSwitcher />
+          {/* Reads the address, which admin pages with an id only know per visit. */}
+          <Suspense fallback={<Skeleton className="h-6 w-12" />}>
+            <LocaleSwitcher />
+          </Suspense>
           <Link
             href="/"
             className="hidden text-small font-bold text-brand underline underline-offset-4 sm:inline"
@@ -56,7 +59,13 @@ export default async function AdminPanelLayout({
         </div>
       </header>
       <div className="flex flex-1 flex-col lg:flex-row">
-        <AdminNav />
+        <Suspense
+          fallback={
+            <div className="border-b border-border bg-card lg:w-60 lg:shrink-0 lg:border-e lg:border-b-0" />
+          }
+        >
+          <AdminNav />
+        </Suspense>
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">{children}</main>
       </div>
     </div>

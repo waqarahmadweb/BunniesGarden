@@ -11,7 +11,10 @@ import { todayIn } from '@/lib/rabbits';
 // The reminders bell: how many care jobs are late or due today, and the list
 // itself on tap. Reminders live only here (decision 0005).
 export async function ReminderBell() {
-  const current = await auth().api.getSession({ headers: await headers() });
+  // Read the request first: it waits for a visitor, so the build never
+  // sets up sign-in (it has no secrets).
+  const requestHeaders = await headers();
+  const current = await auth().api.getSession({ headers: requestHeaders });
   if (!current) return null;
 
   const t = await getTranslations('Admin');

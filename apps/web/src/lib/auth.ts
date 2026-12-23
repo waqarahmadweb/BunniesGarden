@@ -5,6 +5,7 @@ import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { count } from 'drizzle-orm';
 import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { getLocale } from 'next-intl/server';
 import { env } from '@/config/env';
 import { serverEnv } from '@/config/server-env';
@@ -58,6 +59,9 @@ export function auth() {
 
 // Whether the owner account exists yet (the setup page shows until it does).
 export async function hasOwner() {
+  // Asked on each visit, never while the site is built: the build has no
+  // database, and the answer changes once the owner signs up.
+  await connection();
   const [{ total }] = await db().select({ total: count() }).from(user);
   return total > 0;
 }
@@ -65,7 +69,10 @@ export async function hasOwner() {
 // The signed-in owner, or a redirect to the sign-in page. Every admin page and
 // admin Server Action starts with this; hiding a button is not a guard.
 export async function requireAdmin() {
-  const current = await auth().api.getSession({ headers: await headers() });
+  // Read the request first: it waits for a visitor, so the build never
+  // sets up sign-in (it has no secrets).
+  const requestHeaders = await headers();
+  const current = await auth().api.getSession({ headers: requestHeaders });
   if (!current) {
     return redirect({ href: '/admin/login', locale: await getLocale() });
   }
@@ -76,7 +83,10 @@ export async function requireAdmin() {
 // redirect by language, and the page around them already sends visitors to
 // sign in, so a plain error is enough here.
 export async function assertAdmin() {
-  const current = await auth().api.getSession({ headers: await headers() });
+  // Read the request first: it waits for a visitor, so the build never
+  // sets up sign-in (it has no secrets).
+  const requestHeaders = await headers();
+  const current = await auth().api.getSession({ headers: requestHeaders });
   if (!current) throw new Error('Not signed in');
   return current;
 }
