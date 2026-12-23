@@ -9,7 +9,10 @@ export async function generateMetadata() {
     // The admin installs as its own app, with its own icon.
     manifest: '/admin.webmanifest',
     appleWebApp: { title: webAppName.admin.short },
-    icons: { apple: '/app-icons/admin-maskable.png' },
+    icons: {
+      icon: '/app-icons/admin-192.png',
+      apple: '/app-icons/admin-maskable.png',
+    },
   };
 }
 
