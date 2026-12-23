@@ -17,5 +17,12 @@ export const formats = {
     long: { day: 'numeric', month: 'short', year: 'numeric' },
     // "Mon 12 Oct", for due dates in the care list.
     short: { weekday: 'short', day: 'numeric', month: 'short' },
+    // "12 Oct, 3:45 pm", for when an order came in.
+    when: {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    },
   },
 } satisfies Formats;

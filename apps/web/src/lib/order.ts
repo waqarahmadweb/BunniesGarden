@@ -39,3 +39,14 @@ export function validateOrder(
 
   return errors;
 }
+
+export type OrderStatus = 'new' | 'confirmed' | 'done' | 'cancelled';
+
+// Where an order can go next (AGENTS.md, "Buying"). Sold and cancelled are
+// the end. An order can be marked sold straight away, after a WhatsApp chat.
+export const orderNext: Record<OrderStatus, OrderStatus[]> = {
+  new: ['confirmed', 'done', 'cancelled'],
+  confirmed: ['done', 'cancelled'],
+  done: [],
+  cancelled: [],
+};

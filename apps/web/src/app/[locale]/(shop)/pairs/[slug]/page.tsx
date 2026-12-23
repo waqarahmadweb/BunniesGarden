@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn';
 import { shopData, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
+import { shareMetadata } from '@/lib/seo';
 
 // Every pair's page is built ahead of time.
 export async function generateStaticParams() {
@@ -31,10 +32,13 @@ export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/pairs/[slug]'>): Promise<Metadata> {
   const { pair } = await findPair((await params).slug);
-  return {
-    title: `${pair.male.name} + ${pair.female.name}`,
-    description: pair.about,
-  };
+  return shareMetadata(
+    (await rootLocale()) as Locale,
+    `${pair.male.name} + ${pair.female.name}`,
+    pair.about,
+    // The pair's own photo, else one of the two.
+    pair.photos[0] ?? pair.male.photos[0] ?? pair.female.photos[0],
+  );
 }
 
 // One ready-made pair: the two together, each one on its own, and what the

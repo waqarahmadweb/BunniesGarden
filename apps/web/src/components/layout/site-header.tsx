@@ -9,6 +9,7 @@ import { site } from '@/config/site';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { whatsappLink } from '@/lib/whatsapp';
+import { Logo } from '@/components/layout/logo';
 
 // Pages in the menu.
 const links = [
@@ -43,12 +44,7 @@ export function SiteHeader() {
           aria-label={t('home', { brand: site.name })}
           className="group flex items-center gap-2 font-display text-h3 text-brand"
         >
-          <span
-            aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-meadow text-body transition-transform duration-(--duration-base) group-hover:-rotate-12"
-          >
-            🐰
-          </span>
+          <Logo className="size-10 transition-transform duration-(--duration-base) group-hover:-rotate-12" />
           {site.name}
         </Link>
 

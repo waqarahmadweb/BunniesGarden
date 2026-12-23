@@ -10,11 +10,12 @@ const sections = [
   { href: '/admin/rabbits', key: 'rabbits', ready: true },
   { href: '/admin/pairs', key: 'pairs', ready: false },
   { href: '/admin/litters', key: 'litters', ready: false },
-  { href: '/admin/orders', key: 'orders', ready: false },
+  { href: '/admin/orders', key: 'orders', ready: true },
   { href: '/admin/settings', key: 'settings', ready: true },
 ] as const;
 
-export function AdminNav() {
+// newOrders: orders waiting for an answer, shown as a count on "Orders".
+export function AdminNav({ newOrders = 0 }: { newOrders?: number }) {
   const t = useTranslations('Admin.nav');
   const pathname = usePathname();
 
@@ -39,6 +40,11 @@ export function AdminNav() {
             )}
           >
             {t(section.key)}
+            {section.key === 'orders' && newOrders > 0 && (
+              <span className="ms-2 inline-grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-tiny font-bold text-white">
+                {newOrders}
+              </span>
+            )}
           </Link>
         ) : (
           <span

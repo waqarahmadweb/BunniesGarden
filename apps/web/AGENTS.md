@@ -43,10 +43,14 @@ src/
         (panel)/         the admin frame: menu, reminders bell, sign-out
           care/          care to-do list with history
           rabbits/       rabbits list, new/, [id]/ edit
+          orders/        orders from the shop: confirm, mark sold, cancel
       not-found.tsx      translated 404
       error.tsx          translated error page with retry
       [...rest]/         sends unknown paths to not-found
     global-error.tsx     last resort when the root layout fails
+    icon.tsx             site icon; apple-icon.tsx for phones
+    opengraph-image.tsx  link preview picture
+    sitemap.ts, robots.ts  for search engines
   config/
     site.ts              brand name, currency, time zone
     env.ts               env vars, read in one place
@@ -114,6 +118,9 @@ never by editing components one by one.
   Server Action calls `assertAdmin()` first (`src/lib/auth.ts`).
 - **Server only for data.** Only Server Components, Server Actions and route
   handlers touch `src/db/` and secrets. Client components never import them.
+- **Sign-in only through the login Server Action.** Better Auth's public
+  sign-in and sign-up endpoints are off, because they would skip the limit
+  on wrong passwords (`src/lib/login-limit.ts`).
 - **Every Server Action checks the admin session first** when it changes
   data. Hiding a button is not a guard.
 - **Validate every form on the server**, even when the browser checks it too.

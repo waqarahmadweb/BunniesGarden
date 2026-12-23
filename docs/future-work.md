@@ -14,3 +14,5 @@ that settles it.
 - Reminders outside the site (email or Telegram), if the in-site bell is
   not enough.
 - Online payment (JazzCash, Easypaisa).
+- A spam guard on the order form (a hidden field or a limit per visitor),
+  if fake orders start to come in.

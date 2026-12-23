@@ -22,6 +22,9 @@ function create() {
       schema: { user, session, account, verification },
     }),
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
+    // Sign-in and setup run only through our Server Actions, which limit
+    // wrong tries. The public endpoints would skip that limit, so they're off.
+    disabledPaths: ['/sign-in/email', '/sign-up/email'],
     // Owner only: one account, and only for the email in ADMIN_EMAIL. Checked
     // here so the public sign-up endpoint can't make a second account.
     databaseHooks: {

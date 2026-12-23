@@ -10,6 +10,7 @@ import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import type { SiteSettings } from '@/lib/settings';
+import { Logo } from '@/components/layout/logo';
 
 const pages = [
   { href: '/rabbits', key: 'rabbits' },
@@ -50,12 +51,7 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
       <div className="relative mx-auto grid max-w-(--container-page) gap-10 px-6 pt-12 pb-10 md:grid-cols-3">
         <div className="flex flex-col gap-3">
           <p className="flex items-center gap-2 font-display text-h2">
-            <span
-              aria-hidden
-              className="grid size-10 place-items-center rounded-full bg-card text-h3"
-            >
-              🐰
-            </span>
+            <Logo className="size-12" />
             {site.name}
           </p>
           <p className="max-w-xs text-body text-white">{t('about')}</p>

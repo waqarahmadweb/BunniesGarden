@@ -281,3 +281,11 @@ export const verification = pgTable(
   },
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
+
+// Wrong admin passwords per visitor address, to stop password guessing.
+export const loginAttempts = pgTable('login_attempts', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull().default(0),
+  // When this run of wrong tries began; the lock ends a while after it.
+  firstAt: timestamp('first_at').defaultNow().notNull(),
+});

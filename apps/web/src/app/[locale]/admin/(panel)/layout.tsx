@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { AdminNav } from '@/components/admin/admin-nav';
@@ -6,7 +7,19 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Skeleton } from '@/components/ui/skeleton';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { newOrderCount } from '@/lib/admin/orders';
+import { auth } from '@/lib/auth';
 import { signOut } from './actions';
+import { Logo } from '@/components/layout/logo';
+
+// The menu with the count of new orders, for the signed-in owner only.
+async function Nav() {
+  // Read the request first: it waits for a visitor, so the build never
+  // sets up sign-in (it has no secrets).
+  const requestHeaders = await headers();
+  const current = await auth().api.getSession({ headers: requestHeaders });
+  return <AdminNav newOrders={current ? await newOrderCount() : 0} />;
+}
 
 // The admin frame: side menu (a top row on phones), the reminders bell and
 // sign-out. Each page checks the sign-in itself.
@@ -25,12 +38,7 @@ export default async function AdminPanelLayout({
           href="/admin/care"
           className="flex items-center gap-2 font-display text-h3 text-brand"
         >
-          <span
-            aria-hidden
-            className="grid size-9 place-items-center rounded-full bg-meadow text-body"
-          >
-            🐰
-          </span>
+          <Logo className="size-10" />
           <span className="hidden sm:inline">{site.name}</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -64,7 +72,7 @@ export default async function AdminPanelLayout({
             <div className="border-b border-border bg-card lg:w-60 lg:shrink-0 lg:border-e lg:border-b-0" />
           }
         >
-          <AdminNav />
+          <Nav />
         </Suspense>
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-8">{children}</main>
       </div>

@@ -1,7 +1,8 @@
 {
   "Metadata": {
     "title": "{brand}: rabbits for sale and care guides",
-    "description": "Healthy home-raised rabbits, single or in pairs, with care guides for new owners."
+    "description": "Healthy home-raised rabbits, single or in pairs, with care guides for new owners.",
+    "shareTagline": "Healthy home-raised rabbits in Pakistan"
   },
   "Header": {
     "home": "{brand} home",
@@ -206,7 +207,8 @@
       "pair": "Please choose a boy and a girl."
     },
     "doneTitle": "Thank you, {name}!",
-    "doneText": "Your order is ready. Send it on WhatsApp now so it reaches me straight away.",
+    "doneText": "We have your order and will call or message you soon. Send it on WhatsApp too for a faster answer.",
+    "doneTextUnsaved": "Your order is ready. Please send it on WhatsApp now so it reaches us.",
     "doneSend": "Send on WhatsApp",
     "doneMessage": "Hi, I would like to order from {brand}.\nItem: {item}\nName: {name}\nPhone: {phone}\nCity: {city}\nNote: {note}",
     "another": "Order something else"
@@ -319,7 +321,8 @@
       "setup": "No account yet? Set up the owner account",
       "errors": {
         "required": "Please fill in both fields.",
-        "invalid": "Email or password is wrong."
+        "invalid": "Email or password is wrong.",
+        "locked": "Too many wrong tries. Please wait 15 minutes and try again."
       }
     },
     "setup": {
@@ -467,6 +470,33 @@
         "upload": "A photo could not be uploaded. Please try again.",
         "save": "The photos could not be saved. Please try again."
       }
+    },
+    "orders": {
+      "title": "Orders",
+      "intro": "Orders from the website. Confirm reserves the rabbits; Sold or Cancel finishes the order.",
+      "empty": "No orders yet. New ones from the order form show here.",
+      "groups": {
+        "new": "New",
+        "confirmed": "Confirmed",
+        "closed": "Sold and cancelled"
+      },
+      "status": {
+        "new": "New",
+        "confirmed": "Confirmed",
+        "done": "Sold",
+        "cancelled": "Cancelled"
+      },
+      "name": "Name",
+      "city": "City",
+      "phone": "Phone",
+      "note": "Note",
+      "chat": "WhatsApp",
+      "confirm": "Confirm",
+      "sold": "Mark sold",
+      "cancel": "Cancel order",
+      "cancelSure": "Yes, cancel it",
+      "keep": "Keep it",
+      "taken": "A rabbit in this order is already reserved, sold or removed."
     }
   },
   "NotFound": {

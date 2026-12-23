@@ -7,6 +7,7 @@ import { ChatIcon, SpinnerIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { OrderField } from '@/lib/order';
+import { Logo } from '@/components/layout/logo';
 
 type Option = { value: string; label: string };
 
@@ -78,16 +79,13 @@ export function OrderForm({
   if (state.status === 'done') {
     return (
       <div className="flex flex-col items-start gap-5 rounded-xl bg-card p-8 shadow-pop motion-safe:animate-pop">
-        <span
-          aria-hidden
-          className="grid size-16 place-items-center rounded-full bg-meadow text-h1"
-        >
-          🐰
-        </span>
+        <Logo className="size-16" />
         <h2 className="font-display text-h1">
           {t('doneTitle', { name: state.name })}
         </h2>
-        <p className="text-body text-muted">{t('doneText')}</p>
+        <p className="text-body text-muted">
+          {t(state.saved ? 'doneText' : 'doneTextUnsaved')}
+        </p>
         <a
           href={state.whatsapp}
           target="_blank"

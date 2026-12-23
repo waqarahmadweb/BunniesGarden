@@ -13,6 +13,7 @@ import type { Locale } from '@/i18n/routing';
 import { shopData, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
+import { shareMetadata } from '@/lib/seo';
 
 // Every rabbit's page is built ahead of time.
 export async function generateStaticParams() {
@@ -30,7 +31,12 @@ export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/rabbits/[slug]'>): Promise<Metadata> {
   const { rabbit } = await findRabbit((await params).slug);
-  return { title: rabbit.name, description: rabbit.about };
+  return shareMetadata(
+    (await rootLocale()) as Locale,
+    rabbit.name,
+    rabbit.about,
+    rabbit.photos[0],
+  );
 }
 
 export default async function RabbitPage({

@@ -29,7 +29,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 - [x] Shop pages read rabbits, pairs, litters and guides from the database
 - [ ] Ready-made pairs, with photos of the two together
 - [ ] Coming soon litters: photos, birth date, ready date
-- [ ] Orders: confirm, reserve, mark sold
+- [x] Orders: confirm, reserve, mark sold
 - [ ] Admin account page: change the password
 - [x] Admin contact settings: WhatsApp, city, social links
 

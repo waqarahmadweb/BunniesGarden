@@ -37,15 +37,12 @@ A small rabbit business site with two sides:
 
 Build in this order. Tick them off in [docs/roadmap.md](docs/roadmap.md).
 
-1. **Save orders** in the database, and an admin **Orders** page: confirm
-   (marks the rabbits reserved), mark sold, cancel.
-2. Admin **Pairs** page: make and edit ready-made pairs, price and photos
+1. Admin **Pairs** page: make and edit ready-made pairs, price and photos
    (reuse `PhotoManager`, which already handles pairs and litters).
-3. Admin **Coming soon** page: litters with photos, birth date, ready date,
+2. Admin **Coming soon** page: litters with photos, birth date, ready date,
    shown or hidden.
-4. Admin **account** page: change the password (the starter one is short).
-5. Admin **guides** editor: write and edit care guides in both languages.
-6. **Logo and site icon** in place of the rabbit emoji.
+3. Admin **account** page: change the password (the starter one is short).
+4. Admin **guides** editor: write and edit care guides in both languages.
 
 ## Product rules
 

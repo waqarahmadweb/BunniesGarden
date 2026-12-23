@@ -1,5 +1,7 @@
 'use server';
 
+import { db } from '@/db';
+import { orders } from '@/db/schema';
 import { siteSettings } from '@/lib/settings';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
@@ -18,13 +20,13 @@ import { whatsappLink } from '@/lib/whatsapp';
 export type OrderState =
   | { status: 'idle' }
   | { status: 'error'; errors: Partial<Record<OrderField, OrderErrorCode>> }
-  | { status: 'done'; name: string; whatsapp: string };
+  | { status: 'done'; name: string; whatsapp: string; saved: boolean };
 
 const text = (data: FormData, key: keyof OrderInput) =>
   String(data.get(key) ?? '').slice(0, 500);
 
-// Checks the order and turns it into a WhatsApp message. Orders are not
-// saved yet: that comes with the database (roadmap step 3, "Orders").
+// Checks the order, saves it for the admin, and turns it into a WhatsApp
+// message the buyer can send too.
 export async function submitOrder(
   _previous: OrderState,
   data: FormData,
@@ -54,15 +56,29 @@ export async function submitOrder(
 
   // The item must be one that exists, never trusted from the form as text.
   let item: string | null = null;
+  // The rabbits this order is for, so confirming it can reserve them.
+  const ids: {
+    rabbitId?: string;
+    pairId?: string;
+    boyId?: string;
+    girlId?: string;
+  } = {};
   const [kind, key] = input.item.split(':');
   if (kind === 'rabbit') {
     const rabbit = rabbits.find((r) => r.slug === key);
-    if (rabbit)
+    if (rabbit) {
       item = `${rabbit.name} (${rabbit.breed}), ${money(rabbit.price)}`;
+      ids.rabbitId = rabbit.id;
+    }
   } else if (kind === 'pair') {
     const pair = pairs.find((p) => p.id === key);
     if (pair) {
       item = `${t('groupPairs')}: ${pair.male.name} ${tHome('ready.and')} ${pair.female.name}, ${money(pair.price)}`;
+      Object.assign(ids, {
+        pairId: pair.id,
+        boyId: pair.maleId,
+        girlId: pair.femaleId,
+      });
     }
   } else if (input.item === 'custom') {
     const boy = rabbits.find((r) => r.slug === input.boy && r.sex === 'male');
@@ -71,6 +87,7 @@ export async function submitOrder(
     );
     if (boy && girl) {
       item = `${t('custom')}: ${boy.name} ${tHome('ready.and')} ${girl.name}, ${money(customPairPrice(boy, girl))}`;
+      Object.assign(ids, { boyId: boy.id, girlId: girl.id });
     } else if (!errors.boy) {
       errors.boy = 'pair';
     }
@@ -85,11 +102,33 @@ export async function submitOrder(
 
   const contact = await siteSettings();
   const name = input.name.trim();
+  const phone = normalizePhone(input.phone) ?? input.phone;
+
+  // A failed save must not lose the order: the WhatsApp button still sends it.
+  let saved = true;
+  try {
+    await db()
+      .insert(orders)
+      .values({
+        ...ids,
+        item,
+        name,
+        phone,
+        city: input.city.trim(),
+        note: input.note.trim(),
+      });
+  } catch (error) {
+    // The server log is the only place the owner can see why.
+    // oxlint-disable-next-line no-console
+    console.error('Order not saved', error);
+    saved = false;
+  }
+
   const message = t('doneMessage', {
     brand: site.name,
     item,
     name,
-    phone: normalizePhone(input.phone) ?? input.phone,
+    phone,
     city: input.city.trim(),
     note: input.note.trim() || '-',
   });
@@ -98,5 +137,6 @@ export async function submitOrder(
     status: 'done',
     name,
     whatsapp: whatsappLink(contact.whatsapp, message),
+    saved,
   };
 }

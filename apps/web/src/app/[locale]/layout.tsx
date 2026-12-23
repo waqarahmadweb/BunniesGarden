@@ -8,6 +8,7 @@ import { localeDirection, routing } from '@/i18n/routing';
 import '@/styles/globals.css';
 import { SiteSettingsProvider } from '@/components/site-settings';
 import { siteSettings } from '@/lib/settings';
+import { openGraphBase } from '@/lib/seo';
 
 // Every language is built ahead of time.
 export function generateStaticParams() {
@@ -16,6 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Metadata');
+  const locale = await getLocale();
   return {
     metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
     title: {
@@ -23,6 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${site.name}`,
     },
     description: t('description'),
+    openGraph: openGraphBase(locale),
+    twitter: { card: 'summary_large_image' },
   };
 }
 

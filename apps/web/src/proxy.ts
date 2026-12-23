@@ -5,6 +5,8 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Everything except /api/ routes, Next.js internals and files with a dot.
-  matcher: '/((?!api/|_next|_vercel|.*\\..*).*)',
+  // Everything except /api/ routes, Next.js internals, files with a dot and
+  // the generated icon and share pictures.
+  matcher:
+    '/((?!api/|_next|_vercel|(?:icon|apple-icon|opengraph-image)$|.*\\..*).*)',
 };
