@@ -39,6 +39,7 @@ export default async function RabbitPage({
   const { rabbit, data } = await findRabbit((await params).slug);
   const t = await getTranslations('Rabbit');
   const tHome = await getTranslations('Home');
+  const tHeader = await getTranslations('Header');
   const format = await getFormatter();
   const price = format.number(rabbit.price, 'money');
   const sexLabel =
@@ -126,10 +127,11 @@ export default async function RabbitPage({
                 ))}
               </dl>
 
-              <div className="intro-4 grid gap-3 sm:grid-cols-2">
+              {/* One compact row: order first, then WhatsApp and pairing */}
+              <div className="intro-4 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/order?rabbit=${rabbit.slug}`}
-                  className="flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 sm:col-span-2"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
                 >
                   {t('order', { name: rabbit.name })}
                 </Link>
@@ -137,16 +139,17 @@ export default async function RabbitPage({
                   href={ask}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5"
+                  aria-label={t('ask', { name: rabbit.name })}
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card"
                 >
-                  <ChatIcon className="size-5" />
-                  {t('ask', { name: rabbit.name })}
+                  <ChatIcon className="size-4" />
+                  {tHeader('whatsapp')}
                 </a>
                 <Link
                   href={`/pairs?pick=${rabbit.slug}#build`}
-                  className="flex items-center justify-center gap-2 rounded-full bg-card px-6 py-4 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-card text-brand ring-1 ring-border"
                 >
-                  <HeartIcon className="size-5" />
+                  <HeartIcon className="size-4" />
                   {t('pair', { name: rabbit.name })}
                 </Link>
               </div>

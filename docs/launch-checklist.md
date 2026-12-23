@@ -3,7 +3,7 @@
 Everything here must be done before real visitors arrive. Add an item in the
 same change that leaves it.
 
-- [ ] Real WhatsApp number in `apps/web/src/config/site.ts`
+- [x] Real WhatsApp number in `apps/web/src/config/site.ts`
 - [ ] Real site address in `NEXT_PUBLIC_SITE_URL` on Vercel
 - [ ] Every English text has its Urdu text in `ur.json`, checked by a reader
 - [ ] Admin password is strong and only the owner knows it

@@ -5,9 +5,8 @@ export const site = {
   currency: 'PKR',
   // "Today" for care tasks is this zone's day, not the server's.
   timeZone: 'Asia/Karachi',
-  // DUMMY: WhatsApp number in digits with the country code (923001234567).
-  // Swap in the real one before launch (launch checklist).
-  whatsapp: '923000000000',
+  // WhatsApp number in digits with the country code (0339... becomes 92339...).
+  whatsapp: '923399002413',
   // The city buyers come to for pick-up. Null hides it.
   city: null as string | null,
   // Social pages, full links. Null hides the icon.

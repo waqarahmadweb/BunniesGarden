@@ -45,6 +45,7 @@ export default async function PairPage({
   const { pair, data } = await findPair((await params).slug);
   const t = await getTranslations('PairPage');
   const tHome = await getTranslations('Home');
+  const tHeader = await getTranslations('Header');
   const tRabbit = await getTranslations('Rabbit');
   const format = await getFormatter();
   const money = (value: number) => format.number(value, 'money');
@@ -117,10 +118,10 @@ export default async function PairPage({
                 </div>
               </div>
 
-              <div className="intro-3 grid gap-3 sm:grid-cols-2">
+              <div className="intro-3 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/order?pair=${pair.id}`}
-                  className="flex items-center justify-center rounded-full bg-brand px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 sm:col-span-2"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
                 >
                   {t('order')}
                 </Link>
@@ -128,10 +129,11 @@ export default async function PairPage({
                   href={ask}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 sm:col-span-2"
+                  aria-label={t('ask')}
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card"
                 >
-                  <ChatIcon className="size-5" />
-                  {t('ask')}
+                  <ChatIcon className="size-4" />
+                  {tHeader('whatsapp')}
                 </a>
               </div>
             </div>
