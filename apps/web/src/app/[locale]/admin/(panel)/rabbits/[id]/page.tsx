@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { PhotoManager } from '@/components/admin/photo-manager';
 import { RabbitForm } from '@/components/admin/rabbit-form';
 import { ArrowIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
@@ -35,6 +36,7 @@ export default async function EditRabbitPage({
         {t('editTitle', { name: rabbit.name })}
       </h1>
       <RabbitForm rabbit={rabbit} today={todayIn(site.timeZone)} />
+      <PhotoManager owner="rabbit" id={rabbit.id} initial={rabbit.photos} />
     </div>
   );
 }

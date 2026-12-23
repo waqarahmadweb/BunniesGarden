@@ -17,9 +17,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Rabbit and pair photos are uploaded to Cloudinary from the admin.
+  // Photos live on Cloudinary, which also resizes them (src/lib/image-loader.ts).
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
   },
   turbopack: {
     rules: {

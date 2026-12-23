@@ -416,7 +416,6 @@
         "coat": "Drawing colour",
         "coatHint": "Shown until photos are added.",
         "lop": "Lop ears (ears hang down)",
-        "photosSoon": "Photo upload comes in the next step.",
         "save": "Save rabbit",
         "saving": "Saving...",
         "saved": "Saved."
@@ -445,6 +444,28 @@
       "errors": {
         "whatsapp": "Please write a Pakistani mobile number, for example 0300 1234567.",
         "link": "Please paste the full link, starting with https://"
+      }
+    },
+    "photos": {
+      "title": "Photos",
+      "intro": "The first photo is the cover. Up to 20 photos.",
+      "add": "Add photos",
+      "uploading": "Uploading {done} of {total}...",
+      "cover": "Cover",
+      "makeCover": "Make cover",
+      "earlier": "Move earlier",
+      "later": "Move later",
+      "remove": "Remove photo",
+      "removeSure": "Yes, remove",
+      "cancel": "Cancel",
+      "empty": "No photos yet. The drawing shows until you add one.",
+      "saveFirst": "Save the rabbit first, then add its photos.",
+      "photoOf": "Photo {number}",
+      "errors": {
+        "type": "Only JPG, PNG, WebP or HEIC photos.",
+        "size": "Each photo must be under 10 MB.",
+        "upload": "A photo could not be uploaded. Please try again.",
+        "save": "The photos could not be saved. Please try again."
       }
     }
   },

@@ -14,7 +14,13 @@ import {
 
 // An uploaded photo (Cloudinary). Kept as a list on its rabbit, pair or
 // litter: the first one is the cover, and the order is the owner's.
-export type Photo = { src: string; width: number; height: number };
+export type Photo = {
+  src: string;
+  width: number;
+  height: number;
+  // Cloudinary's id for the file, used to delete it when the photo is removed.
+  publicId?: string;
+};
 
 export const sexEnum = pgEnum('sex', ['male', 'female']);
 // A pet lives at home and never shows in the shop (AGENTS.md, "Rabbits").

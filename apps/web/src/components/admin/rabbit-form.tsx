@@ -18,6 +18,7 @@ export function RabbitForm({
   today: string;
 }) {
   const t = useTranslations('Admin.rabbits');
+  const tPhotos = useTranslations('Admin.photos');
   const locale = useLocale();
   const [state, action, pending] = useActionState(saveRabbit, {
     errors: {},
@@ -205,9 +206,12 @@ export function RabbitForm({
         {t('form.lop')}
       </label>
 
-      <p className="rounded-lg bg-meadow p-3 text-small text-muted sm:col-span-2">
-        {t('form.photosSoon')}
-      </p>
+      {/* Photos need the rabbit saved first: they go in its own folder. */}
+      {!rabbit && (
+        <p className="rounded-lg bg-meadow p-3 text-small text-muted sm:col-span-2">
+          {tPhotos('saveFirst')}
+        </p>
+      )}
 
       <div className="flex items-center gap-4 sm:col-span-2">
         <SubmitButton

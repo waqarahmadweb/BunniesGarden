@@ -37,16 +37,15 @@ A small rabbit business site with two sides:
 
 Build in this order. Tick them off in [docs/roadmap.md](docs/roadmap.md).
 
-1. **Photo upload** to Cloudinary: many photos per rabbit, pair and litter,
-   with reorder and delete in the admin.
-2. **Save orders** in the database, and an admin **Orders** page: confirm
+1. **Save orders** in the database, and an admin **Orders** page: confirm
    (marks the rabbits reserved), mark sold, cancel.
-3. Admin **Pairs** page: make and edit ready-made pairs, price and photos.
-4. Admin **Coming soon** page: litters with photos, birth date, ready date,
+2. Admin **Pairs** page: make and edit ready-made pairs, price and photos
+   (reuse `PhotoManager`, which already handles pairs and litters).
+3. Admin **Coming soon** page: litters with photos, birth date, ready date,
    shown or hidden.
-5. Admin **account** page: change the password (the starter one is short).
-6. Admin **guides** editor: write and edit care guides in both languages.
-7. **Logo and site icon** in place of the rabbit emoji.
+4. Admin **account** page: change the password (the starter one is short).
+5. Admin **guides** editor: write and edit care guides in both languages.
+6. **Logo and site icon** in place of the rabbit emoji.
 
 ## Product rules
 

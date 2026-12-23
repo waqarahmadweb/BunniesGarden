@@ -8,7 +8,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 - [x] Design tokens, fonts, header, footer, language switch
 - [x] Database (Neon + Drizzle) and the first tables
 - [x] Admin sign-in (owner only)
-- [ ] Image upload (Cloudinary)
+- [x] Image upload (Cloudinary)
 
 ## 2. Shop
 
@@ -25,7 +25,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 ## 3. Admin: shop
 
 - [x] Add and edit rabbits, prices, status
-- [ ] Rabbit photos (many each), with the upload step
+- [x] Rabbit photos (up to 20 each): upload, cover, reorder, remove
 - [x] Shop pages read rabbits, pairs, litters and guides from the database
 - [ ] Ready-made pairs, with photos of the two together
 - [ ] Coming soon litters: photos, birth date, ready date
