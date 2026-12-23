@@ -6,7 +6,6 @@ import { addTask } from '@/app/[locale]/admin/(panel)/care/actions';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 
-
 export function AddTaskForm({
   rabbits,
   defaultFor,

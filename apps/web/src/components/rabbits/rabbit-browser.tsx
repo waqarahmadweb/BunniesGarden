@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import type { ShopRabbit } from '@/lib/demo/shop';
-import type { Sex } from '@/lib/demo/rabbits';
+import type { ShopRabbit } from '@/lib/shop';
+import type { Sex } from '@/lib/rabbits';
 import { RabbitCard } from './rabbit-card';
 
 type SexFilter = 'all' | Sex;
@@ -56,9 +56,9 @@ export function RabbitBrowser({ rabbits }: { rabbits: ShopRabbit[] }) {
       <form
         aria-label={t('filters')}
         onSubmit={(event) => event.preventDefault()}
-        className="grid gap-4 rounded-xl bg-card p-5 shadow-card md:grid-cols-4"
+        className="grid gap-4 rounded-xl bg-card p-5 shadow-card md:grid-cols-3 lg:grid-cols-5"
       >
-        <fieldset className="md:col-span-4 lg:col-span-1">
+        <fieldset className="md:col-span-3 lg:col-span-2">
           <legend className="mb-2 text-small font-bold">{t('sex')}</legend>
           <div className="flex gap-2">
             {(
@@ -70,7 +70,7 @@ export function RabbitBrowser({ rabbits }: { rabbits: ShopRabbit[] }) {
             ).map(([value, label]) => (
               <label
                 key={value}
-                className="flex-1 cursor-pointer rounded-full bg-chip px-4 py-3 text-center text-body font-bold transition-colors duration-(--duration-fast) has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+                className="flex-1 cursor-pointer whitespace-nowrap rounded-full bg-chip px-4 py-3 text-center text-body font-bold transition-colors duration-(--duration-fast) has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
               >
                 <input
                   type="radio"

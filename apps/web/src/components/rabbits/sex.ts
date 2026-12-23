@@ -1,4 +1,4 @@
-import type { Sex } from '@/lib/demo/rabbits';
+import type { Sex } from '@/lib/rabbits';
 
 // Boys sit on sky, girls on blush, everywhere, so the sex reads at a glance.
 export const sexTint: Record<Sex, string> = {

@@ -10,13 +10,13 @@ import { ArrowIcon, ChatIcon, HeartIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { demoRabbits } from '@/lib/demo/rabbits';
-import { shopData } from '@/lib/demo/shop';
+import { shopData, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 // Every rabbit's page is built ahead of time.
-export function generateStaticParams() {
-  return demoRabbits.map((rabbit) => ({ slug: rabbit.slug }));
+export async function generateStaticParams() {
+  return shopSlugs('rabbit');
 }
 
 async function findRabbit(slug: string) {
@@ -38,6 +38,7 @@ export default async function RabbitPage({
 }: PageProps<'/[locale]/rabbits/[slug]'>) {
   const { rabbit, data } = await findRabbit((await params).slug);
   const t = await getTranslations('Rabbit');
+  const contact = await siteSettings();
   const tHome = await getTranslations('Home');
   const tHeader = await getTranslations('Header');
   const format = await getFormatter();
@@ -45,6 +46,7 @@ export default async function RabbitPage({
   const sexLabel =
     rabbit.sex === 'male' ? tHome('rabbit.male') : tHome('rabbit.female');
   const ask = whatsappLink(
+    contact.whatsapp,
     t('askMessage', {
       name: rabbit.name,
       breed: rabbit.breed,
@@ -70,7 +72,7 @@ export default async function RabbitPage({
       <section className="bg-meadow">
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
-            href="/#rabbits"
+            href="/rabbits"
             className="group mb-6 inline-flex items-center gap-2 text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180 transition-transform duration-(--duration-base) group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
@@ -99,6 +101,11 @@ export default async function RabbitPage({
               <div className="intro-1">
                 <p className="text-body font-bold text-brand">{rabbit.breed}</p>
                 <h1 className="font-display text-display">{rabbit.name}</h1>
+                {rabbit.status === 'reserved' && (
+                  <p className="mt-2 inline-block rounded-full bg-ink px-4 py-1 text-small font-bold text-white">
+                    {tHome('rabbit.reserved')}
+                  </p>
+                )}
                 <p className="mt-2 text-body text-muted">{rabbit.about}</p>
               </div>
 
@@ -129,12 +136,17 @@ export default async function RabbitPage({
 
               {/* One compact row: order first, then WhatsApp and pairing */}
               <div className="intro-4 flex flex-wrap items-center gap-3">
-                <Link
-                  href={`/order?rabbit=${rabbit.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
-                >
-                  {t('order', { name: rabbit.name })}
-                </Link>
+                {/* A reserved rabbit can only be asked about, not ordered or paired. */}
+                {rabbit.status === 'for_sale' && (
+                  <>
+                    <Link
+                      href={`/order?rabbit=${rabbit.slug}`}
+                      className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
+                    >
+                      {t('order', { name: rabbit.name })}
+                    </Link>
+                  </>
+                )}
                 <a
                   href={ask}
                   target="_blank"
@@ -145,13 +157,15 @@ export default async function RabbitPage({
                   <ChatIcon className="size-4" />
                   {tHeader('whatsapp')}
                 </a>
-                <Link
-                  href={`/pairs?pick=${rabbit.slug}#build`}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-card text-brand ring-1 ring-border"
-                >
-                  <HeartIcon className="size-4" />
-                  {t('pair', { name: rabbit.name })}
-                </Link>
+                {rabbit.status === 'for_sale' && (
+                  <Link
+                    href={`/pairs?pick=${rabbit.slug}#build`}
+                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-card text-brand ring-1 ring-border"
+                  >
+                    <HeartIcon className="size-4" />
+                    {t('pair', { name: rabbit.name })}
+                  </Link>
+                )}
               </div>
 
               {pair && (
@@ -176,8 +190,9 @@ export default async function RabbitPage({
                       {t('inPair', { name: rabbit.name })}
                     </span>
                     <span className="block text-small text-muted">
-                      {pair.male.name} {tHome('ready.and')} {pair.female.name}:{' '}
-                      {format.number(pair.price, 'money')} ·{' '}
+                      <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
+                      <bdi>{pair.female.name}</bdi> ·{' '}
+                      <bdi>{format.number(pair.price, 'money')}</bdi> ·{' '}
                       {tHome('ready.save', {
                         amount: format.number(pair.saving, 'money'),
                       })}

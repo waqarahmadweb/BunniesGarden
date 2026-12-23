@@ -3,7 +3,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { PairBuilder } from '@/components/pairs/pair-builder';
 import { ReadyPairs } from '@/components/pairs/ready-pairs';
-import { shopData } from '@/lib/demo/shop';
+import { shopData } from '@/lib/shop';
+import { siteSettings } from '@/lib/settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('PairsPage');
@@ -12,14 +13,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PairsPage() {
   const t = await getTranslations('PairsPage');
-  const { rabbits, pairs } = await shopData(await getLocale());
+  const { forSale, pairs } = await shopData(await getLocale());
 
   return (
     <>
       <PageHero title={t('title')} intro={t('intro')} edge="fill-hay" />
-      <ReadyPairs pairs={pairs} />
+      <ReadyPairs pairs={pairs} contact={await siteSettings()} />
       <PairBuilder
-        rabbits={rabbits}
+        rabbits={forSale}
         readyPairs={pairs.map(({ maleId, femaleId, price, saving }) => ({
           maleId,
           femaleId,

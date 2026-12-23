@@ -47,3 +47,6 @@ export function pairSaving(
 ) {
   return Math.max(0, customPairPrice(male, female) - pairPrice);
 }
+
+// A rabbit is a boy or a girl.
+export type Sex = 'male' | 'female';

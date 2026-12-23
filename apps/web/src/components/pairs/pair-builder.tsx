@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteSettings } from '@/components/site-settings';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
@@ -8,8 +9,8 @@ import { ChatIcon, CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import type { ShopPair, ShopRabbit } from '@/lib/demo/shop';
-import type { Sex } from '@/lib/demo/rabbits';
+import type { ShopPair, ShopRabbit } from '@/lib/shop';
+import type { Sex } from '@/lib/rabbits';
 import { customPairPrice } from '@/lib/rabbits';
 import { whatsappLink } from '@/lib/whatsapp';
 
@@ -26,6 +27,7 @@ export function PairBuilder({
   readyPairs: ReadyPair[];
 }) {
   const t = useTranslations('Home');
+  const contact = useSiteSettings();
   const format = useFormatter();
   const money = (value: number) => format.number(value, 'money');
   const [boyId, setBoyId] = useState<string | null>(null);
@@ -57,6 +59,7 @@ export function PairBuilder({
   const send =
     boy && girl && total !== null
       ? whatsappLink(
+          contact.whatsapp,
           t('build.message', {
             brand: site.name,
             boy: boy.name,
@@ -286,7 +289,7 @@ function Choices({
         {rabbits.map((rabbit) => (
           <label
             key={rabbit.id}
-            className="group relative flex w-44 shrink-0 cursor-pointer snap-start flex-col gap-1 rounded-xl bg-card p-3 sm:w-auto shadow-card ring-brand transition-transform duration-(--duration-fast) hover:-translate-y-0.5 has-checked:ring-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+            className="group relative flex w-36 shrink-0 cursor-pointer snap-start flex-col gap-1 rounded-xl bg-card p-3 sm:w-auto shadow-card ring-brand transition-transform duration-(--duration-fast) hover:-translate-y-0.5 has-checked:ring-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
           >
             <input
               type="radio"

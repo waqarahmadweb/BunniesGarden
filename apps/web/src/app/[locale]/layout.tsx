@@ -6,6 +6,8 @@ import { fontVariables } from '@/config/fonts';
 import { site } from '@/config/site';
 import { localeDirection, routing } from '@/i18n/routing';
 import '@/styles/globals.css';
+import { SiteSettingsProvider } from '@/components/site-settings';
+import { siteSettings } from '@/lib/settings';
 
 // Every language is built ahead of time.
 export function generateStaticParams() {
@@ -37,7 +39,12 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {/* Contact details from the database, for parts in the browser */}
+          <SiteSettingsProvider value={await siteSettings()}>
+            {children}
+          </SiteSettingsProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { GuideCard } from '@/components/guides/guide-card';
 import { PageHero } from '@/components/layout/page-hero';
-import { guidesIn } from '@/lib/demo/guides';
+import { guidesIn } from '@/lib/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('GuidesPage');
@@ -13,7 +13,7 @@ const tints = ['bg-blush', 'bg-sky', 'bg-hay', 'bg-meadow'] as const;
 
 export default async function GuidesPage() {
   const t = await getTranslations('GuidesPage');
-  const guides = guidesIn(await getLocale());
+  const guides = await guidesIn(await getLocale());
 
   return (
     <>

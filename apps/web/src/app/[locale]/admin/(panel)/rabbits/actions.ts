@@ -1,7 +1,7 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-import { refresh } from 'next/cache';
+import { refresh, updateTag } from 'next/cache';
 import { site } from '@/config/site';
 import { db } from '@/db';
 import { rabbits, rabbitStatusEnum } from '@/db/schema';
@@ -9,6 +9,7 @@ import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { assertAdmin } from '@/lib/auth';
 import { todayIn } from '@/lib/rabbits';
+import { shopTag } from '@/lib/shop';
 import { slugify, uniqueSlug } from '@/lib/slug';
 
 type RabbitField = 'name' | 'breed' | 'birthDate' | 'price' | 'color';
@@ -75,6 +76,8 @@ export async function saveRabbit(
 
   if (id) {
     await db().update(rabbits).set(input).where(eq(rabbits.id, id));
+    // The shop shows the change at once.
+    updateTag(shopTag);
     refresh();
     return { errors: {}, saved: previous.saved + 1 };
   }
@@ -87,5 +90,6 @@ export async function saveRabbit(
   await db()
     .insert(rabbits)
     .values({ ...input, slug: uniqueSlug(slugify(input.name), taken) });
+  updateTag(shopTag);
   return redirect({ href: '/admin/rabbits', locale });
 }

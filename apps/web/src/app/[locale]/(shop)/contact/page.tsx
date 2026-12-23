@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { ChatIcon, PhoneIcon, PinIcon, PlusIcon } from '@/components/ui/icons';
-import { site } from '@/config/site';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('ContactPage');
@@ -14,7 +14,8 @@ const faq = ['order', 'visit', 'age', 'pair', 'pay', 'help'] as const;
 
 export default async function ContactPage() {
   const t = await getTranslations('ContactPage');
-  const number = whatsappDisplay();
+  const contact = await siteSettings();
+  const number = whatsappDisplay(contact.whatsapp);
 
   return (
     <>
@@ -28,7 +29,7 @@ export default async function ContactPage() {
             <h2 className="font-display text-h2">{t('whatsappTitle')}</h2>
             <p className="text-body">{t('whatsappText')}</p>
             <a
-              href={whatsappLink()}
+              href={whatsappLink(contact.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-card px-6 py-4 text-body font-bold text-whatsapp transition-transform duration-(--duration-fast) hover:-translate-y-0.5"
@@ -38,20 +39,22 @@ export default async function ContactPage() {
             </a>
           </div>
           <a
-            href={`tel:+${site.whatsapp}`}
+            href={`tel:+${contact.whatsapp}`}
             className="flex items-center gap-3 rounded-xl bg-card p-5 text-body font-bold shadow-card transition-transform duration-(--duration-fast) hover:-translate-y-0.5"
           >
             <span className="grid size-11 place-items-center rounded-full bg-meadow text-brand">
               <PhoneIcon className="size-5" />
             </span>
-            <span dir="ltr">{t('call', { number })}</span>
+            <span>
+              {t('call')} <bdi dir="ltr">{number}</bdi>
+            </span>
           </a>
-          {site.city && (
+          {contact.city && (
             <p className="flex items-center gap-3 rounded-xl bg-card p-5 text-body font-bold shadow-card">
               <span className="grid size-11 place-items-center rounded-full bg-meadow text-brand">
                 <PinIcon className="size-5" />
               </span>
-              {t('city', { city: site.city })}
+              {t('city', { city: contact.city })}
             </p>
           )}
         </div>

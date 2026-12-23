@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('AboutPage');
@@ -27,6 +28,7 @@ const raised = [
 
 export default async function AboutPage() {
   const t = await getTranslations('AboutPage');
+  const contact = await siteSettings();
   const tHeader = await getTranslations('Header');
 
   return (
@@ -99,7 +101,7 @@ export default async function AboutPage() {
               <ArrowIcon className="size-5" />
             </Link>
             <a
-              href={whatsappLink()}
+              href={whatsappLink(contact.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={tHeader('whatsapp')}

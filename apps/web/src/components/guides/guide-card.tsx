@@ -2,14 +2,14 @@ import { useTranslations } from 'next-intl';
 import { ArrowIcon, PlayIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import type { LocalGuide } from '@/lib/demo/guides';
+import type { ShopGuide } from '@/lib/shop';
 
 // One guide in a list; the whole card opens the guide.
 export function GuideCard({
   guide,
   tint,
 }: {
-  guide: Pick<LocalGuide, 'slug' | 'title' | 'summary' | 'minutes' | 'video'>;
+  guide: Pick<ShopGuide, 'slug' | 'title' | 'summary' | 'minutes' | 'video'>;
   tint: 'bg-blush' | 'bg-sky' | 'bg-hay' | 'bg-meadow';
 }) {
   const t = useTranslations('Home.care');

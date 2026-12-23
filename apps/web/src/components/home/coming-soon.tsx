@@ -2,12 +2,19 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
 import { ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
-import type { ShopUpcoming } from '@/lib/demo/shop';
+import type { ShopUpcoming } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
+import type { SiteSettings } from '@/lib/settings';
 
 // Litters on the way: photos, birth date and the day they can be listed, so
 // buyers can ask to reserve one early.
-export function ComingSoon({ litters }: { litters: ShopUpcoming[] }) {
+export function ComingSoon({
+  litters,
+  contact,
+}: {
+  litters: ShopUpcoming[];
+  contact: SiteSettings;
+}) {
   const t = useTranslations('Home');
   const format = useFormatter();
 
@@ -27,6 +34,7 @@ export function ComingSoon({ litters }: { litters: ShopUpcoming[] }) {
         {litters.map((litter) => {
           const readyOn = format.dateTime(new Date(litter.readyDate), 'long');
           const reserve = whatsappLink(
+            contact.whatsapp,
             t('upcoming.reserveMessage', {
               breed: litter.breed,
               date: readyOn,

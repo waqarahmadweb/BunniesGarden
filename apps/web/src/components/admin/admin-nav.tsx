@@ -11,6 +11,7 @@ const sections = [
   { href: '/admin/pairs', key: 'pairs', ready: false },
   { href: '/admin/litters', key: 'litters', ready: false },
   { href: '/admin/orders', key: 'orders', ready: false },
+  { href: '/admin/settings', key: 'settings', ready: true },
 ] as const;
 
 export function AdminNav() {

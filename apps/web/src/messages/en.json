@@ -23,7 +23,6 @@
     "about": "Home-raised rabbits, single or in pairs, with care help after they go home with you.",
     "pages": "Pages",
     "contact": "Contact",
-    "whatsapp": "WhatsApp {number}",
     "social": "Follow us",
     "rights": "© {brand}"
   },
@@ -46,7 +45,8 @@
       "female": "Girl",
       "color": "Colour",
       "ageLabel": "Age",
-      "details": "See details"
+      "details": "See details",
+      "reserved": "Reserved"
     },
     "ready": {
       "title": "Ready-made pairs",
@@ -246,7 +246,7 @@
     "intro": "The quickest way to reach me is WhatsApp. I usually reply the same day.",
     "whatsappTitle": "Message on WhatsApp",
     "whatsappText": "Ask for more photos, a short video, or a time to visit.",
-    "call": "Call {number}",
+    "call": "Call",
     "city": "Pick-up in {city}",
     "faqTitle": "Questions people ask",
     "faq": {
@@ -300,7 +300,8 @@
       "orders": "Orders",
       "soon": "Soon",
       "viewSite": "View site",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "settings": "Settings"
     },
     "bell": {
       "label": "Reminders",
@@ -426,6 +427,24 @@
         "birthDate": "Please choose a birth date, not in the future.",
         "price": "Please write a price for a rabbit that is for sale.",
         "color": "Please write the colour in English."
+      }
+    },
+    "settings": {
+      "title": "Contact details",
+      "intro": "Shown on every page: the WhatsApp buttons, the footer and the Contact page.",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "A Pakistani mobile, for example 0300 1234567.",
+      "city": "City for pick-up (optional)",
+      "instagram": "Instagram link (optional)",
+      "facebook": "Facebook link (optional)",
+      "youtube": "YouTube link (optional)",
+      "linkHint": "The full address, starting with https://",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved.",
+      "errors": {
+        "whatsapp": "Please write a Pakistani mobile number, for example 0300 1234567.",
+        "link": "Please paste the full link, starting with https://"
       }
     }
   },

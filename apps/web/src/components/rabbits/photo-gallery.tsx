@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-import type { Photo } from '@/lib/demo/rabbits';
+import type { Photo } from '@/db/schema';
 
 // A big photo with small ones under it to switch between. With no photos yet
 // it shows `fallback` (the drawings) and a "photos coming soon" line.

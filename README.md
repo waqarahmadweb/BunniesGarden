@@ -19,5 +19,5 @@ Needs Node.js 24 and pnpm 12.
 ```bash
 pnpm install
 cp apps/web/.env.example apps/web/.env.local
-pnpm dev                      # http://localhost:3000
+pnpm dev                      # http://localhost:3002
 ```

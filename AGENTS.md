@@ -18,6 +18,36 @@ A small rabbit business site with two sides:
 - **One user in the admin:** the owner. No customer accounts.
 - Feature list and build order: [docs/roadmap.md](docs/roadmap.md).
 
+## Where it runs
+
+| What      | Address                                      |
+| --------- | -------------------------------------------- |
+| Live site | https://bunniesgarden.vercel.app             |
+| Admin     | https://bunniesgarden.vercel.app/admin       |
+| Local     | http://localhost:3002 (`pnpm dev`)           |
+| Health    | `/api/health`: database, Cloudinary, sign-in |
+
+- **One database** (Neon) serves both local and live: local test edits show
+  on the live site.
+- **Photos** go to Cloudinary (`CLOUDINARY_URL`).
+- `/api/health` answers yes or no per service and names any missing
+  setting, never a value. Check it after each deploy.
+
+## Next up
+
+Build in this order. Tick them off in [docs/roadmap.md](docs/roadmap.md).
+
+1. **Photo upload** to Cloudinary: many photos per rabbit, pair and litter,
+   with reorder and delete in the admin.
+2. **Save orders** in the database, and an admin **Orders** page: confirm
+   (marks the rabbits reserved), mark sold, cancel.
+3. Admin **Pairs** page: make and edit ready-made pairs, price and photos.
+4. Admin **Coming soon** page: litters with photos, birth date, ready date,
+   shown or hidden.
+5. Admin **account** page: change the password (the starter one is short).
+6. Admin **guides** editor: write and edit care guides in both languages.
+7. **Logo and site icon** in place of the rabbit emoji.
+
 ## Product rules
 
 These are the business rules. Code follows them; change them here first.
@@ -119,7 +149,7 @@ see [docs/README.md](docs/README.md)), `packages/` (shared code, none yet).
 
 ```bash
 pnpm install          # whole workspace, from any folder
-pnpm dev              # website on http://localhost:3000
+pnpm dev              # website on http://localhost:3002
 pnpm format           # prettier on the whole repo
 pnpm lint             # each app's lint
 pnpm typecheck        # each app's typecheck

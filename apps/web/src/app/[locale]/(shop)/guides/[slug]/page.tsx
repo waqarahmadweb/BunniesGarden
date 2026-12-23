@@ -7,16 +7,17 @@ import { ArrowIcon, ChatIcon, PlayIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { demoGuides, guidesIn } from '@/lib/demo/guides';
+import { guidesIn, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 // Every guide is built ahead of time.
-export function generateStaticParams() {
-  return demoGuides.map((guide) => ({ slug: guide.slug }));
+export async function generateStaticParams() {
+  return shopSlugs('guide');
 }
 
 async function findGuide(slug: string) {
-  const guides = guidesIn((await rootLocale()) as Locale);
+  const guides = await guidesIn((await rootLocale()) as Locale);
   const guide = guides.find((g) => g.slug === slug);
   if (!guide) notFound();
   return { guide, others: guides.filter((g) => g.id !== guide.id) };
@@ -36,9 +37,11 @@ export default async function GuidePage({
 }: PageProps<'/[locale]/guides/[slug]'>) {
   const { guide, others } = await findGuide((await params).slug);
   const t = await getTranslations('GuidePage');
+  const contact = await siteSettings();
   const tCare = await getTranslations('Home.care');
   const tHeader = await getTranslations('Header');
   const ask = whatsappLink(
+    contact.whatsapp,
     t('askMessage', { title: guide.title, brand: site.name }),
   );
 

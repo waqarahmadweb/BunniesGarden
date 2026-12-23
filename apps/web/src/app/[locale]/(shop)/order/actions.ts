@@ -1,9 +1,10 @@
 'use server';
 
+import { siteSettings } from '@/lib/settings';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
 import { routing, type Locale } from '@/i18n/routing';
-import { shopData } from '@/lib/demo/shop';
+import { shopData } from '@/lib/shop';
 import {
   normalizePhone,
   validateOrder,
@@ -44,7 +45,8 @@ export async function submitOrder(
   };
 
   const errors = validateOrder(input);
-  const { rabbits, pairs } = await shopData(locale);
+  // Only rabbits still for sale can be ordered.
+  const { forSale: rabbits, pairs } = await shopData(locale);
   const t = await getTranslations({ locale, namespace: 'OrderPage' });
   const tHome = await getTranslations({ locale, namespace: 'Home' });
   const format = await getFormatter({ locale });
@@ -81,6 +83,7 @@ export async function submitOrder(
     return { status: 'error', errors };
   }
 
+  const contact = await siteSettings();
   const name = input.name.trim();
   const message = t('doneMessage', {
     brand: site.name,
@@ -91,5 +94,9 @@ export async function submitOrder(
     note: input.note.trim() || '-',
   });
 
-  return { status: 'done', name, whatsapp: whatsappLink(message) };
+  return {
+    status: 'done',
+    name,
+    whatsapp: whatsappLink(contact.whatsapp, message),
+  };
 }

@@ -47,6 +47,11 @@
     }
   }
 
+  /* Headings break into even lines, so no word sits alone on the last one. */
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
   /* Visible keyboard focus everywhere, in the brand colour. */
   :focus-visible {
     outline: 2px solid var(--color-brand);

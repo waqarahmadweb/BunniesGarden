@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { RabbitBrowser } from '@/components/rabbits/rabbit-browser';
-import { shopData } from '@/lib/demo/shop';
+import { shopData } from '@/lib/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('RabbitsPage');

@@ -12,7 +12,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 
 ## 2. Shop
 
-- [x] Rabbit list with filters (sex, breed, age, price), on sample data
+- [x] Rabbit list with filters (sex, breed, age, price)
 - [x] Rabbit page: details, price (photos, video and parents wait for the database)
 - [x] Pair builder: pick a male and a female, price adds up
 - [x] Ready-made pairs with "You save" label
@@ -26,10 +26,12 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 
 - [x] Add and edit rabbits, prices, status
 - [ ] Rabbit photos (many each), with the upload step
-- [ ] Shop pages read rabbits, pairs and litters from the database
+- [x] Shop pages read rabbits, pairs, litters and guides from the database
 - [ ] Ready-made pairs, with photos of the two together
 - [ ] Coming soon litters: photos, birth date, ready date
 - [ ] Orders: confirm, reserve, mark sold
+- [ ] Admin account page: change the password
+- [x] Admin contact settings: WhatsApp, city, social links
 
 ## 4. Admin: care to-do
 
@@ -40,8 +42,8 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 
 ## 5. Blog
 
-- [x] Guide pages in English and Urdu, with YouTube videos (sample guides)
-- [ ] Write and edit posts in the admin
+- [x] Guide pages in English and Urdu, with YouTube videos (from the database)
+- [ ] Write and edit guides in the admin
 
 ## 6. Launch
 

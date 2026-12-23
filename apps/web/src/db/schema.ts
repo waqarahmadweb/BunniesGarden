@@ -125,6 +125,46 @@ export const orders = pgTable('orders', {
   ...timestamps,
 });
 
+// A care guide's part: a heading and its text, in both languages.
+export type GuideSection = {
+  headingEn: string;
+  headingUr: string;
+  textEn: string;
+  textUr: string;
+};
+
+export const guides = pgTable('guides', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  titleEn: text('title_en').notNull(),
+  titleUr: text('title_ur').notNull().default(''),
+  summaryEn: text('summary_en').notNull().default(''),
+  summaryUr: text('summary_ur').notNull().default(''),
+  minutes: integer('minutes').notNull().default(5),
+  // A YouTube video id; null until the video is filmed.
+  videoId: text('video_id'),
+  // A video is planned: shows the "With video" tag before it is ready.
+  hasVideo: boolean('has_video').notNull().default(false),
+  sections: jsonb('sections').$type<GuideSection[]>().notNull().default([]),
+  // Order in lists: lower first.
+  position: integer('position').notNull().default(0),
+  published: boolean('published').notNull().default(true),
+  ...timestamps,
+});
+
+// The shop's contact details: one row, edited in the admin.
+export const settings = pgTable('settings', {
+  id: integer('id').primaryKey().default(1),
+  // Digits with the country code: 923001234567.
+  whatsapp: text('whatsapp').notNull(),
+  // Where buyers collect their rabbit. Empty hides it.
+  city: text('city').notNull().default(''),
+  instagram: text('instagram').notNull().default(''),
+  facebook: text('facebook').notNull().default(''),
+  youtube: text('youtube').notNull().default(''),
+  ...timestamps,
+});
+
 // ---- Care to-do list (admin only) -----------------------------------------
 
 // A repeating job: for the whole room, or for one rabbit.

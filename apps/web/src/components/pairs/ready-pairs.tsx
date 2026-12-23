@@ -3,13 +3,20 @@ import { sexSymbol } from '@/components/rabbits/sex';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
-import type { ShopPair } from '@/lib/demo/shop';
+import type { ShopPair } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { PairCover } from './pair-cover';
+import type { SiteSettings } from '@/lib/settings';
 
 // Ready-made pairs get their own coloured band, so the cheapest way to buy
 // stands out from the rest of the page.
-export function ReadyPairs({ pairs }: { pairs: ShopPair[] }) {
+export function ReadyPairs({
+  pairs,
+  contact,
+}: {
+  pairs: ShopPair[];
+  contact: SiteSettings;
+}) {
   const t = useTranslations('Home');
   const format = useFormatter();
   const money = (value: number) => format.number(value, 'money');
@@ -30,6 +37,7 @@ export function ReadyPairs({ pairs }: { pairs: ShopPair[] }) {
             const names = `${pair.male.name} ${t('ready.and')} ${pair.female.name}`;
             const price = money(pair.price);
             const ask = whatsappLink(
+              contact.whatsapp,
               t('ready.askMessage', {
                 brand: site.name,
                 boy: pair.male.name,

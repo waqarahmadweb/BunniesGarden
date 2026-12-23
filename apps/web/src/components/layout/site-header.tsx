@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteSettings } from '@/components/site-settings';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LocaleSwitcher } from '@/components/locale-switcher';
@@ -22,6 +23,7 @@ const links = [
 // Shop header: sticky, see-through with a blur, and a menu sheet on phones.
 export function SiteHeader() {
   const t = useTranslations('Header');
+  const contact = useSiteSettings();
   const pathname = usePathname();
   // The menu belongs to the page it was opened on, so it closes by itself
   // when the page changes (a menu link or the language switch).
@@ -76,7 +78,7 @@ export function SiteHeader() {
             <LocaleSwitcher />
           </div>
           <a
-            href={whatsappLink()}
+            href={whatsappLink(contact.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-small font-bold text-white transition-transform duration-(--duration-fast) hover:-translate-y-0.5 sm:inline-flex"
@@ -126,7 +128,7 @@ export function SiteHeader() {
           <div className="mt-5 flex items-center justify-between gap-4">
             <LocaleSwitcher />
             <a
-              href={whatsappLink()}
+              href={whatsappLink(contact.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3 text-body font-bold text-white"

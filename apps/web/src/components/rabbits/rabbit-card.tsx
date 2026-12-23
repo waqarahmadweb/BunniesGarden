@@ -2,7 +2,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import type { ShopRabbit } from '@/lib/demo/shop';
+import type { ShopRabbit } from '@/lib/shop';
 import { RabbitPicture } from './rabbit-picture';
 import { sexSymbol, sexTint } from './sex';
 
@@ -32,6 +32,11 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
           {sexSymbol[rabbit.sex]}{' '}
           {rabbit.sex === 'male' ? t('male') : t('female')}
         </span>
+        {rabbit.status === 'reserved' && (
+          <span className="absolute end-4 top-4 rounded-full bg-ink px-3 py-1 text-tiny font-bold text-white">
+            {t('reserved')}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">

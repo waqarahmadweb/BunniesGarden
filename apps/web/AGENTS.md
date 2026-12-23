@@ -48,7 +48,7 @@ src/
       [...rest]/         sends unknown paths to not-found
     global-error.tsx     last resort when the root layout fails
   config/
-    site.ts              brand name, currency, time zone, WhatsApp number
+    site.ts              brand name, currency, time zone
     env.ts               env vars, read in one place
     fonts.ts             the site fonts (English and Urdu)
   i18n/
@@ -71,7 +71,6 @@ Added as each part is built (keep to these names):
 ```
 src/
   db/                    Drizzle schema (schema.ts) and client (index.ts); server only
-  lib/                   one file per feature's logic: pricing.ts, care.ts, ...
   components/ui/         design-system pieces (Button, Input, Skeleton, ...)
   components/<feature>/  one folder per feature: rabbits/, pairs/, care/, blog/
 drizzle/                 generated migrations, never hand-edited
@@ -82,7 +81,7 @@ Generated files, never hand-edited: `next-env.d.ts`, `.next/`, `drizzle/`.
 ## Commands
 
 ```bash
-pnpm dev              # http://localhost:3000
+pnpm dev              # http://localhost:3002
 pnpm build            # production build
 pnpm start            # serve the build
 pnpm typecheck        # route types + tsc
@@ -106,7 +105,7 @@ never by editing components one by one.
 | Any text visitors read     | `src/messages/<locale>.json`                           |
 | Languages, URL prefix      | `src/i18n/routing.ts`                                  |
 | Currency, time zone        | `src/config/site.ts`; formats in `src/i18n/formats.ts` |
-| WhatsApp number            | `src/config/site.ts`                                   |
+| WhatsApp, city, social     | Admin, Settings (database `settings` row)              |
 | "Due soon" window for care | `src/config/site.ts` (`dueSoonDays`)                   |
 
 ## Rules

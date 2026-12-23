@@ -9,6 +9,7 @@ import {
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
+import type { SiteSettings } from '@/lib/settings';
 
 const pages = [
   { href: '/rabbits', key: 'rabbits' },
@@ -26,11 +27,11 @@ const socials = [
   { key: 'youtube', label: 'YouTube', Icon: YoutubeIcon },
 ] as const;
 
-export function SiteFooter() {
+export function SiteFooter({ contact }: { contact: SiteSettings }) {
   const t = useTranslations('Footer');
   const nav = useTranslations('Header');
   const links = socials.flatMap((social) => {
-    const href = site.social[social.key];
+    const href = contact.social[social.key];
     return href ? [{ ...social, href }] : [];
   });
 
@@ -79,20 +80,19 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3">
           <h2 className="font-display text-h3">{t('contact')}</h2>
           <a
-            href={whatsappLink()}
+            href={whatsappLink(contact.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 self-start rounded-full bg-card px-5 py-3 text-body font-bold text-whatsapp transition-transform duration-(--duration-fast) hover:-translate-y-0.5"
           >
             <ChatIcon className="size-5" />
-            <span dir="ltr">
-              {t('whatsapp', { number: whatsappDisplay() })}
-            </span>
+            {nav('whatsapp')}
+            <bdi dir="ltr">{whatsappDisplay(contact.whatsapp)}</bdi>
           </a>
-          {site.city && (
+          {contact.city && (
             <p className="flex items-center gap-2 text-body text-white">
               <PinIcon className="size-5" />
-              {site.city}
+              {contact.city}
             </p>
           )}
           {links.length > 0 && (

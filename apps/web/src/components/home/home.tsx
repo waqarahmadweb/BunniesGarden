@@ -13,8 +13,9 @@ import {
 } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
-import { shopData } from '@/lib/demo/shop';
+import { shopData } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 // The home page, in the picked Soft and Friendly style. The rabbits come
 // first, then ready-made pairs (the best price), then making your own pair.
@@ -22,12 +23,16 @@ const guideTints = ['bg-blush', 'bg-sky', 'bg-hay'] as const;
 
 export async function Home() {
   const t = await getTranslations('Home');
+  const contact = await siteSettings();
   const format = await getFormatter();
-  const { rabbits, pairs, guides, upcoming } = await shopData(
+  const { rabbits, forSale, pairs, guides, upcoming } = await shopData(
     await getLocale(),
   );
   const money = (value: number) => format.number(value, 'money');
-  const chat = whatsappLink(t('whatsappMessage', { brand: site.name }));
+  const chat = whatsappLink(
+    contact.whatsapp,
+    t('whatsappMessage', { brand: site.name }),
+  );
   const heroPair = pairs[0];
 
   return (
@@ -152,10 +157,10 @@ export async function Home() {
         </ul>
       </section>
 
-      <ReadyPairs pairs={pairs} />
+      <ReadyPairs pairs={pairs} contact={contact} />
 
       <PairBuilder
-        rabbits={rabbits}
+        rabbits={forSale}
         readyPairs={pairs.map(({ maleId, femaleId, price, saving }) => ({
           maleId,
           femaleId,
@@ -164,7 +169,7 @@ export async function Home() {
         }))}
       />
 
-      <ComingSoon litters={upcoming} />
+      <ComingSoon litters={upcoming} contact={contact} />
 
       {/* How they're raised */}
       <section className="mx-auto max-w-(--container-page) px-6 py-16">

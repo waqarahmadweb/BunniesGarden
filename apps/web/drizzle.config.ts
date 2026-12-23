@@ -1,10 +1,13 @@
 import { defineConfig } from 'drizzle-kit';
 
-// The commands read DATABASE_URL from .env.local, like the app does.
-try {
-  process.loadEnvFile('.env.local');
-} catch {
-  // No file: rely on the shell's environment (CI, Vercel).
+// The commands read DATABASE_URL from .env.local or .env, like the app does.
+// A missing file is fine: then the shell's environment is used (Vercel).
+for (const file of ['.env.local', '.env']) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // Not there: try the next one.
+  }
 }
 
 export default defineConfig({

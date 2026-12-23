@@ -11,13 +11,13 @@ import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-import { demoPairs } from '@/lib/demo/rabbits';
-import { shopData } from '@/lib/demo/shop';
+import { shopData, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
+import { siteSettings } from '@/lib/settings';
 
 // Every pair's page is built ahead of time.
-export function generateStaticParams() {
-  return demoPairs.map((pair) => ({ slug: pair.slug }));
+export async function generateStaticParams() {
+  return shopSlugs('pair');
 }
 
 async function findPair(slug: string) {
@@ -44,6 +44,7 @@ export default async function PairPage({
 }: PageProps<'/[locale]/pairs/[slug]'>) {
   const { pair, data } = await findPair((await params).slug);
   const t = await getTranslations('PairPage');
+  const contact = await siteSettings();
   const tHome = await getTranslations('Home');
   const tHeader = await getTranslations('Header');
   const tRabbit = await getTranslations('Rabbit');
@@ -51,6 +52,7 @@ export default async function PairPage({
   const money = (value: number) => format.number(value, 'money');
   const names = `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}`;
   const ask = whatsappLink(
+    contact.whatsapp,
     tHome('ready.askMessage', {
       brand: site.name,
       boy: pair.male.name,
@@ -222,7 +224,15 @@ export default async function PairPage({
                 [t('save'), money(pair.saving), 'text-ink'],
                 [
                   t('ages'),
-                  `${tHome('duration', pair.male.age)} · ${tHome('duration', pair.female.age)}`,
+                  // One line each, so the tile never breaks mid-age.
+                  <>
+                    <span className="block">
+                      ♂ {tHome('duration', pair.male.age)}
+                    </span>
+                    <span className="block">
+                      ♀ {tHome('duration', pair.female.age)}
+                    </span>
+                  </>,
                   'text-ink',
                 ],
               ] as const

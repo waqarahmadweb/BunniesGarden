@@ -14,7 +14,7 @@ Needs Node.js 24 and pnpm 12.
 ```bash
 pnpm install                  # from any folder; installs the whole workspace
 cp .env.example .env.local    # then fill in the values
-pnpm dev                      # http://localhost:3000
+pnpm dev                      # http://localhost:3002
 ```
 
 ## Deploy to Vercel

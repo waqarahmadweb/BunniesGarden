@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { Photo } from '@/lib/demo/rabbits';
+import type { Photo } from '@/db/schema';
 import { RabbitArt } from './rabbit-art';
 
 // A rabbit's cover: its first photo filling the panel it sits in (the panel

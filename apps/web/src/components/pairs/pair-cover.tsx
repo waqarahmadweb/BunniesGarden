@@ -3,7 +3,7 @@ import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
 import { sexTint } from '@/components/rabbits/sex';
 import { HeartIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/cn';
-import type { ShopPair } from '@/lib/demo/shop';
+import type { ShopPair } from '@/lib/shop';
 
 // A pair's cover: its own photo of the two together when there is one,
 // otherwise each rabbit side by side with a heart between them.
