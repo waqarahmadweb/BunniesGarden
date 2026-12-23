@@ -35,14 +35,9 @@ A small rabbit business site with two sides:
 
 ## Next up
 
-Build in this order. Tick them off in [docs/roadmap.md](docs/roadmap.md).
-
-1. Admin **Pairs** page: make and edit ready-made pairs, price and photos
-   (reuse `PhotoManager`, which already handles pairs and litters).
-2. Admin **Coming soon** page: litters with photos, birth date, ready date,
-   shown or hidden.
-3. Admin **account** page: change the password (the starter one is short).
-4. Admin **guides** editor: write and edit care guides in both languages.
+The admin is complete. What's left before launch is in
+[docs/launch-checklist.md](docs/launch-checklist.md); later ideas are in
+[docs/future-work.md](docs/future-work.md).
 
 ## Product rules
 
@@ -55,6 +50,11 @@ These are the business rules. Code follows them; change them here first.
 - Age is worked out from the birth date (in shop time), never stored as a
   number. It shows in days under 2 weeks, weeks under 13 weeks, months under
   2 years, then years (`ageFrom` in `apps/web/src/lib/rabbits.ts`).
+- The breed is picked from a short list (`apps/web/src/config/breeds.ts`).
+  Whether the ears hang down follows from the breed; nobody is asked.
+- A sold rabbit keeps its sold date and final price, for the sales history.
+- A rabbit's page names its parents when they are ours, also when a parent
+  is a pet.
 - The shop shows only rabbits that are for sale. Reserved ones show with a
   "Reserved" mark and can't be picked.
 
@@ -76,7 +76,8 @@ These are the business rules. Code follows them; change them here first.
 - Two ways only: an **order form** and a **WhatsApp button**. No online
   payment.
 - An order is a request. The owner confirms it in the admin, which marks the
-  rabbits reserved, then sold.
+  rabbits reserved, then sold. An order whose rabbit is no longer free can't
+  be confirmed.
 - The WhatsApp button opens a chat with a ready message naming the rabbit or
   pair, its price and its link.
 

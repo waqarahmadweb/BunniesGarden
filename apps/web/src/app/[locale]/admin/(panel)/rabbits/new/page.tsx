@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { RabbitForm } from '@/components/admin/rabbit-form';
+import { NewRabbitForm } from '@/components/admin/rabbit-form';
 import { ArrowIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { parentChoices } from '@/lib/admin/rabbits';
 import { requireAdmin } from '@/lib/auth';
 import { todayIn } from '@/lib/rabbits';
 
@@ -26,7 +27,11 @@ export default async function NewRabbitPage() {
         {t('back')}
       </Link>
       <h1 className="font-display text-h1">{t('newTitle')}</h1>
-      <RabbitForm today={todayIn(site.timeZone)} />
+      <NewRabbitForm
+        newId={crypto.randomUUID()}
+        parents={await parentChoices()}
+        today={todayIn(site.timeZone)}
+      />
     </div>
   );
 }

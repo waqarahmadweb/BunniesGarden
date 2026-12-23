@@ -4,63 +4,66 @@ import { eq } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
 import { db } from '@/db';
 import { litters, pairs, rabbits, type Photo } from '@/db/schema';
+import {
+  cleanPhotos,
+  folderOf,
+  isId,
+  photoOwners,
+  type PhotoOwner,
+} from '@/lib/admin/photos';
 import { assertAdmin } from '@/lib/auth';
 import { cloudinaryAccount, destroyPhoto, signParams } from '@/lib/cloudinary';
 import { shopTag } from '@/lib/shop';
-
-export type PhotoOwner = 'rabbit' | 'pair' | 'litter';
+import { videoCopy } from '@/lib/video';
 
 const tables = { rabbit: rabbits, pair: pairs, litter: litters } as const;
-const folderOf = (owner: PhotoOwner, id: string) =>
-  `bunnies-garden/${owner}s/${id}`;
-const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
+
+function check(owner: PhotoOwner, id: string) {
+  if (!photoOwners.includes(owner) || !isId(id))
+    throw new Error('Unknown photo owner');
+}
 
 // Signs one upload, so the browser can send the file straight to Cloudinary
-// (big phone photos never pass through our server) into this owner's folder.
-export async function startUpload(owner: PhotoOwner, id: string) {
+// (big files never pass through our server) into this owner's folder. The
+// form fields it returns must be sent exactly as they are.
+export async function startUpload(
+  owner: PhotoOwner,
+  id: string,
+  kind: 'image' | 'video',
+) {
   await assertAdmin();
-  if (!(owner in tables) || !isId(id)) throw new Error('Unknown photo owner');
+  check(owner, id);
   const { cloudName, apiKey } = cloudinaryAccount();
-  const timestamp = Math.floor(Date.now() / 1000);
-  const folder = folderOf(owner, id);
+  const signed = {
+    folder: folderOf(owner, id),
+    timestamp: String(Math.floor(Date.now() / 1000)),
+    // Makes the small copy that pages play, without holding up the upload.
+    ...(kind === 'video' && {
+      eager: `${videoCopy}/mp4`,
+      eager_async: 'true',
+    }),
+  };
   return {
-    url: `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    apiKey,
-    timestamp,
-    folder,
-    signature: await signParams({ folder, timestamp }),
+    url: `https://api.cloudinary.com/v1_1/${cloudName}/${kind === 'video' ? 'video' : 'image'}/upload`,
+    fields: {
+      ...signed,
+      api_key: apiKey,
+      signature: await signParams(signed),
+    } as Record<string, string>,
   };
 }
 
-// Saves the photo list in its new order. Photos must be ours, from this
-// owner's folder; any left out are deleted from Cloudinary too.
+// Saves the photo list in its new order. Any left out are deleted from
+// Cloudinary too.
 export async function savePhotos(
   owner: PhotoOwner,
   id: string,
   photos: Photo[],
 ) {
   await assertAdmin();
-  if (!(owner in tables) || !isId(id)) throw new Error('Unknown photo owner');
+  check(owner, id);
   const table = tables[owner];
-  const { cloudName } = cloudinaryAccount();
-  const prefix = `https://res.cloudinary.com/${cloudName}/image/upload/`;
-  const folder = folderOf(owner, id);
-
-  const clean = photos.slice(0, 20).flatMap((photo) =>
-    typeof photo.src === 'string' &&
-    photo.src.startsWith(prefix) &&
-    typeof photo.publicId === 'string' &&
-    photo.publicId.startsWith(`${folder}/`)
-      ? [
-          {
-            src: photo.src,
-            width: Math.max(1, Math.round(Number(photo.width) || 1)),
-            height: Math.max(1, Math.round(Number(photo.height) || 1)),
-            publicId: photo.publicId,
-          },
-        ]
-      : [],
-  );
+  const clean = cleanPhotos(owner, id, photos);
 
   const [current] = await db()
     .select({ photos: table.photos })
@@ -73,11 +76,23 @@ export async function savePhotos(
   const kept = new Set(clean.map((photo) => photo.publicId));
   await Promise.all(
     current.photos
-      .filter((photo) => photo.publicId && !kept.has(photo.publicId))
-      .map((photo) => destroyPhoto(photo.publicId as string)),
+      .filter((photo) => !kept.has(photo.publicId))
+      .map(destroyPhoto),
   );
 
   updateTag(shopTag);
   refresh();
   return clean;
+}
+
+// Deletes an upload that was taken out again before its rabbit, pair or
+// litter was saved.
+export async function discardUpload(
+  owner: PhotoOwner,
+  id: string,
+  photo: Photo,
+) {
+  await assertAdmin();
+  check(owner, id);
+  await Promise.all(cleanPhotos(owner, id, [photo]).map(destroyPhoto));
 }

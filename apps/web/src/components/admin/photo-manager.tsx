@@ -4,36 +4,54 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import {
+  discardUpload,
   savePhotos,
   startUpload,
-  type PhotoOwner,
 } from '@/app/[locale]/admin/(panel)/photos/actions';
-import { CloseIcon, PlusIcon, SpinnerIcon } from '@/components/ui/icons';
+import {
+  CloseIcon,
+  PlayIcon,
+  PlusIcon,
+  SpinnerIcon,
+} from '@/components/ui/icons';
 import type { Photo } from '@/db/schema';
+import type { PhotoOwner } from '@/lib/admin/photos';
 import { cn } from '@/lib/cn';
+import { shrinkImage } from '@/lib/shrink-image';
 
 const maxPhotos = 20;
-const maxBytes = 10 * 1024 * 1024;
-const types = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-  'image/heif',
-];
+// Cloudinary's own limits. Photos are made small first, so they stay far
+// below theirs.
+const maxImageBytes = 10 * 1024 * 1024;
+const maxVideoBytes = 100 * 1024 * 1024;
 
-type PhotoError = 'type' | 'size' | 'upload' | 'save' | null;
+type PhotoError = 'type' | 'size' | 'videoSize' | 'upload' | 'save' | null;
 
-// Upload, reorder and remove an owner's photos. Files go straight from the
-// browser to Cloudinary; the list is saved after each change.
+// Some phones give a file no type, so its name counts too.
+const kindOf = (file: File) =>
+  file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(file.name)
+    ? 'video'
+    : file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name)
+      ? 'image'
+      : null;
+
+// Upload, reorder and remove photos and videos. Files go straight from the
+// browser to Cloudinary. For something saved already the list is saved after
+// each change; as a `draft` (inside the form of something new) the list goes
+// along with the form.
 export function PhotoManager({
   owner,
   id,
-  initial,
+  initial = [],
+  draft = false,
+  onBusy,
 }: {
   owner: PhotoOwner;
   id: string;
-  initial: Photo[];
+  initial?: Photo[];
+  draft?: boolean;
+  // Tells the form to wait while files are on their way.
+  onBusy?: (busy: boolean) => void;
 }) {
   const t = useTranslations('Admin.photos');
   const [photos, setPhotos] = useState(initial);
@@ -49,6 +67,7 @@ export function PhotoManager({
   const save = (next: Photo[]) => {
     const previous = photos;
     setPhotos(next);
+    if (draft) return;
     startSaving(async () => {
       try {
         setPhotos(await savePhotos(owner, id, next));
@@ -59,48 +78,71 @@ export function PhotoManager({
     });
   };
 
+  const remove = (photo: Photo) => {
+    setRemoving(null);
+    save(photos.filter((other) => other.src !== photo.src));
+    // A draft has no saved list to compare with, so its file goes by itself.
+    // A file that stays behind does no harm.
+    if (draft) discardUpload(owner, id, photo).catch(() => {});
+  };
+
+  const uploadOne = async (
+    file: File,
+    kind: 'image' | 'video',
+  ): Promise<Photo> => {
+    const body = new FormData();
+    const small = kind === 'image' ? await shrinkImage(file) : file;
+    if (small.size > (kind === 'image' ? maxImageBytes : maxVideoBytes))
+      throw new Error(kind === 'image' ? 'size' : 'videoSize');
+    body.append('file', small, file.name);
+    const signed = await startUpload(owner, id, kind);
+    for (const [key, value] of Object.entries(signed.fields))
+      body.append(key, value);
+    const response = await fetch(signed.url, { method: 'POST', body });
+    if (!response.ok) throw new Error('upload');
+    const result = (await response.json()) as {
+      secure_url: string;
+      width: number;
+      height: number;
+      public_id: string;
+    };
+    return {
+      src: result.secure_url,
+      width: result.width,
+      height: result.height,
+      publicId: result.public_id,
+      ...(kind === 'video' && { video: true }),
+    };
+  };
+
   const upload = async (files: File[]) => {
     setError(null);
-    const room = maxPhotos - photos.length;
-    const chosen = files.slice(0, room);
-    if (chosen.some((file) => !types.includes(file.type)))
-      return setError('type');
-    if (chosen.some((file) => file.size > maxBytes)) return setError('size');
+    const chosen = files.slice(0, maxPhotos - photos.length);
     if (chosen.length === 0) return;
 
     setProgress({ done: 0, total: chosen.length });
+    onBusy?.(true);
     const added: Photo[] = [];
+    // One at a time: phones run out of memory shrinking many photos at once.
     for (const file of chosen) {
+      const kind = kindOf(file);
       try {
-        const signed = await startUpload(owner, id);
-        const body = new FormData();
-        body.append('file', file);
-        body.append('api_key', signed.apiKey);
-        body.append('timestamp', String(signed.timestamp));
-        body.append('folder', signed.folder);
-        body.append('signature', signed.signature);
-        const response = await fetch(signed.url, { method: 'POST', body });
-        if (!response.ok) throw new Error('upload failed');
-        const result = (await response.json()) as {
-          secure_url: string;
-          width: number;
-          height: number;
-          public_id: string;
-        };
-        added.push({
-          src: result.secure_url,
-          width: result.width,
-          height: result.height,
-          publicId: result.public_id,
-        });
-      } catch {
-        setError('upload');
+        if (!kind) throw new Error('type');
+        added.push(await uploadOne(file, kind));
+      } catch (problem) {
+        const code = problem instanceof Error ? problem.message : '';
+        setError(
+          code === 'type' || code === 'size' || code === 'videoSize'
+            ? code
+            : 'upload',
+        );
       }
       setProgress(
         (current) => current && { ...current, done: current.done + 1 },
       );
     }
     setProgress(null);
+    onBusy?.(false);
     if (added.length > 0) save([...photos, ...added]);
   };
 
@@ -111,21 +153,32 @@ export function PhotoManager({
     save(next);
   };
 
+  // Files can't change while others are on their way: the list would mix up.
+  const locked = Boolean(progress) || saving;
+
   return (
-    <section className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-card sm:p-8">
+    <section
+      className={cn(
+        'flex flex-col gap-4 rounded-xl p-5',
+        draft
+          ? 'border-2 border-border sm:col-span-2'
+          : 'bg-card shadow-card sm:p-8',
+      )}
+    >
+      {draft && (
+        <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+      )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-h2">{t('title')}</h2>
           <p className="text-small text-muted">{t('intro')}</p>
         </div>
         <div className="flex items-center gap-3">
-          {(saving || progress) && (
-            <SpinnerIcon className="size-5 text-brand" />
-          )}
+          {locked && <SpinnerIcon className="size-5 text-brand" />}
           <button
             type="button"
             onClick={() => input.current?.click()}
-            disabled={Boolean(progress) || photos.length >= maxPhotos}
+            disabled={locked || photos.length >= maxPhotos}
             className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-body font-bold text-white disabled:opacity-60"
           >
             <PlusIcon className="size-5" />
@@ -134,7 +187,7 @@ export function PhotoManager({
           <input
             ref={input}
             type="file"
-            accept={types.join(',')}
+            accept="image/*,video/*,.heic,.heif"
             multiple
             hidden
             onChange={(event) => {
@@ -171,11 +224,18 @@ export function PhotoManager({
               <div className="relative aspect-square overflow-hidden rounded-md">
                 <Image
                   src={photo.src}
-                  alt={t('photoOf', { number: index + 1 })}
+                  alt={t(photo.video ? 'videoOf' : 'photoOf', {
+                    number: index + 1,
+                  })}
                   fill
                   sizes="12rem"
                   className="object-cover"
                 />
+                {photo.video && (
+                  <span className="absolute inset-0 m-auto grid size-12 place-items-center rounded-full bg-ink/70 text-white">
+                    <PlayIcon className="size-7" />
+                  </span>
+                )}
                 {index === 0 && (
                   <span className="absolute start-2 top-2 rounded-full bg-brand px-2 py-0.5 text-tiny font-bold text-white">
                     {t('cover')}
@@ -187,11 +247,9 @@ export function PhotoManager({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setRemoving(null);
-                      save(photos.filter((other) => other.src !== photo.src));
-                    }}
-                    className="rounded-full bg-error px-3 py-1.5 text-tiny font-bold text-white"
+                    disabled={locked}
+                    onClick={() => remove(photo)}
+                    className="rounded-full bg-error px-3 py-1.5 text-tiny font-bold text-white disabled:opacity-60"
                   >
                     {t('removeSure')}
                   </button>
@@ -208,8 +266,9 @@ export function PhotoManager({
                   {index > 0 && (
                     <button
                       type="button"
+                      disabled={locked}
                       onClick={() => move(index, 0)}
-                      className="rounded-full bg-card px-2.5 py-1 text-tiny font-bold ring-1 ring-border"
+                      className="rounded-full bg-card px-2.5 py-1 text-tiny font-bold ring-1 ring-border disabled:opacity-40"
                     >
                       {t('makeCover')}
                     </button>
@@ -217,7 +276,7 @@ export function PhotoManager({
                   <button
                     type="button"
                     onClick={() => move(index, index - 1)}
-                    disabled={index === 0}
+                    disabled={locked || index === 0}
                     aria-label={t('earlier')}
                     className="grid size-7 place-items-center rounded-full bg-card text-small ring-1 ring-border disabled:opacity-40"
                   >
@@ -228,7 +287,7 @@ export function PhotoManager({
                   <button
                     type="button"
                     onClick={() => move(index, index + 1)}
-                    disabled={index === photos.length - 1}
+                    disabled={locked || index === photos.length - 1}
                     aria-label={t('later')}
                     className="grid size-7 place-items-center rounded-full bg-card text-small ring-1 ring-border disabled:opacity-40"
                   >

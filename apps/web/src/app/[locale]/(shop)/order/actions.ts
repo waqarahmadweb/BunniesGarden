@@ -1,5 +1,6 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { db } from '@/db';
 import { orders } from '@/db/schema';
 import { siteSettings } from '@/lib/settings';
@@ -14,6 +15,7 @@ import {
   type OrderField,
   type OrderInput,
 } from '@/lib/order';
+import { orderLimit } from '@/lib/limit';
 import { customPairPrice } from '@/lib/rabbits';
 import { whatsappLink } from '@/lib/whatsapp';
 
@@ -56,12 +58,14 @@ export async function submitOrder(
 
   // The item must be one that exists, never trusted from the form as text.
   let item: string | null = null;
-  // The rabbits this order is for, so confirming it can reserve them.
+  // The rabbits this order is for, so confirming it can reserve them, and
+  // the price the buyer saw.
   const ids: {
     rabbitId?: string;
     pairId?: string;
     boyId?: string;
     girlId?: string;
+    price?: number;
   } = {};
   const [kind, key] = input.item.split(':');
   if (kind === 'rabbit') {
@@ -69,6 +73,7 @@ export async function submitOrder(
     if (rabbit) {
       item = `${rabbit.name} (${rabbit.breed}), ${money(rabbit.price)}`;
       ids.rabbitId = rabbit.id;
+      ids.price = rabbit.price;
     }
   } else if (kind === 'pair') {
     const pair = pairs.find((p) => p.id === key);
@@ -78,6 +83,7 @@ export async function submitOrder(
         pairId: pair.id,
         boyId: pair.maleId,
         girlId: pair.femaleId,
+        price: pair.price,
       });
     }
   } else if (input.item === 'custom') {
@@ -87,7 +93,11 @@ export async function submitOrder(
     );
     if (boy && girl) {
       item = `${t('custom')}: ${boy.name} ${tHome('ready.and')} ${girl.name}, ${money(customPairPrice(boy, girl))}`;
-      Object.assign(ids, { boyId: boy.id, girlId: girl.id });
+      Object.assign(ids, {
+        boyId: boy.id,
+        girlId: girl.id,
+        price: customPairPrice(boy, girl),
+      });
     } else if (!errors.boy) {
       errors.boy = 'pair';
     }
@@ -107,6 +117,12 @@ export async function submitOrder(
   // A failed save must not lose the order: the WhatsApp button still sends it.
   let saved = true;
   try {
+    // Fake orders: a robot fills the field people can't see, or sends far too
+    // many. They aren't saved, and get the same answer as a failed save.
+    const key = orderLimit.keyFor(await headers());
+    if (data.get('website') || (await orderLimit.isOver(key)))
+      throw new Error('Looks like spam');
+    await orderLimit.count(key);
     await db()
       .insert(orders)
       .values({

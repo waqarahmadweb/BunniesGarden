@@ -37,7 +37,7 @@ export async function generateMetadata({
     `${pair.male.name} + ${pair.female.name}`,
     pair.about,
     // The pair's own photo, else one of the two.
-    pair.photos[0] ?? pair.male.photos[0] ?? pair.female.photos[0],
+    [...pair.photos, ...pair.male.photos, ...pair.female.photos],
   );
 }
 

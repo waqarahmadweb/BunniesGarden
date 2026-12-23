@@ -3,8 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useActionState } from 'react';
 import { addTask } from '@/app/[locale]/admin/(panel)/care/actions';
-import { describedBy, Field, inputClass } from '@/components/ui/field';
+import { DatePicker } from '@/components/ui/date-picker';
+import { describedBy, Field } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
+import { CareTaskFields } from './care-task-fields';
 
 export function AddTaskForm({
   rabbits,
@@ -34,57 +36,21 @@ export function AddTaskForm({
       className="grid gap-5 rounded-xl bg-card p-5 shadow-card sm:grid-cols-2 sm:p-6"
     >
       <h2 className="font-display text-h2 sm:col-span-2">{t('add.title')}</h2>
-      <Field id="title" label={t('add.name')} error={error('title')}>
-        <input
-          id="title"
-          name="title"
-          maxLength={80}
-          placeholder={t('add.namePlaceholder')}
-          aria-describedby={describedBy('title', undefined, error('title'))}
-          className={inputClass(error('title'))}
-        />
-      </Field>
-      <Field id="for" label={t('add.for')} error={error('for')}>
-        <select
-          id="for"
-          name="for"
-          defaultValue={defaultFor}
-          aria-describedby={describedBy('for', undefined, error('for'))}
-          className={inputClass(error('for'))}
-        >
-          <option value="room">{t('room')}</option>
-          {rabbits.map((rabbit) => (
-            <option key={rabbit.id} value={rabbit.id}>
-              {rabbit.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field id="every" label={t('add.every')} error={error('every')}>
-        <input
-          id="every"
-          name="every"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={365}
-          defaultValue={7}
-          aria-describedby={describedBy('every', undefined, error('every'))}
-          className={inputClass(error('every'))}
-        />
-      </Field>
+      <CareTaskFields
+        prefix="new-"
+        rabbits={rabbits}
+        errors={state.errors}
+        target={defaultFor}
+      />
       <Field id="lastDone" label={t('add.lastDone')} error={error('lastDone')}>
-        <input
+        <DatePicker
           id="lastDone"
           name="lastDone"
-          type="date"
+          today={today}
           max={today}
-          aria-describedby={describedBy(
-            'lastDone',
-            undefined,
-            error('lastDone'),
-          )}
-          className={inputClass(error('lastDone'))}
+          optional
+          error={error('lastDone')}
+          describedby={describedBy('lastDone', undefined, error('lastDone'))}
         />
       </Field>
       <SubmitButton

@@ -1,6 +1,7 @@
 import 'server-only';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
+import { isLop } from '@/config/breeds';
 import { site } from '@/config/site';
 import { db } from '@/db';
 import { guides, litters, pairs, rabbits } from '@/db/schema';
@@ -42,6 +43,21 @@ export async function shopData(locale: Locale) {
       .orderBy(asc(litters.readyDate)),
   ]);
 
+  // Parents' names, which buyers ask for. Also of rabbits not for sale.
+  const parentIds = rabbitRows
+    .flatMap((rabbit) => [rabbit.fatherId, rabbit.motherId])
+    .filter((id): id is string => id !== null);
+  const parentNames = new Map(
+    parentIds.length > 0
+      ? (
+          await db()
+            .select({ id: rabbits.id, name: rabbits.name })
+            .from(rabbits)
+            .where(inArray(rabbits.id, parentIds))
+        ).map((parent) => [parent.id, parent.name])
+      : [],
+  );
+
   const rabbitList = rabbitRows.map((rabbit) => ({
     id: rabbit.id,
     slug: rabbit.slug,
@@ -53,10 +69,13 @@ export async function shopData(locale: Locale) {
     // A listed rabbit always has a price (the admin form asks for one).
     price: rabbit.price ?? 0,
     coat: rabbit.coat,
-    lop: rabbit.lop,
+    lop: isLop(rabbit.breed),
     photos: rabbit.photos,
     color: pick(locale, rabbit.colorEn, rabbit.colorUr),
     about: pick(locale, rabbit.aboutEn, rabbit.aboutUr),
+    parents: [rabbit.fatherId, rabbit.motherId].flatMap((id) =>
+      id ? (parentNames.get(id) ?? []) : [],
+    ),
     age: ageFrom(rabbit.birthDate, today),
     // For age filters and sorting.
     ageDays: ageInDays(rabbit.birthDate, today),
@@ -95,8 +114,10 @@ export async function shopData(locale: Locale) {
     birthDate: litter.birthDate,
     readyDate: litter.readyDate,
     count: litter.count,
+    males: litter.males,
+    females: litter.females,
     coat: litter.coat,
-    lop: litter.lop,
+    lop: isLop(litter.breed),
     photos: litter.photos,
     note: pick(locale, litter.noteEn, litter.noteUr),
     age: ageFrom(litter.birthDate, today),

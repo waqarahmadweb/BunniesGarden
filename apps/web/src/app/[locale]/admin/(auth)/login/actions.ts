@@ -4,12 +4,7 @@ import { APIError } from 'better-auth/api';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { auth } from '@/lib/auth';
-import {
-  clearTries,
-  countWrongTry,
-  isLocked,
-  visitorKey,
-} from '@/lib/login-limit';
+import { signInLimit } from '@/lib/limit';
 import { headers } from 'next/headers';
 
 export type LoginState = { error: 'required' | 'invalid' | 'locked' | null };
@@ -30,9 +25,9 @@ export async function signIn(
   if (!email || !password) return { error: 'required' };
 
   const requestHeaders = await headers();
-  const key = visitorKey(requestHeaders);
+  const key = signInLimit.keyFor(requestHeaders);
   // Checked before the password, so a locked address learns nothing.
-  if (await isLocked(key)) return { error: 'locked' };
+  if (await signInLimit.isOver(key)) return { error: 'locked' };
 
   try {
     await auth().api.signInEmail({
@@ -42,11 +37,11 @@ export async function signIn(
   } catch (error) {
     // Wrong email or password: one message for both, so neither is revealed.
     if (error instanceof APIError) {
-      await countWrongTry(key);
+      await signInLimit.count(key);
       return { error: 'invalid' };
     }
     throw error;
   }
-  await clearTries(key);
-  return redirect({ href: '/admin/care', locale: localeOf(data) });
+  await signInLimit.clear(key);
+  return redirect({ href: '/admin/rabbits', locale: localeOf(data) });
 }

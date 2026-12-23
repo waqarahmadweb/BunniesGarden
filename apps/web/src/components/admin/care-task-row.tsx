@@ -5,16 +5,20 @@ import { useActionState, useState } from 'react';
 import {
   deleteTask,
   markDone,
+  updateTask,
 } from '@/app/[locale]/admin/(panel)/care/actions';
 import { CheckIcon } from '@/components/ui/icons';
+import { DatePicker } from '@/components/ui/date-picker';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { cn } from '@/lib/cn';
 import type { CareStatus } from '@/lib/care';
+import { CareTaskFields } from './care-task-fields';
 
 type Task = {
   id: string;
   title: string;
+  rabbitId: string | null;
   rabbitName: string | null;
   everyDays: number;
   lastDoneOn: string | null;
@@ -34,14 +38,32 @@ const tone: Record<CareStatus, { card: string; pill: string }> = {
 };
 
 // One care task: who it is for, when it is due, and "Done" to log it.
-export function CareTaskRow({ task, today }: { task: Task; today: string }) {
+export function CareTaskRow({
+  task,
+  rabbits,
+  today,
+}: {
+  task: Task;
+  rabbits: { id: string; name: string }[];
+  today: string;
+}) {
   const t = useTranslations('Admin.care');
   const format = useFormatter();
   const day = (value: string) => format.dateTime(new Date(value), 'long');
-  const [open, setOpen] = useState<'done' | 'history' | 'delete' | null>(null);
+  const [open, setOpen] = useState<
+    'done' | 'history' | 'edit' | 'delete' | null
+  >(null);
   const [state, action, pending] = useActionState(
     async (previous: Parameters<typeof markDone>[0], data: FormData) => {
       const next = await markDone(previous, data);
+      if (next.ok) setOpen(null);
+      return next;
+    },
+    { ok: false, done: 0, errors: {} },
+  );
+  const [edited, edit, editing] = useActionState(
+    async (previous: Parameters<typeof updateTask>[0], data: FormData) => {
+      const next = await updateTask(previous, data);
       if (next.ok) setOpen(null);
       return next;
     },
@@ -108,6 +130,14 @@ export function CareTaskRow({ task, today }: { task: Task; today: string }) {
         </button>
         <button
           type="button"
+          onClick={() => setOpen(open === 'edit' ? null : 'edit')}
+          aria-expanded={open === 'edit'}
+          className="rounded-full bg-card px-4 py-2.5 text-small font-bold ring-1 ring-border"
+        >
+          {t('edit')}
+        </button>
+        <button
+          type="button"
           onClick={() => setOpen(open === 'delete' ? null : 'delete')}
           className="ms-auto text-small font-bold text-muted underline underline-offset-4"
         >
@@ -122,18 +152,18 @@ export function CareTaskRow({ task, today }: { task: Task; today: string }) {
         >
           <input type="hidden" name="taskId" value={task.id} />
           <Field id={`doneOn-${task.id}`} label={t('doneOn')} error={dateError}>
-            <input
+            <DatePicker
               id={`doneOn-${task.id}`}
               name="doneOn"
-              type="date"
-              defaultValue={today}
+              today={today}
               max={today}
-              aria-describedby={describedBy(
+              defaultValue={today}
+              error={dateError}
+              describedby={describedBy(
                 `doneOn-${task.id}`,
                 undefined,
                 dateError,
               )}
-              className={inputClass(dateError)}
             />
           </Field>
           <Field id={`note-${task.id}`} label={t('note')}>
@@ -147,6 +177,37 @@ export function CareTaskRow({ task, today }: { task: Task; today: string }) {
           <div className="flex gap-3 sm:col-span-2">
             <SubmitButton
               pending={pending}
+              label={t('save')}
+              busyLabel={t('saving')}
+            />
+            <button
+              type="button"
+              onClick={() => setOpen(null)}
+              className="rounded-full px-5 py-3 text-body font-bold"
+            >
+              {t('cancel')}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {open === 'edit' && (
+        <form
+          action={edit}
+          className="mt-4 grid gap-4 rounded-lg bg-card p-4 motion-safe:animate-pop sm:grid-cols-2"
+        >
+          <input type="hidden" name="taskId" value={task.id} />
+          <CareTaskFields
+            prefix={`${task.id}-`}
+            rabbits={rabbits}
+            errors={edited.errors}
+            title={task.title}
+            target={task.rabbitId ?? 'room'}
+            everyDays={task.everyDays}
+          />
+          <div className="flex gap-3 sm:col-span-2">
+            <SubmitButton
+              pending={editing}
               label={t('save')}
               busyLabel={t('saving')}
             />

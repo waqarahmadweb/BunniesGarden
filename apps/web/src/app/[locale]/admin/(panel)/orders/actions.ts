@@ -3,22 +3,33 @@
 import { and, eq, inArray, ne } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { refresh, updateTag } from 'next/cache';
+import { site } from '@/config/site';
 import { db } from '@/db';
 import { orders, rabbits } from '@/db/schema';
-import { orderRabbitIds } from '@/lib/admin/orders';
+import { orderById, orderRabbitIds } from '@/lib/admin/orders';
 import { assertAdmin } from '@/lib/auth';
 import { orderNext, type OrderStatus } from '@/lib/order';
+import { splitPrice, todayIn } from '@/lib/rabbits';
 import { shopTag } from '@/lib/shop';
 
 // Moves an order on, and its rabbits with it: confirmed reserves them, sold
 // sells them, and cancelling a confirmed order puts them back on sale.
-export async function moveOrder(id: string, to: OrderStatus) {
+// Answers "taken" when a rabbit in it is no longer free, so two buyers never
+// get the same rabbit.
+export async function moveOrder(
+  id: string,
+  to: OrderStatus,
+): Promise<'ok' | 'taken'> {
   await assertAdmin();
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
-  const [order] = await db().select().from(orders).where(eq(orders.id, id));
-  if (!order || !orderNext[order.status].includes(to)) return;
+  const order = await orderById(id);
+  if (!order || !orderNext[order.status].includes(to)) return 'ok';
+  if (order.taken && to !== 'cancelled') {
+    // Shows the rabbits as they are now.
+    refresh();
+    return 'taken';
+  }
 
-  const ids = orderRabbitIds(order);
+  const ids = order.rabbits.map((rabbit) => rabbit.id);
   const queries: BatchItem<'pg'>[] = [
     db().update(orders).set({ status: to }).where(eq(orders.id, id)),
   ];
@@ -31,18 +42,23 @@ export async function moveOrder(id: string, to: OrderStatus) {
         .where(and(inArray(rabbits.id, ids), eq(rabbits.status, 'for_sale'))),
     );
   }
-  if (ids.length > 0 && to === 'done') {
-    queries.push(
-      db()
-        .update(rabbits)
-        .set({ status: 'sold' })
-        .where(
-          and(
-            inArray(rabbits.id, ids),
-            inArray(rabbits.status, ['for_sale', 'reserved']),
-          ),
-        ),
-    );
+  if (to === 'done') {
+    // The paid price is kept on each rabbit, for the sales history.
+    const prices = order.rabbits.map((rabbit) => rabbit.price ?? 0);
+    const paid =
+      order.price === null ? prices : splitPrice(order.price, prices);
+    order.rabbits.forEach((rabbit, index) => {
+      queries.push(
+        db()
+          .update(rabbits)
+          .set({
+            status: 'sold',
+            soldOn: todayIn(site.timeZone),
+            soldPrice: paid[index],
+          })
+          .where(eq(rabbits.id, rabbit.id)),
+      );
+    });
   }
   if (ids.length > 0 && to === 'cancelled' && order.status === 'confirmed') {
     // A rabbit another confirmed order still holds stays reserved.
@@ -69,4 +85,25 @@ export async function moveOrder(id: string, to: OrderStatus) {
   await db().batch([first, ...rest]);
   updateTag(shopTag);
   refresh();
+  return 'ok';
+}
+
+// Saves the owner's own note on an order.
+export async function saveOrderNote(
+  previous: { saved: number },
+  data: FormData,
+) {
+  await assertAdmin();
+  const id = String(data.get('id') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return previous;
+  await db()
+    .update(orders)
+    .set({
+      adminNote: String(data.get('adminNote') ?? '')
+        .trim()
+        .slice(0, 1000),
+    })
+    .where(eq(orders.id, id));
+  refresh();
+  return { saved: previous.saved + 1 };
 }

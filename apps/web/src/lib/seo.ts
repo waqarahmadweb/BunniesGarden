@@ -38,9 +38,13 @@ export function shareMetadata(
   locale: Locale,
   title: string,
   description: string,
-  photo: Photo | undefined,
+  photos: Photo[],
 ): Metadata {
-  const image = shareImage(photo, title);
+  // The first real photo: link previews can't show a video.
+  const image = shareImage(
+    photos.find((photo) => !photo.video),
+    title,
+  );
   return {
     title,
     description,

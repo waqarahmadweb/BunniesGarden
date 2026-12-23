@@ -29,6 +29,27 @@
       "when": 1798025326854,
       "tag": "0003_tiny_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798028733656,
+      "tag": "0004_flawless_retro_girl",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798030089475,
+      "tag": "0005_early_winter_soldier",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798030092810,
+      "tag": "0006_eager_reavers",
+      "breakpoints": true
     }
   ]
 }

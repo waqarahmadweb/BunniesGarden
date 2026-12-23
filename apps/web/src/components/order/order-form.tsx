@@ -118,6 +118,15 @@ export function OrderForm({
       className="flex flex-col gap-6 rounded-xl bg-card p-6 shadow-pop sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
+      {/* A trap for robots: people never see it, so they leave it empty. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
 
       <Field label={t('what')} error={errorFor('item')} id="item">
         <select

@@ -14,7 +14,7 @@ commands from this folder.
 | Languages  | next-intl: English (`/`) and Urdu (`/ur`, right to left)           |
 | Database   | Neon Postgres (HTTP driver) with Drizzle, `src/db/`                |
 | Admin auth | Better Auth, email and password, one owner account (`ADMIN_EMAIL`) |
-| Images     | Cloudinary (added in roadmap step 1)                               |
+| Images     | Cloudinary: photos and videos, `src/lib/admin/photos.ts`           |
 | Lint       | oxlint, Prettier (root config)                                     |
 
 Decisions: [../../docs/decisions/](../../docs/decisions/README.md).
@@ -41,9 +41,16 @@ src/
       admin/
         (auth)/          login/ and setup/ (one-time owner account)
         (panel)/         the admin frame: menu, reminders bell, sign-out
+          overview/      new orders, care due and sales this month
           care/          care to-do list with history
           rabbits/       rabbits list, new/, [id]/ edit
-          orders/        orders from the shop: confirm, mark sold, cancel
+          pairs/         ready-made pairs list, new/, [id]/ edit with photos
+          litters/       Coming soon litters list, new/, [id]/ edit with photos,
+                         [id]/list/ turns the babies into rabbits
+          guides/        care guides list, new/, [id]/ edit with its parts
+          account/       the owner's email and password change
+          orders/        orders list with filters and pages; [id]/ one order: confirm,
+                         mark sold, cancel
       not-found.tsx      translated 404
       error.tsx          translated error page with retry
       [...rest]/         sends unknown paths to not-found
@@ -105,6 +112,8 @@ never by editing components one by one.
 | -------------------------- | ------------------------------------------------------ |
 | Brand name                 | `src/config/site.ts` (text gets it as `{brand}`)       |
 | Colours, type sizes, radii | `src/styles/tokens.css`                                |
+| The owner's own colours    | Admin, Settings; choices in `src/lib/theme.ts`         |
+| Breeds, coat colours       | `src/config/breeds.ts`, `src/config/coats.ts`          |
 | Fonts                      | `src/config/fonts.ts`                                  |
 | Any text visitors read     | `src/messages/<locale>.json`                           |
 | Languages, URL prefix      | `src/i18n/routing.ts`                                  |
@@ -120,12 +129,15 @@ never by editing components one by one.
   handlers touch `src/db/` and secrets. Client components never import them.
 - **Sign-in only through the login Server Action.** Better Auth's public
   sign-in and sign-up endpoints are off, because they would skip the limit
-  on wrong passwords (`src/lib/login-limit.ts`).
+  on wrong passwords (`src/lib/limit.ts`).
 - **Every Server Action checks the admin session first** when it changes
   data. Hiding a button is not a guard.
 - **Validate every form on the server**, even when the browser checks it too.
 - **Business rules live in `src/lib/`** (prices, pair rules, care status), as
   plain functions with no database calls, so they are easy to test.
+- **Bigger admin forms use `useSaveForm`** and put English and Urdu text in
+  a `BilingualField`, which fills the Urdu by itself (MyMemory, free, no
+  key, `src/lib/translate.ts`). Dates use `DatePicker`.
 - **Links use `@/i18n/navigation`**, never `next/link`, so they keep the
   language.
 - **Text uses logical sides:** `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`,

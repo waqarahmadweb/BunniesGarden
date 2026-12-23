@@ -9,6 +9,7 @@ import '@/styles/globals.css';
 import { SiteSettingsProvider } from '@/components/site-settings';
 import { siteSettings } from '@/lib/settings';
 import { openGraphBase } from '@/lib/seo';
+import { themeTokens } from '@/lib/theme';
 
 // Every language is built ahead of time.
 export function generateStaticParams() {
@@ -34,18 +35,21 @@ export default async function RootLayout({
   children,
 }: LayoutProps<'/[locale]'>) {
   const locale = await getLocale();
+  const settings = await siteSettings();
 
   return (
     <html
       lang={locale}
       dir={localeDirection[locale]}
       className={fontVariables}
+      // The owner's own colours, in place of the ones in tokens.css.
+      style={settings.theme ? themeTokens(settings.theme) : undefined}
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           {/* Contact details from the database, for parts in the browser */}
-          <SiteSettingsProvider value={await siteSettings()}>
+          <SiteSettingsProvider value={settings}>
             {children}
           </SiteSettingsProvider>
         </NextIntlClientProvider>

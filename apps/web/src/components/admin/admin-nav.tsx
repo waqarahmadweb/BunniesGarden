@@ -1,63 +1,162 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import {
+  BookIcon,
+  CalendarIcon,
+  CheckIcon,
+  HeartIcon,
+  HomeIcon,
+  MoreIcon,
+  OrderIcon,
+  RabbitIcon,
+  SettingsIcon,
+  UserIcon,
+} from '@/components/ui/icons';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
-// Admin sections. Those not built yet show as "Soon" and are not links.
+// Admin sections, the everyday ones first. `tab` ones have their own place in
+// the phone's bottom bar; the rest open from "More".
 const sections = [
-  { href: '/admin/care', key: 'care', ready: true },
-  { href: '/admin/rabbits', key: 'rabbits', ready: true },
-  { href: '/admin/pairs', key: 'pairs', ready: false },
-  { href: '/admin/litters', key: 'litters', ready: false },
-  { href: '/admin/orders', key: 'orders', ready: true },
-  { href: '/admin/settings', key: 'settings', ready: true },
+  { href: '/admin/rabbits', key: 'rabbits', icon: RabbitIcon, tab: true },
+  { href: '/admin/orders', key: 'orders', icon: OrderIcon, tab: true },
+  { href: '/admin/care', key: 'care', icon: CheckIcon, tab: true },
+  { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: true },
+  { href: '/admin/overview', key: 'overview', icon: HomeIcon, tab: false },
+  { href: '/admin/litters', key: 'litters', icon: CalendarIcon, tab: false },
+  { href: '/admin/guides', key: 'guides', icon: BookIcon, tab: false },
+  { href: '/admin/settings', key: 'settings', icon: SettingsIcon, tab: false },
+  { href: '/admin/account', key: 'account', icon: UserIcon, tab: false },
 ] as const;
 
-// newOrders: orders waiting for an answer, shown as a count on "Orders".
-export function AdminNav({ newOrders = 0 }: { newOrders?: number }) {
+// A column at the side on big screens, and a bar with big tabs at the bottom
+// on phones. `newOrders`: orders waiting for an answer, counted on "Orders".
+// `signOut` is the sign-out button, which on phones sits in "More".
+export function AdminNav({
+  newOrders = 0,
+  signOut,
+}: {
+  newOrders?: number;
+  signOut?: React.ReactNode;
+}) {
   const t = useTranslations('Admin.nav');
   const pathname = usePathname();
+  // Open for one address only, so going to another page closes it.
+  const [moreAt, setMoreAt] = useState<string | null>(null);
+  const more = moreAt === pathname;
+  const isCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const count = (className: string) =>
+    newOrders > 0 && (
+      <span
+        className={cn(
+          'grid min-w-5 place-items-center rounded-full bg-error px-1.5 text-tiny font-bold text-white',
+          className,
+        )}
+      >
+        {newOrders}
+      </span>
+    );
+  const row = (section: (typeof sections)[number]) => (
+    <Link
+      key={section.key}
+      href={section.href}
+      onClick={() => setMoreAt(null)}
+      aria-current={isCurrent(section.href) ? 'page' : undefined}
+      className={cn(
+        'flex items-center gap-3 rounded-lg px-4 py-3 text-body font-bold',
+        isCurrent(section.href) ? 'bg-meadow text-brand' : 'hover:bg-chip',
+      )}
+    >
+      <section.icon className="size-6 shrink-0" />
+      {t(section.key)}
+      {section.key === 'orders' && count('ms-auto')}
+    </Link>
+  );
+  const tab = (active: boolean) =>
+    cn(
+      'relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-tiny font-bold',
+      active ? 'text-brand' : 'text-muted',
+    );
+  const tabIcon = (active: boolean) =>
+    cn('grid h-8 w-14 place-items-center rounded-full', active && 'bg-meadow');
+  const inMore = sections.some(
+    (section) => !section.tab && isCurrent(section.href),
+  );
 
   return (
-    <nav
-      aria-label={t('label')}
-      className="flex gap-1 overflow-x-auto border-b border-border bg-card px-4 py-2 lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-visible lg:border-e lg:border-b-0 lg:px-3 lg:py-6"
-    >
-      {sections.map((section) =>
-        section.ready ? (
-          <Link
-            key={section.key}
-            href={section.href}
-            aria-current={
-              pathname.startsWith(section.href) ? 'page' : undefined
-            }
-            className={cn(
-              'shrink-0 rounded-full px-4 py-2 text-body font-bold lg:rounded-lg',
-              pathname.startsWith(section.href)
-                ? 'bg-meadow text-brand'
-                : 'hover:bg-chip',
-            )}
-          >
-            {t(section.key)}
-            {section.key === 'orders' && newOrders > 0 && (
-              <span className="ms-2 inline-grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-tiny font-bold text-white">
-                {newOrders}
-              </span>
-            )}
-          </Link>
-        ) : (
-          <span
-            key={section.key}
-            className="flex shrink-0 items-center gap-2 px-4 py-2 text-body text-muted"
-          >
-            {t(section.key)}
-            <span className="rounded-full bg-chip px-2 text-tiny">
-              {t('soon')}
-            </span>
-          </span>
-        ),
+    <>
+      <nav
+        aria-label={t('label')}
+        className="hidden border-e border-border bg-card px-3 py-6 lg:block lg:w-60 lg:shrink-0"
+      >
+        {/* Stays in view on long pages, under the header. */}
+        <div className="sticky top-24 flex flex-col gap-1">
+          {sections.map(row)}
+        </div>
+      </nav>
+
+      {more && (
+        <button
+          type="button"
+          aria-label={t('close')}
+          onClick={() => setMoreAt(null)}
+          className="fixed inset-0 z-(--z-header) bg-ink/40 lg:hidden"
+        />
       )}
-    </nav>
+      <nav
+        aria-label={t('label')}
+        onKeyDown={(event) => event.key === 'Escape' && setMoreAt(null)}
+        className="pb-safe fixed inset-x-0 bottom-0 z-(--z-popover) border-t border-border bg-card shadow-pop lg:hidden"
+      >
+        {more && (
+          <div
+            id="admin-more"
+            className="absolute inset-x-0 bottom-full flex flex-col gap-1 rounded-t-xl bg-card p-4"
+          >
+            {sections.filter((section) => !section.tab).map(row)}
+            <div className="mt-1 border-t border-border pt-3">{signOut}</div>
+          </div>
+        )}
+        <div className="flex px-1">
+          {sections
+            .filter((section) => section.tab)
+            .map((section) => {
+              const active = !more && isCurrent(section.href);
+              return (
+                <Link
+                  key={section.key}
+                  href={section.href}
+                  onClick={() => setMoreAt(null)}
+                  aria-current={isCurrent(section.href) ? 'page' : undefined}
+                  className={tab(active)}
+                >
+                  <span className={tabIcon(active)}>
+                    <section.icon className="size-6" />
+                  </span>
+                  {t(section.key)}
+                  {section.key === 'orders' &&
+                    count('absolute start-1/2 top-1 ms-2')}
+                </Link>
+              );
+            })}
+          <button
+            type="button"
+            aria-expanded={more}
+            aria-controls="admin-more"
+            onClick={() => setMoreAt(more ? null : pathname)}
+            className={tab(more || inMore)}
+          >
+            <span className={tabIcon(more || inMore)}>
+              <MoreIcon className="size-6" />
+            </span>
+            {t('more')}
+          </button>
+        </div>
+      </nav>
+    </>
   );
 }

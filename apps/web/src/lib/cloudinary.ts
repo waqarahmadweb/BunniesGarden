@@ -1,5 +1,6 @@
 import 'server-only';
 import { serverEnv } from '@/config/server-env';
+import type { Photo } from '@/db/schema';
 
 // Cloudinary account details from CLOUDINARY_URL
 // (cloudinary://<key>:<secret>@<cloud name>).
@@ -44,7 +45,9 @@ export async function signParams(params: Record<string, string | number>) {
 }
 
 // Deletes a photo from Cloudinary. A photo already gone counts as done.
-export async function destroyPhoto(publicId: string) {
+export async function destroyPhoto(photo: Photo) {
+  if (!photo.publicId) return;
+  const publicId = photo.publicId;
   const { cloudName, apiKey } = cloudinaryAccount();
   const timestamp = Math.floor(Date.now() / 1000);
   const body = new URLSearchParams({
@@ -54,7 +57,7 @@ export async function destroyPhoto(publicId: string) {
     signature: await signParams({ public_id: publicId, timestamp }),
   });
   const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
+    `https://api.cloudinary.com/v1_1/${cloudName}/${photo.video ? 'video' : 'image'}/destroy`,
     {
       method: 'POST',
       body,

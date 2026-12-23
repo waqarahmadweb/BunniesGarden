@@ -113,7 +113,9 @@
       "readyIn": "Ready in {time}",
       "readyNow": "Ready now",
       "reserve": "Ask to reserve",
-      "reserveMessage": "Hi, I would like to reserve a {breed} baby from the litter ready on {date} at {brand}."
+      "reserveMessage": "Hi, I would like to reserve a {breed} baby from the litter ready on {date} at {brand}.",
+      "boys": "{count, plural, one {# boy} other {# boys}}",
+      "girls": "{count, plural, one {# girl} other {# girls}}"
     }
   },
   "Rabbit": {
@@ -130,12 +132,14 @@
     "inPair": "{name} is also in a ready-made pair",
     "others": "More rabbits",
     "facts": "About {name}",
-    "order": "Order {name}"
+    "order": "Order {name}",
+    "parents": "Parents"
   },
   "Gallery": {
     "photoOf": "{name}, photo {number} of {total}",
     "show": "Show photo {number}",
-    "soon": "Real photos and a short video are coming soon."
+    "soon": "Real photos and a short video are coming soon.",
+    "videoOf": "Video of {name}"
   },
   "RabbitsPage": {
     "title": "All rabbits",
@@ -300,10 +304,14 @@
       "pairs": "Pairs",
       "litters": "Coming soon",
       "orders": "Orders",
-      "soon": "Soon",
       "viewSite": "View site",
       "signOut": "Sign out",
-      "settings": "Settings"
+      "settings": "Settings",
+      "account": "Account",
+      "guides": "Guides",
+      "more": "More",
+      "close": "Close the menu",
+      "overview": "Overview"
     },
     "bell": {
       "label": "Reminders",
@@ -331,13 +339,13 @@
       "name": "Your name",
       "email": "Email",
       "password": "Password",
-      "passwordHint": "At least 10 characters.",
+      "passwordHint": "At least 6 characters.",
       "submit": "Create account",
       "working": "Creating...",
       "errors": {
         "name": "Please write your name.",
         "email": "Please write a valid email.",
-        "password": "Use at least 10 characters.",
+        "password": "Use at least 6 characters.",
         "notAllowed": "This email can not create the owner account.",
         "exists": "The owner account already exists. Please sign in."
       }
@@ -385,7 +393,8 @@
         "every": "Use a number from 1 to 365.",
         "rabbit": "Please choose a rabbit.",
         "date": "Please choose a valid date, not in the future."
-      }
+      },
+      "edit": "Edit"
     },
     "rabbits": {
       "title": "Rabbits",
@@ -404,7 +413,6 @@
       },
       "form": {
         "name": "Name",
-        "breed": "Breed",
         "sex": "Boy or girl",
         "male": "Boy",
         "female": "Girl",
@@ -416,12 +424,12 @@
         "colorUr": "Colour (Urdu)",
         "aboutEn": "About (English)",
         "aboutUr": "About (Urdu)",
-        "coat": "Drawing colour",
-        "coatHint": "Shown until photos are added.",
-        "lop": "Lop ears (ears hang down)",
         "save": "Save rabbit",
         "saving": "Saving...",
-        "saved": "Saved."
+        "saved": "Saved.",
+        "soldOn": "Sold on",
+        "soldPrice": "Sold for (PKR)",
+        "soldPriceHint": "Leave empty for the normal price."
       },
       "errors": {
         "name": "Please write a name.",
@@ -429,11 +437,97 @@
         "birthDate": "Please choose a birth date, not in the future.",
         "price": "Please write a price for a rabbit that is for sale.",
         "color": "Please write the colour in English."
-      }
+      },
+      "search": "Search by name, breed or colour",
+      "filter": "Show rabbits",
+      "all": "All",
+      "noneFound": "No rabbits found.",
+      "statusOf": "Status of {name}",
+      "promised": "This rabbit is in a confirmed order, so it can't be deleted now.",
+      "delete": "Delete rabbit",
+      "deleteText": "Delete this rabbit for good? Its photos, care tasks, ready-made pairs and sales record go too.",
+      "deleteSure": "Yes, delete it",
+      "cancel": "Cancel"
+    },
+    "pairs": {
+      "title": "Ready-made pairs",
+      "intro": "A boy and a girl sold together, for less than the two prices added.",
+      "add": "Add a pair",
+      "edit": "Edit pair",
+      "empty": "No pairs yet. Add your first one.",
+      "back": "All pairs",
+      "newTitle": "Add a pair",
+      "editTitle": "Edit {names}",
+      "inShop": "In the shop",
+      "hidden": "Hidden: {names} not for sale",
+      "form": {
+        "boy": "Boy",
+        "girl": "Girl",
+        "pick": "Choose one",
+        "price": "Pair price (PKR)",
+        "priceHint": "Lower than the two prices added.",
+        "separately": "One by one: {total}",
+        "saves": "Buyer saves {amount}",
+        "aboutEn": "About (English)",
+        "aboutUr": "About (Urdu)",
+        "save": "Save pair",
+        "saving": "Saving...",
+        "saved": "Saved."
+      },
+      "delete": "Delete pair",
+      "deleteText": "Delete this pair and its photos? The two rabbits stay.",
+      "deleteSure": "Yes, delete it",
+      "cancel": "Cancel",
+      "errors": {
+        "boy": "Please choose a boy.",
+        "girl": "Please choose a girl.",
+        "price": "Please write a price lower than the two prices added.",
+        "exists": "These two are already a pair."
+      },
+      "related": "These two are close family. Please don't sell them to have babies together."
+    },
+    "litters": {
+      "title": "Coming soon",
+      "intro": "Litters on the way, shown on the home page until their babies are listed.",
+      "add": "Add a litter",
+      "edit": "Edit litter",
+      "empty": "No litters yet. Add one when babies are born.",
+      "back": "All litters",
+      "newTitle": "Add a litter",
+      "editTitle": "Edit {breed} litter",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "form": {
+        "count": "Babies",
+        "males": "Boys",
+        "females": "Girls",
+        "sexesHint": "How many babies. Boys and girls are optional: fill them in once you know.",
+        "birthDate": "Born on",
+        "readyDate": "Ready on",
+        "noteEn": "Note (English)",
+        "noteUr": "Note (Urdu)",
+        "visible": "Show on the home page",
+        "save": "Save litter",
+        "saving": "Saving...",
+        "saved": "Saved."
+      },
+      "delete": "Delete litter",
+      "deleteText": "Delete this litter and its photos?",
+      "deleteSure": "Yes, delete it",
+      "cancel": "Cancel",
+      "errors": {
+        "breed": "Please write the breed.",
+        "birthDate": "Please choose the birth date, not in the future.",
+        "readyDate": "Please choose a ready date on or after the birth date.",
+        "count": "Use a number from 1 to 20.",
+        "sexes": "Boys and girls together can't be more than the babies."
+      },
+      "listBabies": "List these babies as rabbits"
     },
     "settings": {
-      "title": "Contact details",
-      "intro": "Shown on every page: the WhatsApp buttons, the footer and the Contact page.",
+      "title": "Settings",
+      "intro": "The site's colours and your contact details.",
+      "contact": "Contact details",
       "whatsapp": "WhatsApp number",
       "whatsappHint": "A Pakistani mobile, for example 0300 1234567.",
       "city": "City for pick-up (optional)",
@@ -450,36 +544,32 @@
       }
     },
     "photos": {
-      "title": "Photos",
-      "intro": "The first photo is the cover. Up to 20 photos.",
-      "add": "Add photos",
+      "title": "Photos and videos",
+      "intro": "The first one is the cover. Up to 20. Photos are made small by themselves; a video can be up to 100 MB.",
+      "add": "Add photos or videos",
       "uploading": "Uploading {done} of {total}...",
       "cover": "Cover",
       "makeCover": "Make cover",
       "earlier": "Move earlier",
       "later": "Move later",
-      "remove": "Remove photo",
+      "remove": "Remove",
       "removeSure": "Yes, remove",
       "cancel": "Cancel",
-      "empty": "No photos yet. The drawing shows until you add one.",
-      "saveFirst": "Save the rabbit first, then add its photos.",
+      "empty": "Nothing here yet. The drawing shows until you add a photo.",
       "photoOf": "Photo {number}",
       "errors": {
-        "type": "Only JPG, PNG, WebP or HEIC photos.",
-        "size": "Each photo must be under 10 MB.",
-        "upload": "A photo could not be uploaded. Please try again.",
-        "save": "The photos could not be saved. Please try again."
-      }
+        "type": "Only photos and videos can be added.",
+        "size": "This photo is too big to send, even after making it smaller. Please save it as a JPG and try again.",
+        "videoSize": "This video is over 100 MB. Please cut it shorter and try again.",
+        "upload": "A file could not be uploaded. Please try again.",
+        "save": "The change could not be saved. Please try again."
+      },
+      "videoOf": "Video {number}"
     },
     "orders": {
       "title": "Orders",
-      "intro": "Orders from the website. Confirm reserves the rabbits; Sold or Cancel finishes the order.",
+      "intro": "Orders from the website, newest first. Tap one to see everything and answer it.",
       "empty": "No orders yet. New ones from the order form show here.",
-      "groups": {
-        "new": "New",
-        "confirmed": "Confirmed",
-        "closed": "Sold and cancelled"
-      },
       "status": {
         "new": "New",
         "confirmed": "Confirmed",
@@ -496,7 +586,188 @@
       "cancel": "Cancel order",
       "cancelSure": "Yes, cancel it",
       "keep": "Keep it",
-      "taken": "A rabbit in this order is already reserved, sold or removed."
+      "taken": "A rabbit in this order is not free any more.",
+      "filter": "Show orders",
+      "all": "All",
+      "emptyFilter": "No orders here.",
+      "pages": "Pages",
+      "pageOf": "Page {page} of {pages}",
+      "newer": "Newer",
+      "older": "Older",
+      "one": "Order",
+      "back": "All orders",
+      "received": "Received {date}",
+      "updated": "Last changed {date}",
+      "ordered": "What was ordered",
+      "buyer": "Buyer",
+      "next": "Next step",
+      "finished": "This order is finished.",
+      "noNote": "No note.",
+      "call": "Call",
+      "chatMessage": "Hi {name}, this is {brand} about your order: {item}.",
+      "total": "Price",
+      "takenShort": "Rabbit taken",
+      "takenStop": "This rabbit is not free any more, so the order can't go on. Cancel it, or first set the rabbit back to \"For sale\".",
+      "adminNote": "My note",
+      "adminNoteHint": "Only you see this. For example: will pay on Friday.",
+      "saveNote": "Save note",
+      "savingNote": "Saving...",
+      "savedNote": "Saved."
+    },
+    "guides": {
+      "title": "Care guides",
+      "intro": "Guides for new owners, in English and Urdu. Lower order numbers show first.",
+      "add": "Write a guide",
+      "edit": "Edit guide",
+      "empty": "No guides yet. Write your first one.",
+      "back": "All guides",
+      "newTitle": "Write a guide",
+      "editTitle": "Edit: {title}",
+      "view": "See it in the shop",
+      "published": "Published",
+      "draft": "Draft",
+      "parts": "{count, plural, one {# part} other {# parts}}",
+      "withVideo": "With video",
+      "videoPlanned": "Video planned",
+      "form": {
+        "titleEn": "Title (English)",
+        "titleUr": "Title (Urdu)",
+        "summaryEn": "Short summary (English)",
+        "summaryUr": "Short summary (Urdu)",
+        "minutes": "Minutes to read",
+        "position": "Order",
+        "positionHint": "Lower numbers show first.",
+        "video": "YouTube video link (optional)",
+        "videoHint": "Paste the link from YouTube's Share button.",
+        "hasVideo": "A video is planned (shows \"Video soon\" until the link is added)",
+        "published": "Published (shown in the shop)",
+        "parts": "Parts",
+        "part": "Part {number}",
+        "headingEn": "Heading (English)",
+        "headingUr": "Heading (Urdu)",
+        "textEn": "Text (English)",
+        "textUr": "Text (Urdu)",
+        "earlier": "Move up",
+        "later": "Move down",
+        "removePart": "Remove part",
+        "addPart": "Add a part",
+        "save": "Save guide",
+        "saving": "Saving...",
+        "saved": "Saved."
+      },
+      "delete": "Delete guide",
+      "deleteText": "Delete this guide? Its page goes away from the shop.",
+      "deleteSure": "Yes, delete it",
+      "cancel": "Cancel",
+      "errors": {
+        "title": "Please write the title in English.",
+        "minutes": "Use a number from 1 to 60.",
+        "video": "Please paste a YouTube link, for example https://youtu.be/...",
+        "sections": "Every part needs its English heading and text."
+      }
+    },
+    "account": {
+      "title": "Account",
+      "intro": "Your sign-in for the admin.",
+      "email": "Email",
+      "password": "Change password",
+      "current": "Current password",
+      "next": "New password",
+      "nextHint": "At least 6 characters. A longer one is safer.",
+      "again": "New password again",
+      "save": "Change password",
+      "saving": "Changing...",
+      "saved": "Password changed. Other devices are signed out.",
+      "errors": {
+        "required": "Please write your current password.",
+        "short": "Use at least 6 characters.",
+        "same": "Choose a password different from the current one.",
+        "match": "The two new passwords are not the same.",
+        "wrong": "The current password is wrong.",
+        "locked": "Too many wrong tries. Please wait 15 minutes and try again.",
+        "stale": "Please sign out, sign in again, then change the password."
+      }
+    },
+    "theme": {
+      "title": "Site colours",
+      "intro": "Pick, look at the preview, then save. The whole site changes at once.",
+      "look": "1. Overall look",
+      "looks": {
+        "garden": "Garden",
+        "mint": "Mint",
+        "sky": "Sky",
+        "lavender": "Lavender",
+        "blossom": "Blossom",
+        "honey": "Honey"
+      },
+      "primary": "2. Main colour (buttons, titles, prices)",
+      "secondary": "3. Second colour (badges and small marks)",
+      "darker": "I made your colour a little darker, so words stay easy to read.",
+      "save": "Save colours",
+      "saving": "Saving...",
+      "saved": "Saved. The site has its new colours.",
+      "original": "Back to the original colours",
+      "preview": "Preview",
+      "sampleTitle": "Raised at home",
+      "sampleText": "This is how the shop will look.",
+      "sampleButton": "Meet the rabbits",
+      "sampleSecond": "Make a pair",
+      "sampleBadge": "New"
+    },
+    "breed": {
+      "label": "Breed",
+      "coat": "Drawing colour",
+      "coatHint": "The drawing shows in the shop until you add photos. Its ears follow the breed."
+    },
+    "color": {
+      "option": "Colour {number}",
+      "own": "Mix your own colour"
+    },
+    "date": {
+      "pick": "Pick a date",
+      "previous": "Month before",
+      "next": "Next month",
+      "month": "Month",
+      "year": "Year",
+      "today": "Today",
+      "clear": "Clear",
+      "close": "Close"
+    },
+    "translate": {
+      "button": "Translate",
+      "working": "Translating...",
+      "failed": "Could not translate right now. Please write the Urdu by hand or try again."
+    },
+    "unsaved": "You have changes that are not saved. Leave this page anyway?",
+    "parents": {
+      "motherId": "Mother (optional)",
+      "fatherId": "Father (optional)",
+      "unknown": "Not known"
+    },
+    "babies": {
+      "title": "List the babies",
+      "intro": "Each baby becomes a rabbit. Breed, birth date and parents are filled in for you.",
+      "back": "Back to the litter",
+      "baby": "Baby {number}",
+      "forSale": "Put them on sale now",
+      "hide": "Take this litter off the home page",
+      "photosLater": "Add each baby's own photos later, on its page.",
+      "save": "Add the babies",
+      "saving": "Adding...",
+      "errors": {
+        "name": "Please write a name.",
+        "price": "Please write a price, or untick \"Put them on sale now\".",
+        "color": "Please write the colour in English, or untick \"Put them on sale now\"."
+      }
+    },
+    "overview": {
+      "title": "Overview",
+      "newOrders": "New orders",
+      "careDue": "Care due",
+      "forSale": "Rabbits for sale",
+      "sales": "{count, plural, =0 {Sold this month} one {Sold this month (# rabbit)} other {Sold this month (# rabbits)}}",
+      "noOrders": "No new orders.",
+      "noCare": "Nothing due. All caught up!"
     }
   },
   "NotFound": {

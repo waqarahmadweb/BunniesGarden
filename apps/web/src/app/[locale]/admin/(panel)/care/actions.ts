@@ -20,23 +20,16 @@ export type CareFormState = {
 
 const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
-export async function addTask(
-  previous: CareFormState,
-  data: FormData,
-): Promise<CareFormState> {
-  await assertAdmin();
-  const today = todayIn(site.timeZone);
+// The parts of a task that can be written and changed later.
+async function readTask(data: FormData) {
   const title = String(data.get('title') ?? '').trim();
   const target = String(data.get('for') ?? '');
   const everyDays = Number(data.get('every'));
-  const lastDone = String(data.get('lastDone') ?? '');
 
   const errors: CareFormState['errors'] = {};
   if (title.length < 1 || title.length > 80) errors.title = 'title';
   if (!Number.isInteger(everyDays) || everyDays < 1 || everyDays > 365)
     errors.every = 'every';
-  if (lastDone && (!isDay(lastDone) || lastDone > today))
-    errors.lastDone = 'date';
 
   let rabbitId: string | null = null;
   if (target !== 'room') {
@@ -49,22 +42,45 @@ export async function addTask(
     if (!found) errors.for = 'rabbit';
     else rabbitId = found.id;
   }
+  const scope = rabbitId ? ('rabbit' as const) : ('room' as const);
+  return { errors, task: { title, scope, rabbitId, everyDays } };
+}
+
+export async function addTask(
+  previous: CareFormState,
+  data: FormData,
+): Promise<CareFormState> {
+  await assertAdmin();
+  const { errors, task: input } = await readTask(data);
+  const lastDone = String(data.get('lastDone') ?? '');
+  if (lastDone && (!isDay(lastDone) || lastDone > todayIn(site.timeZone)))
+    errors.lastDone = 'date';
   if (Object.keys(errors).length > 0) return { ...previous, ok: false, errors };
 
   const [task] = await db()
     .insert(careTasks)
-    .values({
-      title,
-      scope: rabbitId ? 'rabbit' : 'room',
-      rabbitId,
-      everyDays,
-      lastDoneOn: lastDone || null,
-    })
+    .values({ ...input, lastDoneOn: lastDone || null })
     .returning({ id: careTasks.id });
   // A known last time starts the history too.
   if (lastDone)
     await db().insert(careLogs).values({ taskId: task.id, doneOn: lastDone });
 
+  refresh();
+  return { ok: true, done: previous.done + 1, errors: {} };
+}
+
+// Changes a task. Its history and last-done date stay.
+export async function updateTask(
+  previous: CareFormState,
+  data: FormData,
+): Promise<CareFormState> {
+  await assertAdmin();
+  const { errors, task } = await readTask(data);
+  if (Object.keys(errors).length > 0) return { ...previous, ok: false, errors };
+  await db()
+    .update(careTasks)
+    .set(task)
+    .where(eq(careTasks.id, String(data.get('taskId') ?? '')));
   refresh();
   return { ok: true, done: previous.done + 1, errors: {} };
 }

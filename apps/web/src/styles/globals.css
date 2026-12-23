@@ -103,6 +103,26 @@
   }
 }
 
+/* The "mix your own colour" circle: every colour around a wheel. */
+@utility bg-rainbow {
+  background-image: conic-gradient(
+    in oklch longer hue,
+    oklch(0.75 0.16 0),
+    oklch(0.75 0.16 0)
+  );
+}
+
+/* A row that scrolls sideways by swiping: the cut-off item shows there is
+   more, so the bar itself can go. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Bars at the bottom of a phone stay clear of its home line. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* A small panel that opens under a button (the reminders bell): 20rem wide,
    never wider than the screen. */
 @utility w-popover {

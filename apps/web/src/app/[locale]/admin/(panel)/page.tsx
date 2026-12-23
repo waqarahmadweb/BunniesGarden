@@ -1,7 +1,7 @@
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 
-// The admin opens on the care list.
+// The admin opens on the rabbits.
 export default async function AdminHome() {
-  return redirect({ href: '/admin/care', locale: await getLocale() });
+  return redirect({ href: '/admin/rabbits', locale: await getLocale() });
 }

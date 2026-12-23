@@ -1,7 +1,9 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
+import { sexSymbol, sexTint } from '@/components/rabbits/sex';
 import { ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
+import { cn } from '@/lib/cn';
 import type { ShopUpcoming } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import type { SiteSettings } from '@/lib/settings';
@@ -69,6 +71,35 @@ export function ComingSoon({
                     <p className="text-small font-bold text-brand">
                       {t('upcoming.babies', { count: litter.count })}
                     </p>
+                    {/* Only once the owner knows them. */}
+                    {(litter.males || litter.females) && (
+                      <p className="mt-2 flex flex-wrap gap-2 text-small font-bold">
+                        {Boolean(litter.males) && (
+                          <span
+                            className={cn(
+                              'rounded-full px-3 py-1',
+                              sexTint.male,
+                            )}
+                          >
+                            {sexSymbol.male}{' '}
+                            {t('upcoming.boys', { count: litter.males ?? 0 })}
+                          </span>
+                        )}
+                        {Boolean(litter.females) && (
+                          <span
+                            className={cn(
+                              'rounded-full px-3 py-1',
+                              sexTint.female,
+                            )}
+                          >
+                            {sexSymbol.female}{' '}
+                            {t('upcoming.girls', {
+                              count: litter.females ?? 0,
+                            })}
+                          </span>
+                        )}
+                      </p>
+                    )}
                   </div>
                   <p className="text-body text-muted">{litter.note}</p>
                   <ul className="flex flex-wrap gap-2 text-small">

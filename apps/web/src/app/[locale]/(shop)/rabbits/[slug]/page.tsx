@@ -35,7 +35,7 @@ export async function generateMetadata({
     (await rootLocale()) as Locale,
     rabbit.name,
     rabbit.about,
-    rabbit.photos[0],
+    rabbit.photos,
   );
 }
 
@@ -71,6 +71,9 @@ export default async function RabbitPage({
     [t('sex'), `${sexSymbol[rabbit.sex]} ${sexLabel}`],
     [t('born'), format.dateTime(new Date(rabbit.birthDate), 'long')],
     [t('age'), tHome('rabbit.age', rabbit.age)],
+    ...(rabbit.parents.length > 0
+      ? [[t('parents'), rabbit.parents.join(' + ')] as const]
+      : []),
   ] as const;
 
   return (

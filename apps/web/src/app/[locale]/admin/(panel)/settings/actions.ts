@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { settings } from '@/db/schema';
 import { assertAdmin } from '@/lib/auth';
 import { settingsTag } from '@/lib/settings';
+import { originalTheme, safeTheme } from '@/lib/theme';
 import { toWhatsappNumber } from '@/lib/whatsapp';
 
 type Field = 'whatsapp' | 'instagram' | 'facebook' | 'youtube';
@@ -49,4 +50,29 @@ export async function saveSettings(
   updateTag(settingsTag);
   refresh();
   return { errors: {}, saved: previous.saved + 1 };
+}
+
+// Saves the site colours, made safe to read first. The original colours are
+// saved as "none", so a later change to tokens.css still reaches the site.
+export async function saveTheme(previous: { saved: number }, data: FormData) {
+  await assertAdmin();
+  const text = (key: string) => String(data.get(key) ?? '');
+  const theme = safeTheme({
+    look: text('look'),
+    primary: text('primary'),
+    secondary: text('secondary'),
+  });
+  const isOriginal =
+    theme.look === originalTheme.look &&
+    text('primary') === originalTheme.primary &&
+    text('secondary') === originalTheme.secondary;
+  const values = { theme: isOriginal ? null : theme };
+  await db()
+    .insert(settings)
+    .values({ id: 1, whatsapp: '', ...values })
+    .onConflictDoUpdate({ target: settings.id, set: values });
+
+  updateTag(settingsTag);
+  refresh();
+  return { saved: previous.saved + 1 };
 }

@@ -30,7 +30,7 @@ export async function createOwner(
   const errors: SetupState['errors'] = {};
   if (name.length < 2) errors.name = 'name';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'email';
-  if (password.length < 10) errors.password = 'password';
+  if (password.length < 6) errors.password = 'password';
   if (Object.keys(errors).length > 0) return { errors };
 
   if (await hasOwner()) return { errors: { form: 'exists' } };
@@ -44,5 +44,5 @@ export async function createOwner(
     if (error instanceof APIError) return { errors: { form: 'notAllowed' } };
     throw error;
   }
-  return redirect({ href: '/admin/care', locale });
+  return redirect({ href: '/admin/rabbits', locale });
 }

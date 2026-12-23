@@ -11,8 +11,11 @@ that settles it.
 
 ## Later
 
+- A test database for local work. Make a branch of the live one in Neon
+  (Branches, New branch) and put its address in the local `.env` as
+  `DATABASE_URL`. Until then, local tests change the live data.
+- The site icon and the link preview picture keep the original green when the
+  owner picks other colours.
 - Reminders outside the site (email or Telegram), if the in-site bell is
   not enough.
 - Online payment (JazzCash, Easypaisa).
-- A spam guard on the order form (a hidden field or a limit per visitor),
-  if fake orders start to come in.

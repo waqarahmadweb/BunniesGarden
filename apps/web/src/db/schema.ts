@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   date,
   index,
@@ -12,10 +13,12 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-// An uploaded photo (Cloudinary). Kept as a list on its rabbit, pair or
-// litter: the first one is the cover, and the order is the owner's.
+// An uploaded photo or video (Cloudinary). Kept as a list on its rabbit, pair
+// or litter: the first one is the cover, and the order is the owner's.
 export type Photo = {
   src: string;
+  // A video: pages show a still from it until it is played.
+  video?: boolean;
   width: number;
   height: number;
   // Cloudinary's id for the file, used to delete it when the photo is removed.
@@ -65,8 +68,17 @@ export const rabbits = pgTable('rabbits', {
   aboutUr: text('about_ur').notNull().default(''),
   // Coat colour for the drawing shown until photos are uploaded.
   coat: text('coat').notNull().default('#d9b48f'),
-  lop: boolean('lop').notNull().default(false),
   photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+  // Parents, when they are our own rabbits.
+  motherId: uuid('mother_id').references((): AnyPgColumn => rabbits.id, {
+    onDelete: 'set null',
+  }),
+  fatherId: uuid('father_id').references((): AnyPgColumn => rabbits.id, {
+    onDelete: 'set null',
+  }),
+  // Set while the status is "sold": the shop's day and the final price.
+  soldOn: date('sold_on', { mode: 'string' }),
+  soldPrice: integer('sold_price'),
   ...timestamps,
 });
 
@@ -101,10 +113,18 @@ export const litters = pgTable('litters', {
   birthDate: date('birth_date', { mode: 'string' }).notNull(),
   readyDate: date('ready_date', { mode: 'string' }).notNull(),
   count: integer('count').notNull(),
+  // How many boys and girls, once known. Null hides them.
+  males: integer('males'),
+  females: integer('females'),
+  motherId: uuid('mother_id').references(() => rabbits.id, {
+    onDelete: 'set null',
+  }),
+  fatherId: uuid('father_id').references(() => rabbits.id, {
+    onDelete: 'set null',
+  }),
   noteEn: text('note_en').notNull().default(''),
   noteUr: text('note_ur').notNull().default(''),
   coat: text('coat').notNull().default('#e9c39b'),
-  lop: boolean('lop').notNull().default(false),
   photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
   visible: boolean('visible').notNull().default(true),
   ...timestamps,
@@ -127,6 +147,10 @@ export const orders = pgTable('orders', {
   phone: text('phone').notNull(),
   city: text('city').notNull(),
   note: text('note').notNull().default(''),
+  // What the buyer was asked to pay. Null when nothing was picked yet.
+  price: integer('price'),
+  // The owner's own note. Never shown to the buyer.
+  adminNote: text('admin_note').notNull().default(''),
   status: orderStatusEnum('status').notNull().default('new'),
   ...timestamps,
 });
@@ -158,7 +182,11 @@ export const guides = pgTable('guides', {
   ...timestamps,
 });
 
-// The shop's contact details: one row, edited in the admin.
+// The site colours the owner picked (src/lib/theme.ts turns them into the
+// colour tokens). Null keeps the ones in tokens.css.
+export type SiteTheme = { look: string; primary: string; secondary: string };
+
+// The shop's contact details and colours: one row, edited in the admin.
 export const settings = pgTable('settings', {
   id: integer('id').primaryKey().default(1),
   // Digits with the country code: 923001234567.
@@ -168,6 +196,7 @@ export const settings = pgTable('settings', {
   instagram: text('instagram').notNull().default(''),
   facebook: text('facebook').notNull().default(''),
   youtube: text('youtube').notNull().default(''),
+  theme: jsonb('theme').$type<SiteTheme>(),
   ...timestamps,
 });
 
@@ -282,7 +311,8 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
 
-// Wrong admin passwords per visitor address, to stop password guessing.
+// Counted tries per visitor address: wrong admin passwords and sent orders
+// (src/lib/limit.ts).
 export const loginAttempts = pgTable('login_attempts', {
   key: text('key').primaryKey(),
   count: integer('count').notNull().default(0),

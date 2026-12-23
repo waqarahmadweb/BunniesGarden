@@ -164,3 +164,79 @@ export function BellIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function GlobeIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.3 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.3-3.6-8.5s1-6.1 3.6-8.5Z" />
+    </svg>
+  );
+}
+
+export function ShopIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4.5 10v9.5h15V10" />
+      <path d="M3 9.5 5 4.5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" />
+      <path d="M10 19.5V15h4v4.5" />
+    </svg>
+  );
+}
+
+export function RabbitIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M9.3 10.5C6.8 8 6.5 3.5 8 3.2c1.5-.3 3 3 3.2 6.5" />
+      <path d="M14.7 10.5c2.5-2.5 2.8-7 1.3-7.3-1.5-.3-3 3-3.2 6.5" />
+      <circle cx="12" cy="15" r="5.7" />
+      <path d="M10 14.2v.1M14 14.2v.1M11.2 17h1.6" />
+    </svg>
+  );
+}
+
+export function OrderIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5.5 8h13l1 12h-15Z" />
+      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+    </svg>
+  );
+}
+
+export function BookIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z" />
+      <path d="M12 6.5V20" />
+    </svg>
+  );
+}
+
+export function SettingsIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="13" cy="17" r="2" />
+    </svg>
+  );
+}
+
+export function UserIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="8.5" r="4" />
+      <path d="M4.5 20c.8-3.8 3.7-6 7.5-6s6.7 2.2 7.5 6" />
+    </svg>
+  );
+}
+
+export function MoreIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
+    </svg>
+  );
+}

@@ -50,3 +50,35 @@ export function pairSaving(
 
 // A rabbit is a boy or a girl.
 export type Sex = 'male' | 'female';
+
+type Family = { id: string; motherId: string | null; fatherId: string | null };
+
+// Whether two rabbits are close family: parent and child, or brother and
+// sister (full or half). Such a pair should not have babies together.
+export function areRelated(a: Family, b: Family) {
+  const parentOf = (parent: Family, child: Family) =>
+    child.motherId === parent.id || child.fatherId === parent.id;
+  const shared = (one: string | null, other: string | null) =>
+    one !== null && one === other;
+  return (
+    parentOf(a, b) ||
+    parentOf(b, a) ||
+    shared(a.motherId, b.motherId) ||
+    shared(a.fatherId, b.fatherId)
+  );
+}
+
+// Splits one paid price over the rabbits it bought, by their own prices, so
+// sales add up to exactly what was paid.
+export function splitPrice(total: number, prices: number[]): number[] {
+  const sum = prices.reduce((all, price) => all + price, 0);
+  let left = total;
+  return prices.map((price, index) => {
+    const part =
+      index === prices.length - 1
+        ? left
+        : Math.round(sum > 0 ? (total * price) / sum : total / prices.length);
+    left -= part;
+    return part;
+  });
+}

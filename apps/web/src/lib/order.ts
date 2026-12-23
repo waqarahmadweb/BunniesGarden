@@ -50,3 +50,6 @@ export const orderNext: Record<OrderStatus, OrderStatus[]> = {
   done: [],
   cancelled: [],
 };
+
+// A short number to name an order by, from the start of its id.
+export const orderNumber = (id: string) => `#${id.slice(0, 6).toUpperCase()}`;

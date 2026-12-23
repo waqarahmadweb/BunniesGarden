@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import { PhotoManager } from '@/components/admin/photo-manager';
 import { RabbitForm } from '@/components/admin/rabbit-form';
 import { ArrowIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
-import { rabbitById } from '@/lib/admin/rabbits';
+import { isPromised, parentChoices, rabbitById } from '@/lib/admin/rabbits';
 import { requireAdmin } from '@/lib/auth';
 import { todayIn } from '@/lib/rabbits';
+import { deleteRabbit } from '../actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Admin.rabbits');
@@ -35,8 +37,26 @@ export default async function EditRabbitPage({
       <h1 className="font-display text-h1">
         {t('editTitle', { name: rabbit.name })}
       </h1>
-      <RabbitForm rabbit={rabbit} today={todayIn(site.timeZone)} />
+      <RabbitForm
+        rabbit={rabbit}
+        parents={(await parentChoices()).filter(({ id }) => id !== rabbit.id)}
+        today={todayIn(site.timeZone)}
+      />
       <PhotoManager owner="rabbit" id={rabbit.id} initial={rabbit.photos} />
+      {(await isPromised(rabbit.id)) ? (
+        <p className="text-small text-muted">{t('promised')}</p>
+      ) : (
+        <ConfirmDelete
+          id={rabbit.id}
+          action={deleteRabbit}
+          labels={{
+            open: t('delete'),
+            text: t('deleteText'),
+            sure: t('deleteSure'),
+            cancel: t('cancel'),
+          }}
+        />
+      )}
     </div>
   );
 }

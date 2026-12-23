@@ -13,7 +13,7 @@ export default function AdminAuthLayout({
       <div className="w-full max-w-md rounded-xl bg-card p-6 shadow-pop sm:p-8">
         {children}
       </div>
-      <LocaleSwitcher />
+      <LocaleSwitcher big />
     </main>
   );
 }

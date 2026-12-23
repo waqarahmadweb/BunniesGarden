@@ -1,29 +1,61 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useActionState } from 'react';
+import { useState } from 'react';
 import { saveRabbit } from '@/app/[locale]/admin/(panel)/rabbits/actions';
+import { DatePicker } from '@/components/ui/date-picker';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
-import type { AdminRabbit } from '@/lib/admin/rabbits';
+import type { AdminRabbit, ParentChoice } from '@/lib/admin/rabbits';
+import { BilingualField } from './bilingual-field';
+import {
+  BreedField,
+  CoatField,
+  defaultBreed,
+  defaultCoat,
+} from './breed-fields';
+import { ParentFields } from './parent-fields';
+import { PhotoManager } from './photo-manager';
+import { useNewId, useSaveForm } from './use-save-form';
 
 const statuses = ['pet', 'for_sale', 'reserved', 'sold'] as const;
 
-// Add or edit a rabbit. Photos come with the upload step.
+// Add a rabbit, with its photos in the same form.
+export function NewRabbitForm({
+  newId,
+  ...props
+}: {
+  newId: string;
+  parents: ParentChoice[];
+  today: string;
+}) {
+  const id = useNewId(newId);
+  return <RabbitForm key={id} newId={id} {...props} />;
+}
+
+// Edit a rabbit (its photos are next to the form and save by themselves), or
+// the fields for a new one.
 export function RabbitForm({
   rabbit,
+  newId,
+  parents,
   today,
 }: {
   rabbit?: AdminRabbit;
+  newId?: string;
+  parents: ParentChoice[];
   today: string;
 }) {
   const t = useTranslations('Admin.rabbits');
-  const tPhotos = useTranslations('Admin.photos');
   const locale = useLocale();
-  const [state, action, pending] = useActionState(saveRabbit, {
+  const [state, form, pending] = useSaveForm(saveRabbit, {
     errors: {},
     saved: 0,
   });
+  const [breed, setBreed] = useState(rabbit?.breed ?? defaultBreed);
+  const [coat, setCoat] = useState(rabbit?.coat ?? defaultCoat);
+  const [status, setStatus] = useState(rabbit?.status ?? 'pet');
+  const [uploading, setUploading] = useState(false);
   const error = (field: keyof typeof state.errors) => {
     const code = state.errors[field];
     return code ? t(`errors.${code}`) : null;
@@ -31,8 +63,7 @@ export function RabbitForm({
 
   return (
     <form
-      action={action}
-      noValidate
+      {...form}
       className="grid gap-5 rounded-xl bg-card p-5 shadow-card sm:grid-cols-2 sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
@@ -48,16 +79,7 @@ export function RabbitForm({
           className={inputClass(error('name'))}
         />
       </Field>
-      <Field id="breed" label={t('form.breed')} error={error('breed')}>
-        <input
-          id="breed"
-          name="breed"
-          defaultValue={rabbit?.breed}
-          maxLength={60}
-          aria-describedby={describedBy('breed', undefined, error('breed'))}
-          className={inputClass(error('breed'))}
-        />
-      </Field>
+      <BreedField value={breed} onChange={setBreed} error={error('breed')} />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-body font-bold">{t('form.sex')}</legend>
@@ -84,18 +106,14 @@ export function RabbitForm({
         label={t('form.birthDate')}
         error={error('birthDate')}
       >
-        <input
+        <DatePicker
           id="birthDate"
           name="birthDate"
-          type="date"
+          today={today}
           max={today}
           defaultValue={rabbit?.birthDate}
-          aria-describedby={describedBy(
-            'birthDate',
-            undefined,
-            error('birthDate'),
-          )}
-          className={inputClass(error('birthDate'))}
+          error={error('birthDate')}
+          describedby={describedBy('birthDate', undefined, error('birthDate'))}
         />
       </Field>
 
@@ -103,7 +121,8 @@ export function RabbitForm({
         <select
           id="status"
           name="status"
-          defaultValue={rabbit?.status ?? 'pet'}
+          value={status}
+          onChange={(event) => setStatus(event.target.value as typeof status)}
           className={inputClass()}
         >
           {statuses.map((status) => (
@@ -137,85 +156,73 @@ export function RabbitForm({
         />
       </Field>
 
-      <Field id="colorEn" label={t('form.colorEn')} error={error('color')}>
-        <input
-          id="colorEn"
-          name="colorEn"
-          lang="en"
-          dir="ltr"
-          defaultValue={rabbit?.colorEn}
-          maxLength={40}
-          aria-describedby={describedBy('colorEn', undefined, error('color'))}
-          className={inputClass(error('color'))}
-        />
-      </Field>
-      <Field id="colorUr" label={t('form.colorUr')}>
-        <input
-          id="colorUr"
-          name="colorUr"
-          lang="ur"
-          dir="rtl"
-          defaultValue={rabbit?.colorUr}
-          maxLength={40}
-          className={inputClass()}
-        />
-      </Field>
+      {status === 'sold' && (
+        <>
+          <Field id="soldOn" label={t('form.soldOn')}>
+            <DatePicker
+              id="soldOn"
+              name="soldOn"
+              today={today}
+              max={today}
+              defaultValue={rabbit?.soldOn ?? today}
+            />
+          </Field>
+          <Field
+            id="soldPrice"
+            label={t('form.soldPrice')}
+            hint={t('form.soldPriceHint')}
+          >
+            <input
+              id="soldPrice"
+              name="soldPrice"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={100}
+              dir="ltr"
+              defaultValue={rabbit?.soldPrice ?? ''}
+              aria-describedby="soldPrice-hint"
+              className={inputClass()}
+            />
+          </Field>
+        </>
+      )}
 
-      <Field id="aboutEn" label={t('form.aboutEn')}>
-        <textarea
-          id="aboutEn"
-          name="aboutEn"
-          lang="en"
-          dir="ltr"
-          rows={3}
-          maxLength={600}
-          defaultValue={rabbit?.aboutEn}
-          className={inputClass()}
-        />
-      </Field>
-      <Field id="aboutUr" label={t('form.aboutUr')}>
-        <textarea
-          id="aboutUr"
-          name="aboutUr"
-          lang="ur"
-          dir="rtl"
-          rows={3}
-          maxLength={600}
-          defaultValue={rabbit?.aboutUr}
-          className={inputClass()}
-        />
-      </Field>
+      <BilingualField
+        name="color"
+        labelEn={t('form.colorEn')}
+        labelUr={t('form.colorUr')}
+        en={rabbit?.colorEn}
+        ur={rabbit?.colorUr}
+        maxLength={40}
+        error={error('color')}
+      />
+      <BilingualField
+        name="about"
+        labelEn={t('form.aboutEn')}
+        labelUr={t('form.aboutUr')}
+        en={rabbit?.aboutEn}
+        ur={rabbit?.aboutUr}
+        rows={3}
+        maxLength={600}
+      />
+      <ParentFields
+        choices={parents}
+        motherId={rabbit?.motherId}
+        fatherId={rabbit?.fatherId}
+      />
+      <CoatField breed={breed} value={coat} onChange={setCoat} />
 
-      <Field id="coat" label={t('form.coat')} hint={t('form.coatHint')}>
-        <input
-          id="coat"
-          name="coat"
-          type="color"
-          defaultValue={rabbit?.coat ?? '#d9b48f'}
-          aria-describedby="coat-hint"
-          className="h-12 w-24 cursor-pointer rounded-lg border-2 border-field bg-card p-1"
-        />
-      </Field>
-      <label className="flex cursor-pointer items-center gap-3 self-end py-3 text-body font-bold">
-        <input
-          type="checkbox"
-          name="lop"
-          defaultChecked={rabbit?.lop}
-          className="size-5 accent-brand"
-        />
-        {t('form.lop')}
-      </label>
-
-      {/* Photos need the rabbit saved first: they go in its own folder. */}
-      {!rabbit && (
-        <p className="rounded-lg bg-meadow p-3 text-small text-muted sm:col-span-2">
-          {tPhotos('saveFirst')}
-        </p>
+      {newId && (
+        <>
+          <input type="hidden" name="newId" value={newId} />
+          <PhotoManager owner="rabbit" id={newId} draft onBusy={setUploading} />
+        </>
       )}
 
       <div className="flex items-center gap-4 sm:col-span-2">
         <SubmitButton
-          pending={pending}
+          pending={pending || uploading}
           label={t('form.save')}
           busyLabel={t('form.saving')}
         />

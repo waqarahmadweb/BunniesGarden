@@ -25,12 +25,12 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 ## 3. Admin: shop
 
 - [x] Add and edit rabbits, prices, status
-- [x] Rabbit photos (up to 20 each): upload, cover, reorder, remove
+- [x] Photos and videos (up to 20 each): upload, cover, reorder, remove
 - [x] Shop pages read rabbits, pairs, litters and guides from the database
-- [ ] Ready-made pairs, with photos of the two together
-- [ ] Coming soon litters: photos, birth date, ready date
+- [x] Ready-made pairs, with photos of the two together
+- [x] Coming soon litters: photos, birth date, ready date
 - [x] Orders: confirm, reserve, mark sold
-- [ ] Admin account page: change the password
+- [x] Admin account page: change the password
 - [x] Admin contact settings: WhatsApp, city, social links
 
 ## 4. Admin: care to-do
@@ -43,7 +43,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 ## 5. Blog
 
 - [x] Guide pages in English and Urdu, with YouTube videos (from the database)
-- [ ] Write and edit guides in the admin
+- [x] Write and edit guides in the admin
 
 ## 6. Launch
 

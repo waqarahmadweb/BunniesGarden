@@ -3,10 +3,12 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PlayIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/cn';
 import type { Photo } from '@/db/schema';
+import { videoSources, videoStill } from '@/lib/video';
 
-// A big photo with small ones under it to switch between. With no photos yet
+// A big photo or video with small ones under it to switch between. With no photos yet
 // it shows `fallback` (the drawings) and a "photos coming soon" line.
 export function PhotoGallery({
   photos,
@@ -31,7 +33,21 @@ export function PhotoGallery({
           tint,
         )}
       >
-        {current ? (
+        {current?.video ? (
+          <video
+            key={current.src}
+            controls
+            playsInline
+            preload="none"
+            poster={videoStill(current.src, 1200)}
+            aria-label={t('videoOf', { name: alt })}
+            className="absolute inset-0 size-full bg-ink object-contain"
+          >
+            {videoSources(current.src).map((source) => (
+              <source key={source} src={source} />
+            ))}
+          </video>
+        ) : current ? (
           <Image
             key={current.src}
             src={current.src}
@@ -73,6 +89,11 @@ export function PhotoGallery({
                   sizes="6rem"
                   className="object-cover"
                 />
+                {photo.video && (
+                  <span className="absolute inset-0 m-auto grid size-8 place-items-center rounded-full bg-ink/70 text-white">
+                    <PlayIcon className="size-5" />
+                  </span>
+                )}
               </button>
             </li>
           ))}

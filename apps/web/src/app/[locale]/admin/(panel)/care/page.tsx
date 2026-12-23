@@ -81,7 +81,7 @@ export default async function CarePage({
 
       <nav
         aria-label={t('show')}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
       >
         {filters.map((filter) => (
           <Link
@@ -111,7 +111,12 @@ export default async function CarePage({
       ) : (
         <ul className="flex flex-col gap-4">
           {shown.map((item) => (
-            <CareTaskRow key={item.id} task={item} today={today} />
+            <CareTaskRow
+              key={item.id}
+              task={item}
+              rabbits={rabbitList}
+              today={today}
+            />
           ))}
         </ul>
       )}

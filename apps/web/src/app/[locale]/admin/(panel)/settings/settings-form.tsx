@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useActionState } from 'react';
+import { useSaveForm } from '@/components/admin/use-save-form';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import type { SiteSettings } from '@/lib/settings';
@@ -9,7 +9,7 @@ import { saveSettings } from './actions';
 
 export function SettingsForm({ current }: { current: SiteSettings }) {
   const t = useTranslations('Admin.settings');
-  const [state, action, pending] = useActionState(saveSettings, {
+  const [state, form, pending] = useSaveForm(saveSettings, {
     errors: {},
     saved: 0,
   });
@@ -21,10 +21,10 @@ export function SettingsForm({ current }: { current: SiteSettings }) {
 
   return (
     <form
-      action={action}
-      noValidate
+      {...form}
       className="grid gap-5 rounded-xl bg-card p-5 shadow-card sm:p-8"
     >
+      <h2 className="font-display text-h2">{t('contact')}</h2>
       <Field
         id="whatsapp"
         label={t('whatsapp')}

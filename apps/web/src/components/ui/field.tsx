@@ -8,6 +8,7 @@ export function Field({
   hint,
   error,
   className,
+  action,
   children,
 }: {
   id: string;
@@ -15,13 +16,18 @@ export function Field({
   hint?: string;
   error?: string | null;
   className?: string;
+  // A small button on the label's line.
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={id} className="text-body font-bold">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-body font-bold">
+          {label}
+        </label>
+        {action}
+      </div>
       {children}
       {hint && (
         <p id={`${id}-hint`} className="text-small text-muted">
