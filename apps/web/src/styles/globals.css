@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Urdu pages use the Nastaliq font everywhere. It sits much taller than
+     Latin type, so every size gets more line height and no tight tracking. */
+  html:lang(ur) {
+    font-family: var(--font-urdu);
+    line-height: 2;
+    --font-sans: var(--font-urdu);
+    --font-display: var(--font-urdu);
+    --text-display--line-height: 1.9;
+    --text-h1--line-height: 1.9;
+    --text-h2--line-height: 1.9;
+    --text-h3--line-height: 1.9;
+    --text-body--line-height: 2.1;
+    --text-small--line-height: 2.1;
+    --text-tiny--line-height: 2.1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Anything clickable shows the pointer. Disabled controls keep the arrow. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Phones: room under the page for the pair total bar, so it never covers
+     the footer. */
+  body:has([data-pair-bar]) {
+    @variant max-lg {
+      padding-bottom: calc(var(--spacing) * 20);
+    }
+  }
+
+  /* Visible keyboard focus everywhere, in the brand colour. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Motion. Every effect below shows its finished state to people who ask for
+   less motion, and where the browser can't run it. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 6);
+  }
+}
+
+/* Hero pieces rising in one after another: intro-0, intro-1, intro-2... */
+@utility intro-* {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise var(--duration-intro) var(--ease-out) backwards;
+    animation-delay: calc(var(--delay-step) * --value(integer));
+  }
+}
+
+/* Cards and headings rising into place as they scroll into view. */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* A hand-drawn line (an SVG path with pathLength="1") drawing itself under
+   the hero headline, after the headline has landed. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility draw-line {
+  stroke-dasharray: 1;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: draw var(--duration-intro) var(--ease-out)
+      calc(var(--delay-step) * 4) backwards;
+  }
+}
+
+/* A small panel that opens under a button (the reminders bell): 20rem wide,
+   never wider than the screen. */
+@utility w-popover {
+  width: min(calc(var(--spacing) * 80), calc(100vw - var(--spacing) * 8));
+}

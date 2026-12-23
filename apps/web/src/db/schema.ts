@@ -1,0 +1,237 @@
+import { relations } from 'drizzle-orm';
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+// An uploaded photo (Cloudinary). Kept as a list on its rabbit, pair or
+// litter: the first one is the cover, and the order is the owner's.
+export type Photo = { src: string; width: number; height: number };
+
+export const sexEnum = pgEnum('sex', ['male', 'female']);
+// A pet lives at home and never shows in the shop (AGENTS.md, "Rabbits").
+export const rabbitStatusEnum = pgEnum('rabbit_status', [
+  'pet',
+  'for_sale',
+  'reserved',
+  'sold',
+]);
+export const orderStatusEnum = pgEnum('order_status', [
+  'new',
+  'confirmed',
+  'done',
+  'cancelled',
+]);
+export const careScopeEnum = pgEnum('care_scope', ['room', 'rabbit']);
+
+const timestamps = {
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at')
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+};
+
+// ---- Shop -----------------------------------------------------------------
+
+export const rabbits = pgTable('rabbits', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  breed: text('breed').notNull(),
+  sex: sexEnum('sex').notNull(),
+  // Only the birth date is stored; ages are worked out from it.
+  birthDate: date('birth_date', { mode: 'string' }).notNull(),
+  // Whole rupees. Null for pets, which are not for sale.
+  price: integer('price'),
+  status: rabbitStatusEnum('status').notNull().default('pet'),
+  colorEn: text('color_en').notNull().default(''),
+  colorUr: text('color_ur').notNull().default(''),
+  aboutEn: text('about_en').notNull().default(''),
+  aboutUr: text('about_ur').notNull().default(''),
+  // Coat colour for the drawing shown until photos are uploaded.
+  coat: text('coat').notNull().default('#d9b48f'),
+  lop: boolean('lop').notNull().default(false),
+  photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+  ...timestamps,
+});
+
+export const pairs = pgTable(
+  'pairs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull().unique(),
+    maleId: uuid('male_id')
+      .notNull()
+      .references(() => rabbits.id, { onDelete: 'cascade' }),
+    femaleId: uuid('female_id')
+      .notNull()
+      .references(() => rabbits.id, { onDelete: 'cascade' }),
+    // The ready-made price, lower than the two single prices together.
+    price: integer('price').notNull(),
+    aboutEn: text('about_en').notNull().default(''),
+    aboutUr: text('about_ur').notNull().default(''),
+    photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+    ...timestamps,
+  },
+  (table) => [
+    index('pairs_male_idx').on(table.maleId),
+    index('pairs_female_idx').on(table.femaleId),
+  ],
+);
+
+// Litters on the way, shown as "Coming soon" until they are listed.
+export const litters = pgTable('litters', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  breed: text('breed').notNull(),
+  birthDate: date('birth_date', { mode: 'string' }).notNull(),
+  readyDate: date('ready_date', { mode: 'string' }).notNull(),
+  count: integer('count').notNull(),
+  noteEn: text('note_en').notNull().default(''),
+  noteUr: text('note_ur').notNull().default(''),
+  coat: text('coat').notNull().default('#e9c39b'),
+  lop: boolean('lop').notNull().default(false),
+  photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+  visible: boolean('visible').notNull().default(true),
+  ...timestamps,
+});
+
+export const orders = pgTable('orders', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  // What was ordered, as the buyer saw it (kept even if the rabbit is
+  // later edited or removed).
+  item: text('item').notNull(),
+  rabbitId: uuid('rabbit_id').references(() => rabbits.id, {
+    onDelete: 'set null',
+  }),
+  pairId: uuid('pair_id').references(() => pairs.id, { onDelete: 'set null' }),
+  boyId: uuid('boy_id').references(() => rabbits.id, { onDelete: 'set null' }),
+  girlId: uuid('girl_id').references(() => rabbits.id, {
+    onDelete: 'set null',
+  }),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  city: text('city').notNull(),
+  note: text('note').notNull().default(''),
+  status: orderStatusEnum('status').notNull().default('new'),
+  ...timestamps,
+});
+
+// ---- Care to-do list (admin only) -----------------------------------------
+
+// A repeating job: for the whole room, or for one rabbit.
+export const careTasks = pgTable(
+  'care_tasks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    title: text('title').notNull(),
+    scope: careScopeEnum('scope').notNull(),
+    // Set when scope is "rabbit".
+    rabbitId: uuid('rabbit_id').references(() => rabbits.id, {
+      onDelete: 'cascade',
+    }),
+    everyDays: integer('every_days').notNull(),
+    // Null until done once: the task then counts as due now.
+    lastDoneOn: date('last_done_on', { mode: 'string' }),
+    ...timestamps,
+  },
+  (table) => [index('care_tasks_rabbit_idx').on(table.rabbitId)],
+);
+
+// Each time a task was done: the care history.
+export const careLogs = pgTable(
+  'care_logs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    taskId: uuid('task_id')
+      .notNull()
+      .references(() => careTasks.id, { onDelete: 'cascade' }),
+    doneOn: date('done_on', { mode: 'string' }).notNull(),
+    note: text('note').notNull().default(''),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('care_logs_task_idx').on(table.taskId)],
+);
+
+export const careTasksRelations = relations(careTasks, ({ one, many }) => ({
+  rabbit: one(rabbits, {
+    fields: [careTasks.rabbitId],
+    references: [rabbits.id],
+  }),
+  logs: many(careLogs),
+}));
+
+export const careLogsRelations = relations(careLogs, ({ one }) => ({
+  task: one(careTasks, {
+    fields: [careLogs.taskId],
+    references: [careTasks.id],
+  }),
+}));
+
+// ---- Admin sign-in (Better Auth's tables) ---------------------------------
+
+export const user = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').default(false).notNull(),
+  image: text('image'),
+  ...timestamps,
+});
+
+export const session = pgTable(
+  'session',
+  {
+    id: text('id').primaryKey(),
+    expiresAt: timestamp('expires_at').notNull(),
+    token: text('token').notNull().unique(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    ...timestamps,
+  },
+  (table) => [index('session_user_idx').on(table.userId)],
+);
+
+export const account = pgTable(
+  'account',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at'),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
+    scope: text('scope'),
+    password: text('password'),
+    ...timestamps,
+  },
+  (table) => [index('account_user_idx').on(table.userId)],
+);
+
+export const verification = pgTable(
+  'verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    ...timestamps,
+  },
+  (table) => [index('verification_identifier_idx').on(table.identifier)],
+);

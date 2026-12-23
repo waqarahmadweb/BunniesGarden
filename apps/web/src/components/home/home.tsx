@@ -1,0 +1,256 @@
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { GuideCard } from '@/components/guides/guide-card';
+import { PairBuilder } from '@/components/pairs/pair-builder';
+import { PairCover } from '@/components/pairs/pair-cover';
+import { ReadyPairs } from '@/components/pairs/ready-pairs';
+import { RabbitCard } from '@/components/rabbits/rabbit-card';
+import { ComingSoon } from './coming-soon';
+import {
+  ArrowIcon,
+  ChatIcon,
+  HeartIcon,
+  HomeIcon,
+} from '@/components/ui/icons';
+import { site } from '@/config/site';
+import { Link } from '@/i18n/navigation';
+import { shopData } from '@/lib/demo/shop';
+import { whatsappLink } from '@/lib/whatsapp';
+
+// The home page, in the picked Soft and Friendly style. The rabbits come
+// first, then ready-made pairs (the best price), then making your own pair.
+const guideTints = ['bg-blush', 'bg-sky', 'bg-hay'] as const;
+
+export async function Home() {
+  const t = await getTranslations('Home');
+  const format = await getFormatter();
+  const { rabbits, pairs, guides, upcoming } = await shopData(
+    await getLocale(),
+  );
+  const money = (value: number) => format.number(value, 'money');
+  const chat = whatsappLink(t('whatsappMessage', { brand: site.name }));
+  const heroPair = pairs[0];
+
+  return (
+    <div className="font-sans">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-meadow">
+        {/* Soft sunlit shapes behind the hero */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -start-24 -top-24 size-96 rounded-full bg-hay opacity-70 blur-3xl" />
+          <div className="absolute -end-16 top-1/3 size-80 rounded-full bg-blush opacity-70 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto grid max-w-(--container-page) items-center gap-12 px-6 pt-14 pb-32 lg:grid-cols-2 lg:pt-20">
+          <div className="flex flex-col items-start gap-6">
+            <p className="intro-0 rounded-full bg-card px-4 py-1 text-small font-bold text-brand shadow-card">
+              {t('eyebrow')}
+            </p>
+            <h1 className="intro-1 font-display text-display">
+              {t('titleLead')}{' '}
+              <span className="relative inline-block text-brand">
+                {t('titleAccent')}
+                {/* A carrot-orange line drawn under the words */}
+                <svg
+                  viewBox="0 0 300 20"
+                  preserveAspectRatio="none"
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-2 h-3 w-full"
+                >
+                  <path
+                    d="M3 14C60 5 140 3 297 9"
+                    pathLength={1}
+                    fill="none"
+                    strokeWidth={6}
+                    strokeLinecap="round"
+                    className="draw-line stroke-accent"
+                  />
+                </svg>
+              </span>
+            </h1>
+            <p className="intro-2 max-w-md text-body text-muted">
+              {t('intro')}
+            </p>
+            <div className="intro-3 flex flex-wrap gap-3">
+              <a
+                href="#rabbits"
+                className="rounded-full bg-brand px-6 py-3 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
+              >
+                {t('heroRabbits')}
+              </a>
+              <a
+                href="#build"
+                className="rounded-full bg-card px-6 py-3 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
+              >
+                {t('heroBuild')}
+              </a>
+            </div>
+          </div>
+
+          {/* A ready-made pair: the shop's signature */}
+          <div className="intro-2 mx-auto w-full max-w-md">
+            <Link
+              href={`/pairs/${heroPair.slug}`}
+              className="group block rotate-2 rounded-xl bg-card p-5 shadow-pop transition-transform duration-(--duration-slow) hover:rotate-0 motion-safe:animate-float rtl:-rotate-2"
+            >
+              <div className="overflow-hidden rounded-lg">
+                <PairCover
+                  pair={heroPair}
+                  alt={`${heroPair.male.name} ${t('ready.and')} ${heroPair.female.name}`}
+                  sizes="28rem"
+                />
+              </div>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                <div>
+                  <p className="font-display text-h3">
+                    {heroPair.male.name} {t('ready.and')} {heroPair.female.name}
+                  </p>
+                  <p className="text-small text-muted line-through">
+                    {t('ready.separately', {
+                      amount: money(heroPair.separately),
+                    })}
+                  </p>
+                </div>
+                <p className="font-display text-h2 text-brand">
+                  {money(heroPair.price)}
+                </p>
+              </div>
+              <p className="mt-3 w-fit rounded-full bg-accent-soft px-3 py-1 text-small font-bold">
+                {t('ready.save', { amount: money(heroPair.saving) })}
+              </p>
+            </Link>
+          </div>
+        </div>
+
+        {/* Grass edge into the next section */}
+        <svg
+          viewBox="0 0 1440 60"
+          preserveAspectRatio="none"
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-12 w-full fill-canvas"
+        >
+          <path d="M0 60V30c120-22 240-22 360 0s240 22 360 0 240-22 360 0 240 22 360 0v30Z" />
+        </svg>
+      </section>
+
+      {/* The rabbits */}
+      <section
+        id="rabbits"
+        className="mx-auto max-w-(--container-page) scroll-mt-16 px-6 py-16"
+      >
+        <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-2">
+          <h2 className="font-display text-h1">{t('available.title')}</h2>
+          <p className="rounded-full bg-meadow px-4 py-1 text-small font-bold text-brand">
+            {t('available.count', { count: rabbits.length })}
+          </p>
+        </div>
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {rabbits.map((rabbit) => (
+            <li key={rabbit.id} className="reveal">
+              <RabbitCard rabbit={rabbit} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ReadyPairs pairs={pairs} />
+
+      <PairBuilder
+        rabbits={rabbits}
+        readyPairs={pairs.map(({ maleId, femaleId, price, saving }) => ({
+          maleId,
+          femaleId,
+          price,
+          saving,
+        }))}
+      />
+
+      <ComingSoon litters={upcoming} />
+
+      {/* How they're raised */}
+      <section className="mx-auto max-w-(--container-page) px-6 py-16">
+        <h2 className="reveal mb-8 font-display text-h2">
+          {t('promise.title')}
+        </h2>
+        <ul className="grid gap-6 md:grid-cols-3">
+          {(
+            [
+              ['home', HomeIcon],
+              ['handled', HeartIcon],
+              ['help', ChatIcon],
+            ] as const
+          ).map(([key, Icon]) => (
+            <li
+              key={key}
+              className="reveal flex gap-4 rounded-xl bg-card p-5 shadow-card"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-meadow text-brand">
+                <Icon className="size-6" />
+              </span>
+              <p className="text-body">{t(`promise.${key}`)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Care guides */}
+      <section
+        id="care"
+        className="mx-auto max-w-(--container-page) scroll-mt-16 px-6 py-16"
+      >
+        <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-h2">{t('care.title')}</h2>
+            <p className="text-body text-muted">{t('care.text')}</p>
+          </div>
+          <Link
+            href="/guides"
+            className="inline-flex items-center gap-1 text-body font-bold text-brand transition-[gap] duration-(--duration-base) hover:gap-2"
+          >
+            {t('care.all')}
+            <ArrowIcon className="size-4" />
+          </Link>
+        </div>
+        <ul className="grid gap-6 md:grid-cols-3">
+          {guides.map((guide, index) => (
+            <li key={guide.id} className="reveal">
+              <GuideCard
+                guide={guide}
+                tint={guideTints[index % guideTints.length]}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* About and the last call */}
+      <section className="mx-auto max-w-(--container-page) px-6 pt-8 pb-24">
+        <div className="reveal grid items-center gap-8 rounded-xl bg-brand-soft p-8 lg:grid-cols-2 lg:p-12">
+          <div className="flex flex-col gap-3">
+            <h2 className="font-display text-h2">{t('about.title')}</h2>
+            <p className="text-body text-muted">{t('about.text')}</p>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-1 self-start text-body font-bold text-brand transition-[gap] duration-(--duration-base) hover:gap-2"
+            >
+              {t('about.more')}
+              <ArrowIcon className="size-4" />
+            </Link>
+          </div>
+          <div className="flex flex-col items-start gap-4 rounded-xl bg-card p-6 shadow-card">
+            <h2 className="font-display text-h3">{t('cta.title')}</h2>
+            <p className="text-body text-muted">{t('cta.text')}</p>
+            <a
+              href={chat}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-body font-bold text-white transition duration-(--duration-fast) hover:-translate-y-0.5"
+            >
+              <ChatIcon className="size-5" />
+              {t('whatsapp')}
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

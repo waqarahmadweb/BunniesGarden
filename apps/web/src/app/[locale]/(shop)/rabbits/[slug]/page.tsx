@@ -1,0 +1,203 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { locale as rootLocale } from 'next/root-params';
+import { RabbitArt } from '@/components/rabbits/rabbit-art';
+import { PhotoGallery } from '@/components/rabbits/photo-gallery';
+import { RabbitCard } from '@/components/rabbits/rabbit-card';
+import { sexSymbol, sexTint } from '@/components/rabbits/sex';
+import { ArrowIcon, ChatIcon, HeartIcon } from '@/components/ui/icons';
+import { site } from '@/config/site';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { demoRabbits } from '@/lib/demo/rabbits';
+import { shopData } from '@/lib/demo/shop';
+import { whatsappLink } from '@/lib/whatsapp';
+
+// Every rabbit's page is built ahead of time.
+export function generateStaticParams() {
+  return demoRabbits.map((rabbit) => ({ slug: rabbit.slug }));
+}
+
+async function findRabbit(slug: string) {
+  const data = await shopData((await rootLocale()) as Locale);
+  const rabbit = data.rabbits.find((r) => r.slug === slug);
+  if (!rabbit) notFound();
+  return { rabbit, data };
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/rabbits/[slug]'>): Promise<Metadata> {
+  const { rabbit } = await findRabbit((await params).slug);
+  return { title: rabbit.name, description: rabbit.about };
+}
+
+export default async function RabbitPage({
+  params,
+}: PageProps<'/[locale]/rabbits/[slug]'>) {
+  const { rabbit, data } = await findRabbit((await params).slug);
+  const t = await getTranslations('Rabbit');
+  const tHome = await getTranslations('Home');
+  const format = await getFormatter();
+  const price = format.number(rabbit.price, 'money');
+  const sexLabel =
+    rabbit.sex === 'male' ? tHome('rabbit.male') : tHome('rabbit.female');
+  const ask = whatsappLink(
+    t('askMessage', {
+      name: rabbit.name,
+      breed: rabbit.breed,
+      brand: site.name,
+      price,
+    }),
+  );
+  const pair = data.pairs.find(
+    (p) => p.maleId === rabbit.id || p.femaleId === rabbit.id,
+  );
+  const others = data.rabbits.filter((r) => r.id !== rabbit.id).slice(0, 3);
+
+  const facts = [
+    [t('breed'), rabbit.breed],
+    [t('color'), rabbit.color],
+    [t('sex'), `${sexSymbol[rabbit.sex]} ${sexLabel}`],
+    [t('born'), format.dateTime(new Date(rabbit.birthDate), 'long')],
+    [t('age'), tHome('rabbit.age', rabbit.age)],
+  ] as const;
+
+  return (
+    <div className="font-sans">
+      <section className="bg-meadow">
+        <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
+          <Link
+            href="/#rabbits"
+            className="group mb-6 inline-flex items-center gap-2 text-small font-bold text-brand"
+          >
+            <ArrowIcon className="size-4 rotate-180 transition-transform duration-(--duration-base) group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
+            {t('back')}
+          </Link>
+
+          <div className="grid items-start gap-10 lg:grid-cols-2">
+            {/* The rabbit, big */}
+            <div className="intro-0">
+              <PhotoGallery
+                photos={rabbit.photos}
+                alt={rabbit.name}
+                tint={sexTint[rabbit.sex]}
+                fallback={
+                  <RabbitArt
+                    coat={rabbit.coat}
+                    lop={rabbit.lop}
+                    className="w-3/4 motion-safe:animate-float"
+                  />
+                }
+              />
+            </div>
+
+            {/* The details */}
+            <div className="flex flex-col gap-6">
+              <div className="intro-1">
+                <p className="text-body font-bold text-brand">{rabbit.breed}</p>
+                <h1 className="font-display text-display">{rabbit.name}</h1>
+                <p className="mt-2 text-body text-muted">{rabbit.about}</p>
+              </div>
+
+              <p className="intro-2 font-display text-display text-brand">
+                {price}
+              </p>
+
+              <dl className="intro-3 grid grid-cols-2 gap-3">
+                {facts.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="rounded-lg bg-card p-4 shadow-card last:odd:col-span-2"
+                  >
+                    <dt className="text-tiny text-muted">{label}</dt>
+                    <dd className="flex items-center gap-2 font-display text-h3">
+                      {label === t('color') && (
+                        <span
+                          aria-hidden
+                          style={{ backgroundColor: rabbit.coat }}
+                          className="size-4 rounded-full ring-1 ring-ink/20"
+                        />
+                      )}
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="intro-4 grid gap-3 sm:grid-cols-2">
+                <Link
+                  href={`/order?rabbit=${rabbit.slug}`}
+                  className="flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 sm:col-span-2"
+                >
+                  {t('order', { name: rabbit.name })}
+                </Link>
+                <a
+                  href={ask}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-body font-bold text-white shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5"
+                >
+                  <ChatIcon className="size-5" />
+                  {t('ask', { name: rabbit.name })}
+                </a>
+                <Link
+                  href={`/pairs?pick=${rabbit.slug}#build`}
+                  className="flex items-center justify-center gap-2 rounded-full bg-card px-6 py-4 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5"
+                >
+                  <HeartIcon className="size-5" />
+                  {t('pair', { name: rabbit.name })}
+                </Link>
+              </div>
+
+              {pair && (
+                <Link
+                  href={`/pairs/${pair.slug}`}
+                  className="intro-5 flex items-center gap-4 rounded-xl bg-hay p-4 transition-transform duration-(--duration-base) hover:-translate-y-0.5"
+                >
+                  <span className="flex shrink-0">
+                    <RabbitArt
+                      coat={pair.male.coat}
+                      lop={pair.male.lop}
+                      className="size-12"
+                    />
+                    <RabbitArt
+                      coat={pair.female.coat}
+                      lop={pair.female.lop}
+                      className="size-12"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-small font-bold">
+                      {t('inPair', { name: rabbit.name })}
+                    </span>
+                    <span className="block text-small text-muted">
+                      {pair.male.name} {tHome('ready.and')} {pair.female.name}:{' '}
+                      {format.number(pair.price, 'money')} ·{' '}
+                      {tHome('ready.save', {
+                        amount: format.number(pair.saving, 'money'),
+                      })}
+                    </span>
+                  </span>
+                  <ArrowIcon className="size-5 shrink-0 text-brand" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-(--container-page) px-6 py-16">
+        <h2 className="reveal mb-8 font-display text-h2">{t('others')}</h2>
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((other) => (
+            <li key={other.id} className="reveal">
+              <RabbitCard rabbit={other} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

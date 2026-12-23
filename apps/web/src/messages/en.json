@@ -1,0 +1,442 @@
+{
+  "Metadata": {
+    "title": "{brand}: rabbits for sale and care guides",
+    "description": "Healthy home-raised rabbits, single or in pairs, with care guides for new owners."
+  },
+  "Header": {
+    "home": "{brand} home",
+    "nav": "Main",
+    "rabbits": "Rabbits",
+    "pairs": "Pairs",
+    "guides": "Care guides",
+    "order": "Order",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "whatsapp": "WhatsApp",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "LocaleSwitcher": {
+    "label": "Language"
+  },
+  "Footer": {
+    "about": "Home-raised rabbits, single or in pairs, with care help after they go home with you.",
+    "pages": "Pages",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp {number}",
+    "social": "Follow us",
+    "rights": "© {brand}"
+  },
+  "Home": {
+    "eyebrow": "Home-raised rabbits",
+    "titleLead": "Raised at home,",
+    "titleAccent": "ready for yours",
+    "intro": "Every rabbit here was born in my home and handled every day. Pick one you love, take a ready-made pair, or make your own pair.",
+    "heroRabbits": "Meet the rabbits",
+    "heroBuild": "Make your own pair",
+    "whatsapp": "Ask on WhatsApp",
+    "whatsappMessage": "Hi, I saw your rabbits on {brand}. Can you tell me more?",
+    "available": {
+      "title": "Ready for a new home",
+      "count": "{count, plural, one {# rabbit available} other {# rabbits available}}"
+    },
+    "rabbit": {
+      "age": "{unit, select, day {{value, plural, one {# day} other {# days}}} week {{value, plural, one {# week} other {# weeks}}} month {{value, plural, one {# month} other {# months}}} other {{value, plural, one {# year} other {# years}}}} old",
+      "male": "Boy",
+      "female": "Girl",
+      "color": "Colour",
+      "ageLabel": "Age",
+      "details": "See details"
+    },
+    "ready": {
+      "title": "Ready-made pairs",
+      "badge": "Best price",
+      "text": "A boy and a girl I matched by age and temper. Cheaper than buying the two one by one.",
+      "save": "You save {amount}",
+      "separately": "{amount} if bought one by one",
+      "and": "and",
+      "ask": "Ask about this pair",
+      "askMessage": "Hi, I'd like the ready-made pair {boy} and {girl} from {brand}, for {price}.",
+      "order": "Order this pair",
+      "see": "See this pair"
+    },
+    "build": {
+      "title": "Make your own pair",
+      "text": "Pick any boy and any girl you like. The pair price is their two prices added together.",
+      "stepBoy": "Pick a boy",
+      "stepGirl": "Pick a girl",
+      "stepSend": "Send your pair",
+      "yourPair": "Your pair",
+      "noBoy": "No boy picked yet",
+      "noGirl": "No girl picked yet",
+      "total": "Pair total",
+      "send": "Send this pair on WhatsApp",
+      "sendShort": "WhatsApp",
+      "sendHint": "Pick a boy and a girl first",
+      "reset": "Start over",
+      "picked": "Picked",
+      "message": "Hi, I'd like to make this pair from {brand}: {boy} and {girl}. Total {total}.",
+      "matchesReady": "Good news: this is a ready-made pair for {price}. You save {amount}.",
+      "order": "Order this pair"
+    },
+    "promise": {
+      "title": "How they're raised",
+      "home": "Born and raised in my home, never in a shop cage.",
+      "handled": "Held every day, so they're calm with people and children.",
+      "help": "Help on WhatsApp after they go home with you."
+    },
+    "care": {
+      "title": "Care guides",
+      "text": "Short guides for new owners, some with videos.",
+      "minutes": "{minutes} min read",
+      "video": "With video",
+      "read": "Read the guide",
+      "all": "All guides"
+    },
+    "about": {
+      "title": "From my home to yours",
+      "text": "I keep a small group of rabbits at home and raise every litter myself. I know each one by name, and I only send them to homes that are ready for them.",
+      "more": "More about me"
+    },
+    "cta": {
+      "title": "Found the one?",
+      "text": "Send a message and I'll reply with more photos and a short video."
+    },
+    "duration": "{unit, select, day {{value, plural, one {# day} other {# days}}} week {{value, plural, one {# week} other {# weeks}}} month {{value, plural, one {# month} other {# months}}} other {{value, plural, one {# year} other {# years}}}}",
+    "upcoming": {
+      "title": "Coming soon",
+      "text": "Litters on the way. Ask early to reserve a baby before they are listed.",
+      "babies": "{count, plural, one {# baby} other {# babies}}",
+      "born": "Born {date}",
+      "readyOn": "Ready on {date}",
+      "readyIn": "Ready in {time}",
+      "readyNow": "Ready now",
+      "reserve": "Ask to reserve",
+      "reserveMessage": "Hi, I would like to reserve a {breed} baby from the litter ready on {date} at {brand}."
+    }
+  },
+  "Rabbit": {
+    "back": "All rabbits",
+    "breed": "Breed",
+    "color": "Colour",
+    "sex": "Sex",
+    "born": "Born",
+    "age": "Age",
+    "price": "Price",
+    "ask": "Ask about {name} on WhatsApp",
+    "askMessage": "Hi, I am interested in {name} ({breed}) from {brand}, listed at {price}.",
+    "pair": "Make a pair with {name}",
+    "inPair": "{name} is also in a ready-made pair",
+    "others": "More rabbits",
+    "facts": "About {name}",
+    "order": "Order {name}"
+  },
+  "Gallery": {
+    "photoOf": "{name}, photo {number} of {total}",
+    "show": "Show photo {number}",
+    "soon": "Real photos and a short video are coming soon."
+  },
+  "RabbitsPage": {
+    "title": "All rabbits",
+    "intro": "Every rabbit looking for a home right now. Tap one to see more.",
+    "filters": "Filter rabbits",
+    "sex": "Boy or girl",
+    "all": "All",
+    "boys": "Boys",
+    "girls": "Girls",
+    "breed": "Breed",
+    "anyBreed": "Any breed",
+    "age": "Age",
+    "anyAge": "Any age",
+    "young": "Under 3 months",
+    "mid": "3 to 6 months",
+    "older": "Over 6 months",
+    "sort": "Sort by",
+    "newest": "Youngest first",
+    "cheap": "Price: low to high",
+    "dear": "Price: high to low",
+    "count": "{count, plural, =0 {No rabbits match} one {# rabbit} other {# rabbits}}",
+    "empty": "No rabbit matches these filters.",
+    "reset": "Clear filters"
+  },
+  "PairsPage": {
+    "title": "Rabbit pairs",
+    "intro": "A boy and a girl together. Take a pair I matched for the best price, or make your own from any two."
+  },
+  "PairPage": {
+    "back": "All pairs",
+    "meet": "Meet the two",
+    "together": "The pair together",
+    "pairPrice": "Pair price",
+    "separately": "One by one",
+    "save": "You save",
+    "ages": "Ages",
+    "breeds": "Breeds",
+    "see": "See {name}",
+    "order": "Order this pair",
+    "ask": "Ask about this pair on WhatsApp",
+    "others": "More pairs"
+  },
+  "OrderPage": {
+    "title": "Order a rabbit",
+    "intro": "Fill this in and I will call or message you to agree on the day and place.",
+    "what": "What would you like?",
+    "pickOne": "Choose one",
+    "groupRabbits": "Single rabbits",
+    "groupPairs": "Ready-made pairs",
+    "custom": "Make my own pair",
+    "notSure": "Not sure yet, please help me choose",
+    "boy": "Boy",
+    "girl": "Girl",
+    "pickBoy": "Choose a boy",
+    "pickGirl": "Choose a girl",
+    "name": "Your name",
+    "phone": "Phone number",
+    "phoneHint": "Pakistani mobile, for example 0300 1234567",
+    "city": "City",
+    "note": "Anything else? (optional)",
+    "notePlaceholder": "For example: best time to call",
+    "send": "Send my order",
+    "sending": "Sending...",
+    "errors": {
+      "required": "Please fill this in.",
+      "name": "Please write your name (2 to 60 letters).",
+      "phone": "Please write a Pakistani mobile number, for example 0300 1234567.",
+      "item": "Please choose what you would like.",
+      "pair": "Please choose a boy and a girl."
+    },
+    "doneTitle": "Thank you, {name}!",
+    "doneText": "Your order is ready. Send it on WhatsApp now so it reaches me straight away.",
+    "doneSend": "Send on WhatsApp",
+    "doneMessage": "Hi, I would like to order from {brand}.\nItem: {item}\nName: {name}\nPhone: {phone}\nCity: {city}\nNote: {note}",
+    "another": "Order something else"
+  },
+  "AboutPage": {
+    "title": "About me",
+    "intro": "A small home rabbitry, one family, and a lot of hay.",
+    "storyTitle": "How it started",
+    "story1": "It began with two rabbits in a spare room. Their first litter came, and so did friends asking if they could take one home.",
+    "story2": "Today I keep a small group at home and raise every litter myself. I know each rabbit by name, and I only send them to homes that are ready for them.",
+    "photoSoon": "A photo of the rabbits at home is coming soon.",
+    "raisedTitle": "How they are raised",
+    "raised": {
+      "home": {
+        "title": "At home, not in a shop",
+        "text": "Born and raised in my home, in clean pens with room to run."
+      },
+      "handled": {
+        "title": "Held every day",
+        "text": "Picked up and played with daily, so they are calm with people and children."
+      },
+      "food": {
+        "title": "Good food from day one",
+        "text": "Hay, fresh greens and clean water, so their tummy is used to the right food."
+      },
+      "age": {
+        "title": "Never too young",
+        "text": "Babies stay with their mother until at least eight weeks, when they eat on their own."
+      }
+    },
+    "helpTitle": "After they go home",
+    "helpText": "Every buyer gets my WhatsApp. Ask about food, health or anything else, any time after.",
+    "cta": "Meet the rabbits"
+  },
+  "ContactPage": {
+    "title": "Contact",
+    "intro": "The quickest way to reach me is WhatsApp. I usually reply the same day.",
+    "whatsappTitle": "Message on WhatsApp",
+    "whatsappText": "Ask for more photos, a short video, or a time to visit.",
+    "call": "Call {number}",
+    "city": "Pick-up in {city}",
+    "faqTitle": "Questions people ask",
+    "faq": {
+      "order": {
+        "q": "How do I order?",
+        "a": "Use the order form on a rabbit or pair page, or send a WhatsApp message. I will reply to agree on the day and place."
+      },
+      "visit": {
+        "q": "Can I see the rabbit first?",
+        "a": "Yes. Ask on WhatsApp for photos and a short video, or to arrange a visit."
+      },
+      "age": {
+        "q": "How old are they when they go home?",
+        "a": "At least eight weeks old, once they eat hay and pellets on their own."
+      },
+      "pair": {
+        "q": "Why buy a pair?",
+        "a": "Rabbits are social and happier with a friend. A boy and a girl should be neutered before living together, or they will have babies."
+      },
+      "pay": {
+        "q": "How do I pay?",
+        "a": "We agree on payment when you confirm your order on WhatsApp. Nothing is paid on this website."
+      },
+      "help": {
+        "q": "Will you help after I take my rabbit home?",
+        "a": "Yes. Message me any time about food, health or behaviour."
+      }
+    }
+  },
+  "GuidesPage": {
+    "title": "Care guides",
+    "intro": "Short, plain guides for new rabbit owners. Some come with a video."
+  },
+  "GuidePage": {
+    "back": "All guides",
+    "videoSoon": "The video for this guide is coming soon.",
+    "videoTitle": "Video: {title}",
+    "more": "More guides",
+    "askTitle": "Still have a question?",
+    "askText": "Send me a message and I will help.",
+    "askMessage": "Hi, I read your guide \"{title}\" on {brand} and have a question."
+  },
+  "Admin": {
+    "title": "Admin",
+    "nav": {
+      "label": "Admin menu",
+      "care": "Care",
+      "rabbits": "Rabbits",
+      "pairs": "Pairs",
+      "litters": "Coming soon",
+      "orders": "Orders",
+      "soon": "Soon",
+      "viewSite": "View site",
+      "signOut": "Sign out"
+    },
+    "bell": {
+      "label": "Reminders",
+      "count": "{count, plural, =0 {No reminders} one {# reminder} other {# reminders}}",
+      "empty": "Nothing due. All caught up!",
+      "open": "Open the care list"
+    },
+    "login": {
+      "title": "Sign in",
+      "intro": "For the owner only.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "working": "Signing in...",
+      "setup": "No account yet? Set up the owner account",
+      "errors": {
+        "required": "Please fill in both fields.",
+        "invalid": "Email or password is wrong."
+      }
+    },
+    "setup": {
+      "title": "Set up the owner account",
+      "intro": "This works once, and only for the owner email set on the server.",
+      "name": "Your name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "submit": "Create account",
+      "working": "Creating...",
+      "errors": {
+        "name": "Please write your name.",
+        "email": "Please write a valid email.",
+        "password": "Use at least 10 characters.",
+        "notAllowed": "This email can not create the owner account.",
+        "exists": "The owner account already exists. Please sign in."
+      }
+    },
+    "care": {
+      "title": "Care to-do",
+      "intro": "Room jobs and each rabbit's care. Late jobs always come first.",
+      "overdue": "Overdue",
+      "today": "Due today",
+      "soon": "Due soon",
+      "ok": "On track",
+      "show": "Show",
+      "all": "All",
+      "room": "Whole room",
+      "every": "Every {days, plural, one {day} other {# days}}",
+      "lastDone": "Last done {date}",
+      "never": "Never done yet",
+      "late": "{days, plural, one {# day late} other {# days late}}",
+      "dueToday": "Due today",
+      "dueIn": "{days, plural, one {Due tomorrow} other {Due in # days}}",
+      "done": "Done",
+      "doneOn": "Done on",
+      "note": "Note (optional)",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "history": "History",
+      "noHistory": "No history yet.",
+      "delete": "Delete task",
+      "deleteSure": "Yes, delete it",
+      "empty": "No tasks here yet. Add one below.",
+      "historyTitle": "Care history",
+      "add": {
+        "title": "Add a task",
+        "name": "Task",
+        "namePlaceholder": "For example: Nail trim",
+        "for": "For",
+        "every": "Repeat every (days)",
+        "lastDone": "Last done (optional)",
+        "submit": "Add task",
+        "working": "Adding..."
+      },
+      "errors": {
+        "title": "Please write the task.",
+        "every": "Use a number from 1 to 365.",
+        "rabbit": "Please choose a rabbit.",
+        "date": "Please choose a valid date, not in the future."
+      }
+    },
+    "rabbits": {
+      "title": "Rabbits",
+      "intro": "Every rabbit, at home or for sale.",
+      "add": "Add a rabbit",
+      "edit": "Edit",
+      "empty": "No rabbits yet. Add your first one.",
+      "back": "All rabbits",
+      "newTitle": "Add a rabbit",
+      "editTitle": "Edit {name}",
+      "status": {
+        "pet": "Pet (stays home)",
+        "for_sale": "For sale",
+        "reserved": "Reserved",
+        "sold": "Sold"
+      },
+      "form": {
+        "name": "Name",
+        "breed": "Breed",
+        "sex": "Boy or girl",
+        "male": "Boy",
+        "female": "Girl",
+        "birthDate": "Birth date",
+        "price": "Price (PKR)",
+        "priceHint": "Needed when the rabbit is for sale.",
+        "status": "Status",
+        "colorEn": "Colour (English)",
+        "colorUr": "Colour (Urdu)",
+        "aboutEn": "About (English)",
+        "aboutUr": "About (Urdu)",
+        "coat": "Drawing colour",
+        "coatHint": "Shown until photos are added.",
+        "lop": "Lop ears (ears hang down)",
+        "photosSoon": "Photo upload comes in the next step.",
+        "save": "Save rabbit",
+        "saving": "Saving...",
+        "saved": "Saved."
+      },
+      "errors": {
+        "name": "Please write a name.",
+        "breed": "Please write the breed.",
+        "birthDate": "Please choose a birth date, not in the future.",
+        "price": "Please write a price for a rabbit that is for sale.",
+        "color": "Please write the colour in English."
+      }
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist or has moved.",
+    "home": "Go to the home page"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "Please try again in a moment.",
+    "retry": "Try again"
+  }
+}

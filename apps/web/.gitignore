@@ -1,0 +1,12 @@
+# Next.js build output
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel CLI link
+.vercel
+
+# Local env files; the example is committed
+.env*
+!.env.example

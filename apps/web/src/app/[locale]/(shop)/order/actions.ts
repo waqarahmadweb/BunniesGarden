@@ -1,0 +1,95 @@
+'use server';
+
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { site } from '@/config/site';
+import { routing, type Locale } from '@/i18n/routing';
+import { shopData } from '@/lib/demo/shop';
+import {
+  normalizePhone,
+  validateOrder,
+  type OrderErrorCode,
+  type OrderField,
+  type OrderInput,
+} from '@/lib/order';
+import { customPairPrice } from '@/lib/rabbits';
+import { whatsappLink } from '@/lib/whatsapp';
+
+export type OrderState =
+  | { status: 'idle' }
+  | { status: 'error'; errors: Partial<Record<OrderField, OrderErrorCode>> }
+  | { status: 'done'; name: string; whatsapp: string };
+
+const text = (data: FormData, key: keyof OrderInput) =>
+  String(data.get(key) ?? '').slice(0, 500);
+
+// Checks the order and turns it into a WhatsApp message. Orders are not
+// saved yet: that comes with the database (roadmap step 3, "Orders").
+export async function submitOrder(
+  _previous: OrderState,
+  data: FormData,
+): Promise<OrderState> {
+  const requested = String(data.get('locale'));
+  const locale: Locale = routing.locales.includes(requested as Locale)
+    ? (requested as Locale)
+    : routing.defaultLocale;
+
+  const input: OrderInput = {
+    item: text(data, 'item'),
+    boy: text(data, 'boy'),
+    girl: text(data, 'girl'),
+    name: text(data, 'name'),
+    phone: text(data, 'phone'),
+    city: text(data, 'city'),
+    note: text(data, 'note'),
+  };
+
+  const errors = validateOrder(input);
+  const { rabbits, pairs } = await shopData(locale);
+  const t = await getTranslations({ locale, namespace: 'OrderPage' });
+  const tHome = await getTranslations({ locale, namespace: 'Home' });
+  const format = await getFormatter({ locale });
+  const money = (value: number) => format.number(value, 'money');
+
+  // The item must be one that exists, never trusted from the form as text.
+  let item: string | null = null;
+  const [kind, key] = input.item.split(':');
+  if (kind === 'rabbit') {
+    const rabbit = rabbits.find((r) => r.slug === key);
+    if (rabbit)
+      item = `${rabbit.name} (${rabbit.breed}), ${money(rabbit.price)}`;
+  } else if (kind === 'pair') {
+    const pair = pairs.find((p) => p.id === key);
+    if (pair) {
+      item = `${t('groupPairs')}: ${pair.male.name} ${tHome('ready.and')} ${pair.female.name}, ${money(pair.price)}`;
+    }
+  } else if (input.item === 'custom') {
+    const boy = rabbits.find((r) => r.slug === input.boy && r.sex === 'male');
+    const girl = rabbits.find(
+      (r) => r.slug === input.girl && r.sex === 'female',
+    );
+    if (boy && girl) {
+      item = `${t('custom')}: ${boy.name} ${tHome('ready.and')} ${girl.name}, ${money(customPairPrice(boy, girl))}`;
+    } else if (!errors.boy) {
+      errors.boy = 'pair';
+    }
+  } else if (input.item === 'unsure') {
+    item = t('notSure');
+  }
+  if (!item && !errors.item && !errors.boy) errors.item = 'item';
+
+  if (Object.keys(errors).length > 0 || !item) {
+    return { status: 'error', errors };
+  }
+
+  const name = input.name.trim();
+  const message = t('doneMessage', {
+    brand: site.name,
+    item,
+    name,
+    phone: normalizePhone(input.phone) ?? input.phone,
+    city: input.city.trim(),
+    note: input.note.trim() || '-',
+  });
+
+  return { status: 'done', name, whatsapp: whatsappLink(message) };
+}

@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+# Install scripts that may run: esbuild for drizzle-kit. Vercel optimises
+# images, so sharp stays off.
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+  '@parcel/watcher': false
+  '@swc/core': false
+minimumReleaseAgeExclude:
+  - prettier@3.10.3

@@ -1,0 +1,44 @@
+import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { env } from '@/config/env';
+import { fontVariables } from '@/config/fonts';
+import { site } from '@/config/site';
+import { localeDirection, routing } from '@/i18n/routing';
+import '@/styles/globals.css';
+
+// Every language is built ahead of time.
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+    title: {
+      default: t('title', { brand: site.name }),
+      template: `%s | ${site.name}`,
+    },
+    description: t('description'),
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: LayoutProps<'/[locale]'>) {
+  const locale = await getLocale();
+
+  return (
+    <html
+      lang={locale}
+      dir={localeDirection[locale]}
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+    >
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

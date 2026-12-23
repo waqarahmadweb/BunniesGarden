@@ -1,0 +1,48 @@
+# Roadmap
+
+Built in this order. Each step ships on its own. Tick a step when it is done.
+
+## 1. Base
+
+- [x] Workspace, Next.js app, rules and docs
+- [x] Design tokens, fonts, header, footer, language switch
+- [x] Database (Neon + Drizzle) and the first tables
+- [x] Admin sign-in (owner only)
+- [ ] Image upload (Cloudinary)
+
+## 2. Shop
+
+- [x] Rabbit list with filters (sex, breed, age, price), on sample data
+- [x] Rabbit page: details, price (photos, video and parents wait for the database)
+- [x] Pair builder: pick a male and a female, price adds up
+- [x] Ready-made pairs with "You save" label
+- [x] Pair page: both rabbits, each one's details, and the pair in numbers
+- [x] Coming soon on the home page: litters on the way with ready dates
+- [x] Order form and WhatsApp button (the form sends by WhatsApp until orders are saved)
+- [x] Home, header, footer
+- [x] About me, FAQ, Contact
+
+## 3. Admin: shop
+
+- [x] Add and edit rabbits, prices, status
+- [ ] Rabbit photos (many each), with the upload step
+- [ ] Shop pages read rabbits, pairs and litters from the database
+- [ ] Ready-made pairs, with photos of the two together
+- [ ] Coming soon litters: photos, birth date, ready date
+- [ ] Orders: confirm, reserve, mark sold
+
+## 4. Admin: care to-do
+
+- [x] Room tasks and rabbit tasks, repeat every N days
+- [x] Done button with note, care history per rabbit
+- [x] Status order: overdue, due today, due soon, OK
+- [x] Bell with count and list of overdue and due tasks
+
+## 5. Blog
+
+- [x] Guide pages in English and Urdu, with YouTube videos (sample guides)
+- [ ] Write and edit posts in the admin
+
+## 6. Launch
+
+- [ ] Everything in [launch-checklist.md](launch-checklist.md)
