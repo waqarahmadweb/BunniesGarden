@@ -1,6 +1,13 @@
 import 'server-only';
 import { db } from '@/db';
-import { litters, pairs, rabbits, reviews, type Photo } from '@/db/schema';
+import {
+  guides,
+  litters,
+  pairs,
+  rabbits,
+  reviews,
+  type Photo,
+} from '@/db/schema';
 import { cloudinaryAccount, destroyPhoto } from '@/lib/cloudinary';
 
 // A form can stay open for a while before it is saved: leave new files alone.
@@ -45,7 +52,7 @@ export async function cleanPhotos(dryRun: boolean) {
   const files = [...(await stored('image')), ...(await stored('video'))];
   const rows = (
     await Promise.all(
-      [rabbits, pairs, litters, reviews].map((table) =>
+      [rabbits, pairs, litters, reviews, guides].map((table) =>
         db().select({ photos: table.photos }).from(table),
       ),
     )

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { GuideForm } from '@/components/admin/guide-form';
+import { NewGuideForm } from '@/components/admin/guide-form';
 import { ArrowIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { requireAdmin } from '@/lib/auth';
@@ -24,7 +24,7 @@ export default async function NewGuidePage() {
         {t('back')}
       </Link>
       <h1 className="font-display text-h1">{t('newTitle')}</h1>
-      <GuideForm />
+      <NewGuideForm newId={crypto.randomUUID()} />
     </div>
   );
 }

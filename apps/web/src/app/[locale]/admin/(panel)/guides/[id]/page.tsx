@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import { GuideForm } from '@/components/admin/guide-form';
+import { PhotoManager } from '@/components/admin/photo-manager';
 import { ArrowIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { guideById } from '@/lib/admin/guides';
@@ -46,6 +47,7 @@ export default async function EditGuidePage({
         {t('editTitle', { title: guide.titleEn })}
       </h1>
       <GuideForm guide={guide} />
+      <PhotoManager owner="guide" id={guide.id} initial={guide.photos} />
       <ConfirmDelete
         id={guide.id}
         action={deleteGuide}

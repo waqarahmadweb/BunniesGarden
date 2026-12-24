@@ -9,7 +9,8 @@ import { SubmitButton } from '@/components/ui/submit-button';
 import type { GuideSection } from '@/db/schema';
 import type { AdminGuide } from '@/lib/admin/guides';
 import { BilingualField } from './bilingual-field';
-import { useSaveForm } from './use-save-form';
+import { PhotoManager } from './photo-manager';
+import { useNewId, useSaveForm } from './use-save-form';
 
 const emptySection: GuideSection = {
   headingEn: '',
@@ -18,15 +19,28 @@ const emptySection: GuideSection = {
   textUr: '',
 };
 
+// Write a guide, with its photos in the same form.
+export function NewGuideForm({ newId }: { newId: string }) {
+  const id = useNewId(newId);
+  return <GuideForm key={id} newId={id} />;
+}
+
 // Write or edit a care guide in both languages: title, summary, an optional
 // YouTube video, and its parts (a heading and text each), in order.
-export function GuideForm({ guide }: { guide?: AdminGuide }) {
+export function GuideForm({
+  guide,
+  newId,
+}: {
+  guide?: AdminGuide;
+  newId?: string;
+}) {
   const t = useTranslations('Admin.guides');
   const locale = useLocale();
   const [state, form, pending] = useSaveForm(saveGuide, {
     errors: {},
     saved: 0,
   });
+  const [uploading, setUploading] = useState(false);
   // Each part has a number of its own, so its fields move with it.
   const nextKey = useRef(guide?.sections.length || 1);
   const [parts, setParts] = useState(() =>
@@ -241,9 +255,16 @@ export function GuideForm({ guide }: { guide?: AdminGuide }) {
         </button>
       </fieldset>
 
+      {newId && (
+        <>
+          <input type="hidden" name="newId" value={newId} />
+          <PhotoManager owner="guide" id={newId} draft onBusy={setUploading} />
+        </>
+      )}
+
       <div className="flex items-center gap-4 sm:col-span-2">
         <SubmitButton
-          pending={pending}
+          pending={pending || uploading}
           label={t('form.save')}
           busyLabel={t('form.saving')}
         />

@@ -210,7 +210,13 @@ export function PhotoManager({
 
       {photos.length === 0 ? (
         <p className="rounded-lg bg-meadow p-4 text-small text-muted">
-          {t(owner === 'review' ? 'emptyReview' : 'empty')}
+          {t(
+            owner === 'review'
+              ? 'emptyReview'
+              : owner === 'guide'
+                ? 'emptyGuide'
+                : 'empty',
+          )}
         </p>
       ) : (
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

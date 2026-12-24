@@ -3,7 +3,14 @@
 import { eq } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
 import { db } from '@/db';
-import { litters, pairs, rabbits, reviews, type Photo } from '@/db/schema';
+import {
+  guides,
+  litters,
+  pairs,
+  rabbits,
+  reviews,
+  type Photo,
+} from '@/db/schema';
 import {
   cleanPhotos,
   folderOf,
@@ -21,6 +28,7 @@ const tables = {
   pair: pairs,
   litter: litters,
   review: reviews,
+  guide: guides,
 } as const;
 
 function check(owner: PhotoOwner, id: string) {

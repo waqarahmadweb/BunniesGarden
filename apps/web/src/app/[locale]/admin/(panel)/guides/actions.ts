@@ -7,7 +7,9 @@ import { guides, type GuideSection } from '@/db/schema';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { guideById } from '@/lib/admin/guides';
+import { newWithPhotos } from '@/lib/admin/photos';
 import { assertAdmin } from '@/lib/auth';
+import { destroyPhoto } from '@/lib/cloudinary';
 import { youtubeId } from '@/lib/guides';
 import { shopTag } from '@/lib/shop';
 import { slugify, uniqueSlug } from '@/lib/slug';
@@ -109,7 +111,11 @@ export async function saveGuide(
   );
   const [created] = await db()
     .insert(guides)
-    .values({ ...input, slug: uniqueSlug(slugify(input.titleEn), taken) })
+    .values({
+      ...input,
+      ...newWithPhotos('guide', data),
+      slug: uniqueSlug(slugify(input.titleEn), taken),
+    })
     .returning({ id: guides.id });
   updateTag(shopTag);
   return redirect({
@@ -123,6 +129,7 @@ export async function deleteGuide(data: FormData) {
   const guide = await guideById(String(data.get('id') ?? ''));
   if (guide) {
     await db().delete(guides).where(eq(guides.id, guide.id));
+    await Promise.all(guide.photos.map(destroyPhoto));
     updateTag(shopTag);
   }
   return redirect({ href: '/admin/guides', locale: localeOf(data) });

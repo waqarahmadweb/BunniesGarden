@@ -194,6 +194,7 @@ export const guides = pgTable('guides', {
   // A YouTube video id; null when the guide has no video.
   videoId: text('video_id'),
   sections: jsonb('sections').$type<GuideSection[]>().notNull().default([]),
+  photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
   // Order in lists: lower first.
   position: integer('position').notNull().default(0),
   published: boolean('published').notNull().default(true),

@@ -52,6 +52,7 @@ src/
           waiting/       buyers who asked for a breed
           reviews/       what buyers said: list, new/, [id]/ edit
           guides/        care guides list, new/, [id]/ edit with its parts
+                         and photos
           account/       the owner's email and password change
           orders/        orders list with filters and pages; [id]/ one order: confirm,
                          mark sold, cancel or undo; new/ writes in a sale made

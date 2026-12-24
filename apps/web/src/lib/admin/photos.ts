@@ -2,16 +2,17 @@ import 'server-only';
 import type { Photo } from '@/db/schema';
 import { cloudinaryAccount } from '@/lib/cloudinary';
 
-export type PhotoOwner = 'rabbit' | 'pair' | 'litter' | 'review';
+export type PhotoOwner = 'rabbit' | 'pair' | 'litter' | 'review' | 'guide';
 export const photoOwners: readonly PhotoOwner[] = [
   'rabbit',
   'pair',
   'litter',
   'review',
+  'guide',
 ];
 const maxPhotos = 20;
 
-// Each rabbit, pair and litter keeps its files in its own folder.
+// Each rabbit, pair, litter, review and guide keeps its files in its own folder.
 export const folderOf = (owner: PhotoOwner, id: string) =>
   `bunnies-garden/${owner}s/${id}`;
 

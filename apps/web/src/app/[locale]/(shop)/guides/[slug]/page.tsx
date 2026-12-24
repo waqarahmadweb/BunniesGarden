@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { GuideCard } from '@/components/guides/guide-card';
+import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
@@ -79,10 +80,24 @@ export default async function GuidePage({
           </div>
         )}
 
+        {guide.photos.length > 0 && (
+          <div className="reveal mx-auto w-full max-w-lg">
+            <PhotoGallery
+              photos={guide.photos}
+              alt={guide.title}
+              tint="bg-card"
+              fallback={null}
+            />
+          </div>
+        )}
+
         {guide.sections.map((section) => (
           <section key={section.heading} className="reveal flex flex-col gap-3">
             <h2 className="font-display text-h2">{section.heading}</h2>
-            <p className="text-body text-muted">{section.text}</p>
+            {/* Lists are written one thing per line. */}
+            <p className="text-body whitespace-pre-line text-muted">
+              {section.text}
+            </p>
           </section>
         ))}
 

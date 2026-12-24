@@ -724,7 +724,8 @@
         "save": "The change could not be saved. Please try again."
       },
       "videoOf": "Video {number}",
-      "emptyReview": "No photo yet. A review can do without."
+      "emptyReview": "No photo yet. A review can do without.",
+      "emptyGuide": "No photos yet. Add some when a picture helps to explain."
     },
     "orders": {
       "title": "Orders",

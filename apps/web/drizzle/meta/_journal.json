@@ -78,6 +78,13 @@
       "when": 1798129976482,
       "tag": "0010_petite_wild_child",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798134411605,
+      "tag": "0011_classy_randall_flagg",
+      "breakpoints": true
     }
   ]
 }
