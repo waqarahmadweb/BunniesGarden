@@ -21,11 +21,10 @@ export default async function PairsPage() {
       <ReadyPairs pairs={pairs} contact={await siteSettings()} />
       <PairBuilder
         rabbits={forSale}
-        readyPairs={pairs.map(({ maleId, femaleId, price, saving }) => ({
+        readyPairs={pairs.map(({ maleId, femaleId, price }) => ({
           maleId,
           femaleId,
           price,
-          saving,
         }))}
       />
     </>

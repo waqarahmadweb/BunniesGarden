@@ -8,12 +8,12 @@ import { sexSymbol, sexTint } from '@/components/rabbits/sex';
 import { inputClass } from '@/components/ui/field';
 import { SpinnerIcon } from '@/components/ui/icons';
 import { isLop } from '@/config/breeds';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import type { AdminRabbit } from '@/lib/admin/rabbits';
 import { cn } from '@/lib/cn';
-import { ageFrom } from '@/lib/rabbits';
+import { ageFrom, currentPrice } from '@/lib/rabbits';
 
-const statuses = ['for_sale', 'reserved', 'sold', 'pet'] as const;
+const statuses = ['for_sale', 'reserved', 'pet', 'sold'] as const;
 type Status = (typeof statuses)[number];
 
 const tone: Record<Status, string> = {
@@ -24,13 +24,16 @@ const tone: Record<Status, string> = {
 };
 
 // Every rabbit, with a search, a filter by status, and the status itself to
-// change in place.
+// change in place. Sold ones only show in their own group: that list grows.
 export function RabbitList({
   rabbits,
   today,
+  saleOrders,
 }: {
   rabbits: AdminRabbit[];
   today: string;
+  // The order each sold rabbit left with, by its id.
+  saleOrders: Record<string, string>;
 }) {
   const t = useTranslations('Admin.rabbits');
   const [search, setSearch] = useState('');
@@ -42,9 +45,17 @@ export function RabbitList({
       text.toLowerCase().includes(words),
     ),
   );
-  const shown = found.filter(
-    (rabbit) => status === 'all' || rabbit.status === status,
-  );
+  const inGroup = (group: Status | 'all') =>
+    found.filter((rabbit) =>
+      group === 'all' ? rabbit.status !== 'sold' : rabbit.status === group,
+    );
+  const shown =
+    status === 'sold'
+      ? // The last sold first.
+        inGroup('sold').toSorted((a, b) =>
+          (b.soldOn ?? '').localeCompare(a.soldOn ?? ''),
+        )
+      : inGroup(status);
 
   return (
     <div className="flex flex-col gap-4">
@@ -75,10 +86,7 @@ export function RabbitList({
             )}
           >
             {option === 'all' ? t('all') : t(`status.${option}`)} (
-            {option === 'all'
-              ? found.length
-              : found.filter((rabbit) => rabbit.status === option).length}
-            )
+            {inGroup(option).length})
           </button>
         ))}
       </div>
@@ -90,7 +98,12 @@ export function RabbitList({
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((rabbit) => (
-            <RabbitRow key={rabbit.id} rabbit={rabbit} today={today} />
+            <RabbitRow
+              key={rabbit.id}
+              rabbit={rabbit}
+              today={today}
+              saleOrder={saleOrders[rabbit.id]}
+            />
           ))}
         </ul>
       )}
@@ -98,15 +111,29 @@ export function RabbitList({
   );
 }
 
-function RabbitRow({ rabbit, today }: { rabbit: AdminRabbit; today: string }) {
+function RabbitRow({
+  rabbit,
+  today,
+  saleOrder,
+}: {
+  rabbit: AdminRabbit;
+  today: string;
+  saleOrder?: string;
+}) {
   const t = useTranslations('Admin.rabbits');
   const tHome = useTranslations('Home');
   const format = useFormatter();
+  const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<'price' | 'color' | null>(null);
 
   const change = (status: Status) =>
     start(async () => {
+      // Selling is written in as an order, so it is on record.
+      if (status === 'sold') {
+        router.push(`/admin/orders/new?rabbit=${rabbit.id}`);
+        return;
+      }
       const answer = await setRabbitStatus(rabbit.id, status);
       setError(answer === 'ok' ? null : answer);
     });
@@ -139,29 +166,55 @@ function RabbitRow({ rabbit, today }: { rabbit: AdminRabbit; today: string }) {
         <span className="block text-small text-muted">
           {rabbit.breed} ·{' '}
           {tHome('rabbit.age', ageFrom(rabbit.birthDate, today))}
-          {rabbit.price !== null &&
-            ` · ${format.number(rabbit.price, 'money')}`}
+          {rabbit.status === 'sold'
+            ? rabbit.soldOn &&
+              ` · ${format.dateTime(new Date(rabbit.soldOn), 'long')}${
+                rabbit.soldPrice === null
+                  ? ''
+                  : ` · ${format.number(rabbit.soldPrice, 'money')}`
+              }`
+            : rabbit.price !== null &&
+              ` · ${format.number(currentPrice(rabbit), 'money')}`}
+          {rabbit.status !== 'sold' && rabbit.salePrice !== null && (
+            <span className="ms-2 rounded-full bg-error-soft px-2 py-0.5 text-tiny font-bold text-error">
+              {t('onSale')}
+            </span>
+          )}
+          {rabbit.status !== 'sold' && rabbit.quantity > 1 && (
+            <span className="ms-2 rounded-full bg-chip px-2 py-0.5 text-tiny font-bold text-ink">
+              {t('many', { count: rabbit.quantity })}
+            </span>
+          )}
         </span>
       </span>
       {/* On phones on its own line, under the text. */}
       <span className="relative flex w-full items-center gap-2 ps-20 sm:w-auto sm:ps-0">
         {pending && <SpinnerIcon className="size-5 text-brand" />}
-        <select
-          value={rabbit.status}
-          disabled={pending}
-          onChange={(event) => change(event.target.value as Status)}
-          aria-label={t('statusOf', { name: rabbit.name })}
-          className={cn(
-            'rounded-full px-3 py-2 text-small font-bold disabled:opacity-60',
-            tone[rabbit.status],
-          )}
-        >
-          {statuses.map((status) => (
-            <option key={status} value={status} className="bg-card text-ink">
-              {t(`status.${status}`)}
-            </option>
-          ))}
-        </select>
+        {saleOrder && rabbit.status === 'sold' ? (
+          <Link
+            href={`/admin/orders/${saleOrder}`}
+            className="rounded-full bg-chip px-4 py-2 text-small font-bold text-brand"
+          >
+            {t('seeOrder')}
+          </Link>
+        ) : (
+          <select
+            value={rabbit.status}
+            disabled={pending}
+            onChange={(event) => change(event.target.value as Status)}
+            aria-label={t('statusOf', { name: rabbit.name })}
+            className={cn(
+              'rounded-full px-3 py-2 text-small font-bold disabled:opacity-60',
+              tone[rabbit.status],
+            )}
+          >
+            {statuses.map((status) => (
+              <option key={status} value={status} className="bg-card text-ink">
+                {t(`status.${status}`)}
+              </option>
+            ))}
+          </select>
+        )}
       </span>
       {error && (
         <p role="alert" className="w-full text-small font-bold text-error">

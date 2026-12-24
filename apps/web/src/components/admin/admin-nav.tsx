@@ -25,9 +25,9 @@ import { cn } from '@/lib/cn';
 const sections = [
   { href: '/admin/overview', key: 'overview', icon: HomeIcon, tab: true },
   { href: '/admin/rabbits', key: 'rabbits', icon: RabbitIcon, tab: true },
-  { href: '/admin/orders', key: 'orders', icon: OrderIcon, tab: true },
+  { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: true },
+  { href: '/admin/orders', key: 'orders', icon: OrderIcon, tab: false },
   { href: '/admin/care', key: 'care', icon: CheckIcon, tab: true },
-  { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: false },
   { href: '/admin/litters', key: 'litters', icon: CalendarIcon, tab: false },
   { href: '/admin/waiting', key: 'waiting', icon: BellIcon, tab: false },
   { href: '/admin/reviews', key: 'reviews', icon: StarIcon, tab: false },
@@ -37,7 +37,8 @@ const sections = [
 ] as const;
 
 // A column at the side on big screens, and a bar with big tabs at the bottom
-// on phones. `newOrders`: orders waiting for an answer, counted on "Orders".
+// on phones. `newOrders`: orders waiting for an answer, counted on "Orders"
+// and, on phones, on "More".
 // `signOut` is the sign-out button, which on phones sits in "More".
 export function AdminNav({
   newOrders = 0,
@@ -147,8 +148,6 @@ export function AdminNav({
                     <section.icon className="size-6" />
                   </span>
                   {t(section.key)}
-                  {section.key === 'orders' &&
-                    count('absolute start-1/2 top-1 ms-2')}
                 </Link>
               );
             })}
@@ -163,6 +162,8 @@ export function AdminNav({
               <MoreIcon className="size-6" />
             </span>
             {t('more')}
+            {/* Orders open from here, so new ones are counted here too. */}
+            {count('absolute start-1/2 top-1 ms-2')}
           </button>
         </div>
       </nav>

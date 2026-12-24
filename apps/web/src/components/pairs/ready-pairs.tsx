@@ -1,4 +1,4 @@
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { sexSymbol } from '@/components/rabbits/sex';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
@@ -18,6 +18,7 @@ export function ReadyPairs({
   contact: SiteSettings;
 }) {
   const t = useTranslations('Home');
+  const locale = useLocale();
   const format = useFormatter();
   const money = (value: number) => format.number(value, 'money');
 
@@ -27,9 +28,11 @@ export function ReadyPairs({
     <section id="ready" className="scroll-mt-16 bg-hay">
       <div className="mx-auto max-w-(--container-page) px-6 py-16">
         <div className="reveal mb-8 flex max-w-2xl flex-col gap-2">
-          <p className="self-start rounded-full bg-brand px-4 py-1 text-small font-bold text-white">
-            {t('ready.badge')}
-          </p>
+          {pairs.some((pair) => pair.hasOwnPrice) && (
+            <p className="self-start rounded-full bg-brand px-4 py-1 text-small font-bold text-white">
+              {t('ready.badge')}
+            </p>
+          )}
           <h2 className="font-display text-h1">{t('ready.title')}</h2>
           <p className="text-body text-muted">{t('ready.text')}</p>
         </div>
@@ -46,6 +49,7 @@ export function ReadyPairs({
                 girl: pair.female.name,
                 price,
               }),
+              { path: `/pairs/${pair.slug}`, locale },
             );
 
             return (
@@ -84,15 +88,21 @@ export function ReadyPairs({
                         <p className="font-display text-h1 text-brand">
                           {price}
                         </p>
-                        <p className="text-small text-muted line-through">
-                          {t('ready.separately', {
-                            amount: money(pair.separately),
-                          })}
-                        </p>
+                        {pair.saving > 0 && (
+                          <p className="text-small text-muted line-through">
+                            {pair.hasOwnPrice
+                              ? t('ready.separately', {
+                                  amount: money(pair.before),
+                                })
+                              : money(pair.before)}
+                          </p>
+                        )}
                       </div>
-                      <p className="rounded-full bg-accent-soft px-4 py-1 text-body font-bold">
-                        {t('ready.save', { amount: money(pair.saving) })}
-                      </p>
+                      {pair.saving > 0 && (
+                        <p className="rounded-full bg-accent-soft px-4 py-1 text-body font-bold">
+                          {t('ready.save', { amount: money(pair.saving) })}
+                        </p>
+                      )}
                     </div>
 
                     <Link

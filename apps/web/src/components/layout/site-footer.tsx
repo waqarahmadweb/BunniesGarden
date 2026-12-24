@@ -34,6 +34,7 @@ const socials = [
 export function SiteFooter({ contact }: { contact: SiteSettings }) {
   const t = useTranslations('Footer');
   const nav = useTranslations('Header');
+  const tHome = useTranslations('Home');
   const links = socials.flatMap((social) => {
     const href = contact.social[social.key];
     return href ? [{ ...social, href }] : [];
@@ -80,7 +81,10 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
         <div className="flex flex-col gap-3">
           <h2 className="font-display text-h3">{t('contact')}</h2>
           <a
-            href={whatsappLink(contact.whatsapp)}
+            href={whatsappLink(
+              contact.whatsapp,
+              tHome('whatsappMessage', { brand: site.name }),
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 self-start rounded-full bg-card px-5 py-3 text-body font-bold text-whatsapp transition-transform duration-(--duration-fast) hover:-translate-y-0.5"

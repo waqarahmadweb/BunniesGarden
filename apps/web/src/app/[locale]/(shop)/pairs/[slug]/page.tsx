@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { PairCover } from '@/components/pairs/pair-cover';
 import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
+import { RegularPrice } from '@/components/rabbits/regular-price';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
+import { FreeGifts } from '@/components/shop/free-gifts';
 import { ProductData } from '@/components/shop/product-data';
 import { ShareButton } from '@/components/shop/share-button';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
@@ -14,7 +16,7 @@ import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-import { shopData, shopSlugs } from '@/lib/shop';
+import { customPair, shopData, shopSlugs } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
 import { shareMetadata } from '@/lib/seo';
@@ -26,7 +28,9 @@ export async function generateStaticParams() {
 
 async function findPair(slug: string) {
   const data = await shopData((await rootLocale()) as Locale);
-  const pair = data.pairs.find((p) => p.slug === slug);
+  // A ready-made pair, or any two put together ("leo--luna").
+  const pair =
+    data.pairs.find((p) => p.slug === slug) ?? customPair(data, slug);
   if (!pair) notFound();
   return { pair, data };
 }
@@ -35,16 +39,20 @@ export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/pairs/[slug]'>): Promise<Metadata> {
   const { pair } = await findPair((await params).slug);
-  return shareMetadata(
-    (await rootLocale()) as Locale,
-    `${pair.male.name} + ${pair.female.name}`,
-    pair.about,
-    // The pair's own photo, else one of the two.
-    [...pair.photos, ...pair.male.photos, ...pair.female.photos],
-  );
+  return {
+    ...shareMetadata(
+      (await rootLocale()) as Locale,
+      `${pair.male.name} + ${pair.female.name}`,
+      pair.about,
+      // The pair's own photo, else one of the two.
+      [...pair.photos, ...pair.male.photos, ...pair.female.photos],
+    ),
+    // Every mix has an address: only the shop's own pairs go in search.
+    ...(pair.custom && { robots: { index: false } }),
+  };
 }
 
-// One ready-made pair: the two together, each one on its own, and what the
+// One pair, ready-made or put together by hand: the two together, each one on its own, and what the
 // pair costs against buying them one by one.
 export default async function PairPage({
   params,
@@ -60,12 +68,20 @@ export default async function PairPage({
   const names = `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}`;
   const ask = whatsappLink(
     contact.whatsapp,
-    tHome('ready.askMessage', {
-      brand: site.name,
-      boy: pair.male.name,
-      girl: pair.female.name,
-      price: money(pair.price),
-    }),
+    pair.custom
+      ? tHome('build.message', {
+          brand: site.name,
+          boy: pair.male.name,
+          girl: pair.female.name,
+          total: money(pair.price),
+        })
+      : tHome('ready.askMessage', {
+          brand: site.name,
+          boy: pair.male.name,
+          girl: pair.female.name,
+          price: money(pair.price),
+        }),
+    { path: `/pairs/${pair.slug}`, locale: await getLocale() },
   );
   const others = data.pairs.filter((p) => p.id !== pair.id);
   const sexLabel = (sex: 'male' | 'female') =>
@@ -73,14 +89,16 @@ export default async function PairPage({
 
   return (
     <div className="font-sans">
-      <ProductData
-        name={`${pair.male.name} + ${pair.female.name}`}
-        description={pair.about}
-        path={`/pairs/${pair.slug}`}
-        price={pair.price}
-        status="for_sale"
-        photos={pair.photos}
-      />
+      {!pair.custom && (
+        <ProductData
+          name={`${pair.male.name} + ${pair.female.name}`}
+          description={pair.about}
+          path={`/pairs/${pair.slug}`}
+          price={pair.price}
+          status="for_sale"
+          photos={pair.photos}
+        />
+      )}
       <section className="bg-meadow">
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
@@ -91,7 +109,7 @@ export default async function PairPage({
             {t('back')}
           </Link>
 
-          <div className="grid items-start gap-10 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
             <div className="intro-0">
               <PhotoGallery
                 photos={pair.photos}
@@ -113,31 +131,43 @@ export default async function PairPage({
             <div className="flex flex-col gap-6">
               <div className="intro-1">
                 <p className="self-start text-body font-bold text-brand">
-                  {tHome('ready.title')}
+                  {pair.custom ? t('custom') : tHome('ready.title')}
                 </p>
                 <h1 className="font-display text-display">{names}</h1>
-                <p className="mt-2 text-body text-muted">{pair.about}</p>
+                <p className="mt-2 text-body text-muted">
+                  {pair.custom ? t('customText') : pair.about}
+                </p>
               </div>
 
               <div className="intro-2 flex flex-wrap items-end gap-4">
                 <p className="font-display text-display text-brand">
                   {money(pair.price)}
                 </p>
-                <div className="flex flex-col items-start gap-2 pb-2">
-                  <p className="text-small text-muted line-through">
-                    {tHome('ready.separately', {
-                      amount: money(pair.separately),
-                    })}
-                  </p>
-                  <p className="rounded-full bg-accent-soft px-4 py-1 text-body font-bold">
-                    {tHome('ready.save', { amount: money(pair.saving) })}
-                  </p>
-                </div>
+                {pair.saving > 0 && (
+                  <div className="flex flex-col items-start gap-2 pb-2">
+                    <p className="text-small text-muted line-through">
+                      {pair.hasOwnPrice
+                        ? tHome('ready.separately', {
+                            amount: money(pair.before),
+                          })
+                        : money(pair.before)}
+                    </p>
+                    <p className="rounded-full bg-accent-soft px-4 py-1 text-body font-bold">
+                      {tHome('ready.save', { amount: money(pair.saving) })}
+                    </p>
+                  </div>
+                )}
               </div>
+
+              <FreeGifts pair />
 
               <div className="intro-3 flex flex-wrap items-center gap-3">
                 <Link
-                  href={`/order?pair=${pair.id}`}
+                  href={
+                    pair.custom
+                      ? `/order?boy=${pair.male.slug}&girl=${pair.female.slug}`
+                      : `/order?pair=${pair.id}`
+                  }
                   className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
                 >
                   {t('order')}
@@ -189,8 +219,12 @@ export default async function PairPage({
                 <div className="flex flex-1 flex-col gap-4 p-6">
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="font-display text-h2">{rabbit.name}</h3>
-                    <p className="font-display text-h3 text-muted">
+                    <p className="flex flex-col items-end font-display text-h3 text-muted">
                       {money(rabbit.price)}
+                      <RegularPrice
+                        rabbit={rabbit}
+                        className="font-sans text-small font-normal"
+                      />
                     </p>
                   </div>
                   <p className="text-body text-muted">{rabbit.about}</p>
@@ -234,12 +268,16 @@ export default async function PairPage({
             {(
               [
                 [t('pairPrice'), money(pair.price), 'text-brand'],
-                [
-                  t('separately'),
-                  money(pair.separately),
-                  'line-through text-muted',
-                ],
-                [t('save'), money(pair.saving), 'text-ink'],
+                ...(pair.saving > 0
+                  ? ([
+                      [
+                        pair.hasOwnPrice ? t('separately') : t('normally'),
+                        money(pair.before),
+                        'line-through text-muted',
+                      ],
+                      [t('save'), money(pair.saving), 'text-ink'],
+                    ] as const)
+                  : []),
                 [
                   t('ages'),
                   // One line each, so the tile never breaks mid-age.

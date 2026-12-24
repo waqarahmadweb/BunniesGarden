@@ -52,7 +52,10 @@ These are the business rules. Code follows them; change them here first.
   2 years, then years (`ageFrom` in `apps/web/src/lib/rabbits.ts`).
 - The breed is picked from a short list (`apps/web/src/config/breeds.ts`).
   Whether the ears hang down follows from the breed; nobody is asked.
+- **Several just like each other** (same colour, birth date and so on) are one
+  rabbit with a quantity. Each sale takes one off; at zero it is sold.
 - A sold rabbit keeps its sold date and final price, for the sales history.
+- In the admin, sold rabbits show only in their own group, not in "All".
 - A rabbit's page names its parents when they are ours, also when a parent
   is a pet.
 - Health facts (vaccinated, dewormed, litter trained) show only when true.
@@ -64,14 +67,22 @@ These are the business rules. Code follows them; change them here first.
 
 ### Prices
 
-| What            | Price                                   |
-| --------------- | --------------------------------------- |
-| Single rabbit   | Its own price                           |
-| Custom pair     | The two single prices added together    |
-| Ready-made pair | Its own price, set by the owner (lower) |
+| What            | Price                                            |
+| --------------- | ------------------------------------------------ |
+| Single rabbit   | Its sale price if it has one, else its own price |
+| Custom pair     | The two single prices added together             |
+| Ready-made pair | Its own price (lower), else like a custom pair   |
 
 - A pair is always one male and one female.
-- A ready-made pair shows how much the buyer saves against the custom price.
+- A sale price is optional and lower than the price. The normal price shows
+  crossed out beside it.
+- A pair with its own price shows how much the buyer saves against the custom
+  price. One without shows the two sale prices added, with the two normal
+  prices added crossed out.
+- A pair never costs more than its two rabbits do one by one.
+- Any boy and girl have a pair page of their own (`/pairs/leo--luna`), with a
+  link to copy in the pair builder. Search engines don't list it.
+- A cargo box, feed and hay come free with every rabbit and pair.
 - When a rabbit is reserved or sold, every pair that holds it is hidden.
 - Money is stored as whole rupees (integers), never as floats.
 
@@ -84,6 +95,9 @@ These are the business rules. Code follows them; change them here first.
 - An order is a request. The owner confirms it in the admin, which marks the
   rabbits reserved, then sold. An order whose rabbit is no longer free can't
   be confirmed.
+- **Every sale is an order.** A sale made outside the site is written in by the
+  owner (Orders, Add a sale), and the overview counts sold orders. Undoing a
+  sale cancels the order and puts its rabbits back on sale.
 - The WhatsApp button opens a chat with a ready message naming the rabbit or
   pair, its price and its link.
 

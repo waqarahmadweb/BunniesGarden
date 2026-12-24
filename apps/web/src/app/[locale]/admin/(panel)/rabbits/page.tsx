@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { RabbitList } from '@/components/admin/rabbit-list';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { saleOrders } from '@/lib/admin/orders';
 import { allRabbits } from '@/lib/admin/rabbits';
 import { requireAdmin } from '@/lib/auth';
 import { todayIn } from '@/lib/rabbits';
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminRabbitsPage() {
   await requireAdmin();
   const t = await getTranslations('Admin.rabbits');
-  const list = await allRabbits();
+  const [list, orders] = await Promise.all([allRabbits(), saleOrders()]);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
@@ -37,7 +38,11 @@ export default async function AdminRabbitsPage() {
           {t('empty')}
         </p>
       ) : (
-        <RabbitList rabbits={list} today={todayIn(site.timeZone)} />
+        <RabbitList
+          rabbits={list}
+          today={todayIn(site.timeZone)}
+          saleOrders={Object.fromEntries(orders)}
+        />
       )}
     </div>
   );

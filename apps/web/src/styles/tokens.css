@@ -43,6 +43,14 @@
   --color-blush: #fbe4dc;
   --color-sky: #e2edf8;
 
+  /* The free gifts' own colours (gift-art.tsx): a carrot stays orange when the
+     owner picks other site colours. */
+  --color-cardboard: #c98f52;
+  --color-cardboard-deep: #a06a35;
+  --color-carrot: #ee7f2d;
+  --color-straw: #ecc961;
+  --color-straw-deep: #c99a35;
+
   /* The font files are picked in src/config/fonts.ts. */
   --font-*: initial;
   --font-sans: var(--font-brand-sans), ui-sans-serif, system-ui, sans-serif;

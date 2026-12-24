@@ -2,23 +2,36 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { moveOrder } from '@/app/[locale]/admin/(panel)/orders/actions';
+import {
+  moveOrder,
+  saveOrderPrice,
+} from '@/app/[locale]/admin/(panel)/orders/actions';
+import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SpinnerIcon } from '@/components/ui/icons';
+import { SubmitButton } from '@/components/ui/submit-button';
 import { cn } from '@/lib/cn';
 import { orderNext, type OrderStatus } from '@/lib/order';
 
-// An order's next steps: confirm, mark sold, or cancel (which asks again).
+// An order's next steps: confirm, mark sold (which asks what was paid), or
+// cancel (which asks again). A sold one can be undone, or its price changed.
 export function OrderActions({
   id,
   status,
+  price,
 }: {
   id: string;
   status: OrderStatus;
+  // What it costs so far, to start from. Null when nothing is agreed yet.
+  price: number | null;
 }) {
   const t = useTranslations('Admin.orders');
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<OrderStatus | null>(null);
   const [asking, setAsking] = useState(false);
+  // The price box: open to mark the order sold, or only to change the price.
+  const [pricing, setPricing] = useState<'done' | 'price' | null>(null);
+  const [amount, setAmount] = useState('');
+  const [wrongPrice, setWrongPrice] = useState(false);
   const [taken, setTaken] = useState(false);
   const next = orderNext[status];
 
@@ -32,6 +45,76 @@ export function OrderActions({
       setAsking(false);
     });
   };
+  const openPrice = (why: 'done' | 'price') => {
+    setAmount(price === null ? '' : String(price));
+    setWrongPrice(false);
+    setAsking(false);
+    setPricing(why);
+  };
+  const savePrice = (event: React.FormEvent) => {
+    event.preventDefault();
+    // An empty box is no price, not zero.
+    const value = amount.trim() === '' ? Number.NaN : Number(amount);
+    start(async () => {
+      const answer =
+        pricing === 'done'
+          ? await moveOrder(id, 'done', value)
+          : await saveOrderPrice(id, value);
+      setTaken(answer === 'taken');
+      setWrongPrice(answer === 'price');
+      if (answer !== 'price') setPricing(null);
+    });
+  };
+
+  if (pricing) {
+    return (
+      <form
+        onSubmit={savePrice}
+        noValidate
+        className="flex flex-col gap-3 motion-safe:animate-pop"
+      >
+        <Field
+          id="paid"
+          label={t('paid')}
+          error={wrongPrice ? t('paidError') : null}
+        >
+          <input
+            id="paid"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={100}
+            dir="ltr"
+            // Opened by a tap on its own button, so the next thing is typing.
+            // oxlint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            aria-describedby={describedBy(
+              'paid',
+              undefined,
+              wrongPrice ? t('paidError') : null,
+            )}
+            className={inputClass(wrongPrice ? t('paidError') : null)}
+          />
+        </Field>
+        <SubmitButton
+          pending={pending}
+          label={pricing === 'done' ? t('sold') : t('savePrice')}
+          busyLabel={t('savingNote')}
+        />
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => setPricing(null)}
+          className="py-2 text-small font-bold"
+        >
+          {t('goBack')}
+        </button>
+      </form>
+    );
+  }
+
   const button = (to: OrderStatus, label: string, className: string) => (
     <button
       type="button"
@@ -59,14 +142,29 @@ export function OrderActions({
       )}
       {next.includes('confirmed') &&
         button('confirmed', t('confirm'), 'bg-brand text-white')}
-      {next.includes('done') &&
-        button(
-          'done',
-          t('sold'),
-          status === 'confirmed'
-            ? 'bg-brand text-white'
-            : 'bg-card ring-1 ring-border',
-        )}
+      {next.includes('done') && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => openPrice('done')}
+          className={cn(
+            'rounded-full px-5 py-3 text-body font-bold disabled:opacity-80',
+            status === 'confirmed'
+              ? 'bg-brand text-white'
+              : 'bg-card ring-1 ring-border',
+          )}
+        >
+          {t('sold')}
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => openPrice('price')}
+        className="rounded-full bg-card px-5 py-3 text-body font-bold ring-1 ring-border disabled:opacity-80"
+      >
+        {t('changePrice')}
+      </button>
       {!asking ? (
         <button
           type="button"
@@ -74,11 +172,18 @@ export function OrderActions({
           onClick={() => setAsking(true)}
           className="self-center py-1 text-small font-bold text-muted underline underline-offset-4"
         >
-          {t('cancel')}
+          {status === 'done' ? t('undo') : t('cancel')}
         </button>
       ) : (
         <div className="flex flex-col gap-2 rounded-lg bg-error-soft p-3 motion-safe:animate-pop">
-          {button('cancelled', t('cancelSure'), 'bg-error text-white')}
+          {status === 'done' && (
+            <p className="text-small font-bold text-error">{t('undoText')}</p>
+          )}
+          {button(
+            'cancelled',
+            status === 'done' ? t('undoSure') : t('cancelSure'),
+            'bg-error text-white',
+          )}
           <button
             type="button"
             onClick={() => setAsking(false)}

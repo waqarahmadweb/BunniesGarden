@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { LitterCard } from '@/components/litters/litter-card';
 import { LitterSexes } from '@/components/litters/litter-sexes';
@@ -63,6 +63,7 @@ export default async function LitterPage({
       date: day(litter.readyDate),
       brand: site.name,
     }),
+    { path: `/coming-soon/${litter.slug}`, locale: await getLocale() },
   );
   const facts = [
     [tRabbit('born'), day(litter.birthDate)],

@@ -6,7 +6,7 @@ import { savePair } from '@/app/[locale]/admin/(panel)/pairs/actions';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import type { AdminPair, PairChoice } from '@/lib/admin/pairs';
-import { areRelated, customPairPrice, pairSaving } from '@/lib/rabbits';
+import { areRelated, pairPrices } from '@/lib/rabbits';
 import { BilingualField } from './bilingual-field';
 import { PhotoManager } from './photo-manager';
 import { useNewId, useSaveForm } from './use-save-form';
@@ -49,7 +49,7 @@ export function PairForm({
   const [uploading, setUploading] = useState(false);
   const [boy, setBoy] = useState(pair?.maleId ?? '');
   const [girl, setGirl] = useState(pair?.femaleId ?? '');
-  const [price, setPrice] = useState(pair ? String(pair.price) : '');
+  const [price, setPrice] = useState(String(pair?.price ?? ''));
   const error = (field: keyof typeof state.errors) => {
     const code = state.errors[field];
     return code ? t(`errors.${code}`) : null;
@@ -90,16 +90,18 @@ export function PairForm({
   );
 
   const typed = Math.round(Number(price));
-  const hint =
-    male && female
-      ? [
-          t('form.separately', { total: money(customPairPrice(male, female)) }),
-          typed > 0 &&
-            t('form.saves', { amount: money(pairSaving(typed, male, female)) }),
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : t('form.priceHint');
+  // What the shop will show, as it is typed.
+  const shown =
+    male && female ? pairPrices(typed > 0 ? typed : null, male, female) : null;
+  const hint = [
+    t('form.priceHint'),
+    shown && t('form.shopShows', { price: money(shown.price) }),
+    shown &&
+      shown.saving > 0 &&
+      t('form.insteadOf', { before: money(shown.before) }),
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <form

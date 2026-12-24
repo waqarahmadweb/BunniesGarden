@@ -2,6 +2,7 @@ import 'server-only';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { pairs, rabbits } from '@/db/schema';
+import { pricesOf } from '@/lib/rabbits';
 
 const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
@@ -34,6 +35,7 @@ export async function pairChoices(keep: string[] = []) {
       name: rabbits.name,
       sex: rabbits.sex,
       price: rabbits.price,
+      salePrice: rabbits.salePrice,
       status: rabbits.status,
       motherId: rabbits.motherId,
       fatherId: rabbits.fatherId,
@@ -50,6 +52,7 @@ export async function pairChoices(keep: string[] = []) {
               name: rabbits.name,
               sex: rabbits.sex,
               price: rabbits.price,
+              salePrice: rabbits.salePrice,
               status: rabbits.status,
               motherId: rabbits.motherId,
               fatherId: rabbits.fatherId,
@@ -60,7 +63,7 @@ export async function pairChoices(keep: string[] = []) {
       : [];
   return [...rows, ...extra].map((rabbit) => ({
     ...rabbit,
-    price: rabbit.price ?? 0,
+    ...pricesOf(rabbit),
   }));
 }
 

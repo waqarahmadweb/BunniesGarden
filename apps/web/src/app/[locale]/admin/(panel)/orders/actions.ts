@@ -1,26 +1,46 @@
 'use server';
 
-import { and, eq, inArray, ne } from 'drizzle-orm';
-import type { BatchItem } from 'drizzle-orm/batch';
+import { eq, inArray } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
 import { db } from '@/db';
 import { orders, rabbits } from '@/db/schema';
-import { orderById, orderRabbitIds } from '@/lib/admin/orders';
+import { redirect } from '@/i18n/navigation';
+import { routing, type Locale } from '@/i18n/routing';
+import {
+  heldRabbits,
+  orderById,
+  saleChoices,
+  saleOrders,
+  stockUpdates,
+} from '@/lib/admin/orders';
 import { assertAdmin } from '@/lib/auth';
-import { orderNext, type OrderStatus } from '@/lib/order';
-import { splitPrice, todayIn } from '@/lib/rabbits';
+import {
+  normalizePhone,
+  orderNext,
+  takesOfEach,
+  type OrderStatus,
+} from '@/lib/order';
+import { currentPrice, splitPrice, todayIn } from '@/lib/rabbits';
 import { shopTag } from '@/lib/shop';
 
-// Moves an order on, and its rabbits with it: confirmed reserves them, sold
-// sells them, and cancelling a confirmed order puts them back on sale.
-// Answers "taken" when a rabbit in it is no longer free, so two buyers never
-// get the same rabbit.
+// Whole rupees, up to nine digits.
+const isPrice = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) < 1e9;
+
+// Moves an order on, and its rabbits with it: confirmed holds them for the
+// buyer, sold takes them out of the shop, and cancelling a confirmed or sold
+// order gives them back. Answers "taken" when a rabbit in it is no longer
+// free, so two buyers never get the same rabbit.
 export async function moveOrder(
   id: string,
   to: OrderStatus,
-): Promise<'ok' | 'taken'> {
+  // What was paid in the end, when it is marked sold.
+  paid?: number,
+): Promise<'ok' | 'taken' | 'price'> {
   await assertAdmin();
+  if (paid !== undefined && !isPrice(paid)) return 'price';
   const order = await orderById(id);
   if (!order || !orderNext[order.status].includes(to)) return 'ok';
   if (order.taken && to !== 'cancelled') {
@@ -29,63 +49,164 @@ export async function moveOrder(
     return 'taken';
   }
 
-  const ids = order.rabbits.map((rabbit) => rabbit.id);
-  const queries: BatchItem<'pg'>[] = [
-    db().update(orders).set({ status: to }).where(eq(orders.id, id)),
-  ];
-
-  if (ids.length > 0 && to === 'confirmed') {
-    queries.push(
-      db()
-        .update(rabbits)
-        .set({ status: 'reserved' })
-        .where(and(inArray(rabbits.id, ids), eq(rabbits.status, 'for_sale'))),
-    );
-  }
-  if (to === 'done') {
-    // The paid price is kept on each rabbit, for the sales history.
-    const prices = order.rabbits.map((rabbit) => rabbit.price ?? 0);
-    const paid =
-      order.price === null ? prices : splitPrice(order.price, prices);
-    order.rabbits.forEach((rabbit, index) => {
-      queries.push(
-        db()
-          .update(rabbits)
-          .set({
-            status: 'sold',
-            soldOn: todayIn(site.timeZone),
-            soldPrice: paid[index],
-          })
-          .where(eq(rabbits.id, rabbit.id)),
-      );
-    });
-  }
-  if (ids.length > 0 && to === 'cancelled' && order.status === 'confirmed') {
-    // A rabbit another confirmed order still holds stays reserved.
-    const others = await db()
-      .select()
-      .from(orders)
-      .where(and(eq(orders.status, 'confirmed'), ne(orders.id, id)));
-    const held = new Set(others.flatMap(orderRabbitIds));
-    const free = ids.filter((rabbitId) => !held.has(rabbitId));
-    if (free.length > 0) {
-      queries.push(
-        db()
-          .update(rabbits)
-          .set({ status: 'for_sale' })
-          .where(
-            and(inArray(rabbits.id, free), eq(rabbits.status, 'reserved')),
-          ),
-      );
-    }
-  }
+  const takes = takesOfEach(order);
+  const wasHeld = order.status === 'confirmed' ? -takes : 0;
+  const change = {
+    stock: to === 'done' ? -takes : order.status === 'done' ? takes : 0,
+    held: to === 'confirmed' ? takes : wasHeld,
+  };
+  // An order without a price takes its rabbits' own prices.
+  const price =
+    paid ??
+    order.price ??
+    (order.rabbits.length > 0
+      ? takes *
+        order.rabbits.reduce((sum, rabbit) => sum + currentPrice(rabbit), 0)
+      : null);
+  const soldOn = to === 'done' ? todayIn(site.timeZone) : null;
 
   // All at once, so an order and its rabbits never disagree.
-  const [first, ...rest] = queries;
-  await db().batch([first, ...rest]);
+  await db().batch([
+    db()
+      .update(orders)
+      .set({ status: to, soldOn, ...(to === 'done' && { price }) })
+      .where(eq(orders.id, id)),
+    ...stockUpdates(
+      order.rabbits,
+      await heldRabbits(),
+      change,
+      soldOn ? { soldOn, price: price ?? 0 } : undefined,
+    ),
+  ]);
   updateTag(shopTag);
   refresh();
   return 'ok';
+}
+
+// Changes what an order costs, before or after it is sold.
+export async function saveOrderPrice(
+  id: string,
+  price: number,
+): Promise<'ok' | 'price'> {
+  await assertAdmin();
+  if (!isPrice(price)) return 'price';
+  const order = await orderById(id);
+  if (!order || order.status === 'cancelled') return 'ok';
+
+  // Rabbits that left with this order keep their price on record too.
+  const sales = await saleOrders();
+  const parts = splitPrice(price, order.rabbits.map(currentPrice));
+  await db().batch([
+    db().update(orders).set({ price }).where(eq(orders.id, id)),
+    ...order.rabbits.flatMap((rabbit, index) =>
+      rabbit.status === 'sold' && sales.get(rabbit.id) === id
+        ? [
+            db()
+              .update(rabbits)
+              .set({
+                soldPrice: Math.round(parts[index] / takesOfEach(order)),
+              })
+              .where(eq(rabbits.id, rabbit.id)),
+          ]
+        : [],
+    ),
+  ]);
+  updateTag(shopTag);
+  refresh();
+  return 'ok';
+}
+
+type SaleField = 'rabbit' | 'boy' | 'girl' | 'quantity' | 'price' | 'soldOn';
+export type SaleState = {
+  errors: Partial<Record<SaleField, SaleField>>;
+  saved: number;
+};
+
+// Writes in a sale made outside the site, as an order that is already sold,
+// and takes its rabbits out of the shop.
+export async function addSale(
+  previous: SaleState,
+  data: FormData,
+): Promise<SaleState> {
+  await assertAdmin();
+  const text = (key: string, max = 120) =>
+    String(data.get(key) ?? '')
+      .trim()
+      .slice(0, max);
+  const value = text('locale');
+  const locale: Locale = routing.locales.includes(value as Locale)
+    ? (value as Locale)
+    : routing.defaultLocale;
+
+  const choices = await saleChoices();
+  const pick = (field: string, sex?: 'male' | 'female') =>
+    choices.rabbits.find(
+      (rabbit) => rabbit.id === text(field) && (!sex || rabbit.sex === sex),
+    );
+  const isPair = text('kind') === 'pair';
+  const rabbit = isPair ? undefined : pick('rabbit');
+  const boy = isPair ? pick('boy', 'male') : undefined;
+  const girl = isPair ? pick('girl', 'female') : undefined;
+  const many = isPair ? 1 : Number(text('quantity') || 1);
+  const price = /^\d{1,9}$/.test(text('price')) ? Number(text('price')) : null;
+  const soldOn = text('soldOn');
+
+  const errors: SaleState['errors'] = {};
+  if (!isPair && !rabbit) errors.rabbit = 'rabbit';
+  if (isPair && !boy) errors.boy = 'boy';
+  if (isPair && !girl) errors.girl = 'girl';
+  if (rabbit && !(Number.isInteger(many) && many >= 1 && many <= rabbit.free))
+    errors.quantity = 'quantity';
+  if (price === null) errors.price = 'price';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(soldOn) || soldOn > todayIn(site.timeZone))
+    errors.soldOn = 'soldOn';
+  if (Object.keys(errors).length > 0 || price === null)
+    return { ...previous, errors };
+
+  const t = await getTranslations({ locale, namespace: 'OrderPage' });
+  const tHome = await getTranslations({ locale, namespace: 'Home' });
+  const ready =
+    boy &&
+    girl &&
+    choices.pairs.find(
+      (pair) => pair.maleId === boy.id && pair.femaleId === girl.id,
+    );
+  const what = rabbit
+    ? `${many > 1 ? `${many} × ` : ''}${rabbit.name} (${rabbit.breed})`
+    : `${t(ready ? 'groupPairs' : 'pair')}: ${boy?.name} ${tHome('ready.and')} ${girl?.name}`;
+
+  const ids = [rabbit, boy, girl].flatMap((one) => (one ? [one.id] : []));
+  const id = crypto.randomUUID();
+  await db().batch([
+    db()
+      .insert(orders)
+      .values({
+        id,
+        // Without the price, which can still change.
+        item: what,
+        rabbitId: rabbit?.id,
+        pairId: ready?.id,
+        boyId: boy?.id,
+        girlId: girl?.id,
+        quantity: isPair ? 2 : many,
+        name: text('name', 60),
+        phone: normalizePhone(text('phone', 30)) ?? text('phone', 30),
+        city: text('city', 60),
+        adminNote: text('adminNote', 1000),
+        price,
+        soldOn,
+        manual: true,
+        status: 'done',
+      }),
+    ...stockUpdates(
+      await db().select().from(rabbits).where(inArray(rabbits.id, ids)),
+      await heldRabbits(),
+      { stock: -many, held: 0 },
+      { soldOn, price },
+    ),
+  ]);
+  updateTag(shopTag);
+  return redirect({ href: `/admin/orders/${id}`, locale });
 }
 
 // Saves the owner's own note on an order.

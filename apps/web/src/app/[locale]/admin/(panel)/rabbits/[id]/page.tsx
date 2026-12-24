@@ -7,6 +7,7 @@ import { RabbitForm } from '@/components/admin/rabbit-form';
 import { ArrowIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { saleOrders } from '@/lib/admin/orders';
 import { isPromised, parentChoices, rabbitById } from '@/lib/admin/rabbits';
 import { requireAdmin } from '@/lib/auth';
 import { todayIn } from '@/lib/rabbits';
@@ -39,6 +40,7 @@ export default async function EditRabbitPage({
       </h1>
       <RabbitForm
         rabbit={rabbit}
+        saleOrder={(await saleOrders()).get(rabbit.id)}
         parents={(await parentChoices()).filter(({ id }) => id !== rabbit.id)}
         today={todayIn(site.timeZone)}
       />

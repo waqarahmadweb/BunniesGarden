@@ -1,0 +1,1 @@
+ALTER TABLE "pairs" ALTER COLUMN "price" DROP NOT NULL;

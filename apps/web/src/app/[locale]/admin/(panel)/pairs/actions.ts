@@ -50,16 +50,16 @@ export async function savePair(
   const female = choices.find(
     (rabbit) => rabbit.id === text('girl') && rabbit.sex === 'female',
   );
-  const price = Math.round(Number(text('price')));
+  // Empty: the pair costs its two prices added.
+  const price = text('price') ? Math.round(Number(text('price'))) : null;
 
   const errors: PairFormState['errors'] = {};
   if (!male) errors.boy = 'boy';
   if (!female) errors.girl = 'girl';
-  // A ready-made pair always costs less than the two bought one by one.
+  // A price of its own is lower than the two bought one by one.
   if (
-    !Number.isFinite(price) ||
-    price <= 0 ||
-    (male && female && price >= customPairPrice(male, female))
+    price !== null &&
+    (!(price > 0) || (male && female && price >= customPairPrice(male, female)))
   )
     errors.price = 'price';
   if (male && female) {

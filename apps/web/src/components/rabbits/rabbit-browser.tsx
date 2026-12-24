@@ -135,7 +135,10 @@ export function RabbitBrowser({ rabbits }: { rabbits: ShopRabbit[] }) {
           aria-live="polite"
           className="rounded-full bg-meadow px-4 py-1 text-small font-bold text-brand"
         >
-          {t('count', { count: shown.length })}
+          {t('count', {
+            // A card can stand for several rabbits.
+            count: shown.reduce((sum, r) => sum + Math.max(1, r.left), 0),
+          })}
         </p>
         {filtered && (
           <button

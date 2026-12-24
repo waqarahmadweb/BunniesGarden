@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { SalesReport } from '@/components/admin/sales-report';
 import { Link } from '@/i18n/navigation';
 import { overview } from '@/lib/admin/overview';
 import { requireAdmin } from '@/lib/auth';
@@ -38,8 +39,8 @@ export default async function OverviewPage() {
     },
     {
       href: '/admin/orders?status=done',
-      label: t('sales', { count: data.sold.total }),
-      value: format.number(data.sold.money, 'money'),
+      label: t('sales', { count: data.sales.thisMonth.count }),
+      value: format.number(data.sales.thisMonth.money, 'money'),
       tint: 'bg-hay',
     },
   ];
@@ -75,6 +76,8 @@ export default async function OverviewPage() {
           </li>
         ))}
       </ul>
+
+      <SalesReport sales={data.sales} />
 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className={panel}>

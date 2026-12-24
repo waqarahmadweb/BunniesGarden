@@ -4,6 +4,7 @@ import { PairCover } from '@/components/pairs/pair-cover';
 import { ReadyPairs } from '@/components/pairs/ready-pairs';
 import { RabbitArt } from '@/components/rabbits/rabbit-art';
 import { RabbitCard } from '@/components/rabbits/rabbit-card';
+import { FreeGiftsBand } from '@/components/shop/free-gifts';
 import { Reviews } from '@/components/shop/reviews';
 import { coats } from '@/config/coats';
 import { ComingSoon } from './coming-soon';
@@ -124,19 +125,25 @@ export async function Home() {
                       {heroPair.male.name} {t('ready.and')}{' '}
                       {heroPair.female.name}
                     </p>
-                    <p className="text-small text-muted line-through">
-                      {t('ready.separately', {
-                        amount: money(heroPair.separately),
-                      })}
-                    </p>
+                    {heroPair.saving > 0 && (
+                      <p className="text-small text-muted line-through">
+                        {heroPair.hasOwnPrice
+                          ? t('ready.separately', {
+                              amount: money(heroPair.before),
+                            })
+                          : money(heroPair.before)}
+                      </p>
+                    )}
                   </div>
                   <p className="font-display text-h2 text-brand">
                     {money(heroPair.price)}
                   </p>
                 </div>
-                <p className="mt-3 w-fit rounded-full bg-accent-soft px-3 py-1 text-small font-bold">
-                  {t('ready.save', { amount: money(heroPair.saving) })}
-                </p>
+                {heroPair.saving > 0 && (
+                  <p className="mt-3 w-fit rounded-full bg-accent-soft px-3 py-1 text-small font-bold">
+                    {t('ready.save', { amount: money(heroPair.saving) })}
+                  </p>
+                )}
               </Link>
             </div>
           )}
@@ -161,7 +168,9 @@ export async function Home() {
         <div className="reveal mb-8 flex flex-wrap items-end justify-between gap-2">
           <h2 className="font-display text-h1">{t('available.title')}</h2>
           <p className="rounded-full bg-meadow px-4 py-1 text-small font-bold text-brand">
-            {t('available.count', { count: rabbits.length })}
+            {t('available.count', {
+              count: rabbits.reduce((sum, rabbit) => sum + rabbit.left, 0),
+            })}
           </p>
         </div>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,6 +181,8 @@ export async function Home() {
           ))}
         </ul>
       </section>
+
+      <FreeGiftsBand />
 
       <ReadyPairs pairs={pairs} contact={contact} />
 

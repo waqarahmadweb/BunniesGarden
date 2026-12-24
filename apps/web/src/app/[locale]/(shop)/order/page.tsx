@@ -3,8 +3,10 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { OrderForm } from '@/components/order/order-form';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
+import { FreeGifts } from '@/components/shop/free-gifts';
 import { ChatIcon } from '@/components/ui/icons';
 import { shopData } from '@/lib/shop';
+import { site } from '@/config/site';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import { submitOrder } from './actions';
 import { siteSettings } from '@/lib/settings';
@@ -70,7 +72,10 @@ export default async function OrderPage() {
             <h2 className="font-display text-h3">{tHome('cta.title')}</h2>
             <p className="text-body text-muted">{tHome('cta.text')}</p>
             <a
-              href={whatsappLink(contact.whatsapp)}
+              href={whatsappLink(
+                contact.whatsapp,
+                tHome('whatsappMessage', { brand: site.name }),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3 text-body font-bold text-white"
@@ -80,6 +85,7 @@ export default async function OrderPage() {
               <bdi dir="ltr">{whatsappDisplay(contact.whatsapp)}</bdi>
             </a>
           </aside>
+          <FreeGifts />
           <DeliveryInfo />
         </div>
       </section>

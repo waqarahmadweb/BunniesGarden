@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { ChatIcon, PhoneIcon, PinIcon, PlusIcon } from '@/components/ui/icons';
+import { site } from '@/config/site';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
 
@@ -15,6 +16,7 @@ const faq = ['order', 'visit', 'age', 'pair', 'pay', 'help'] as const;
 
 export default async function ContactPage() {
   const t = await getTranslations('ContactPage');
+  const tHome = await getTranslations('Home');
   const contact = await siteSettings();
   const number = whatsappDisplay(contact.whatsapp);
 
@@ -30,7 +32,10 @@ export default async function ContactPage() {
             <h2 className="font-display text-h2">{t('whatsappTitle')}</h2>
             <p className="text-body">{t('whatsappText')}</p>
             <a
-              href={whatsappLink(contact.whatsapp)}
+              href={whatsappLink(
+                contact.whatsapp,
+                tHome('whatsappMessage', { brand: site.name }),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-card px-6 py-4 text-body font-bold text-whatsapp transition-transform duration-(--duration-fast) hover:-translate-y-0.5"

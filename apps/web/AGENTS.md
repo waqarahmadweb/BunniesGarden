@@ -54,7 +54,8 @@ src/
           guides/        care guides list, new/, [id]/ edit with its parts
           account/       the owner's email and password change
           orders/        orders list with filters and pages; [id]/ one order: confirm,
-                         mark sold, cancel
+                         mark sold, cancel or undo; new/ writes in a sale made
+                         outside the site
       not-found.tsx      translated 404
       error.tsx          translated error page with retry
       [...rest]/         sends unknown paths to not-found

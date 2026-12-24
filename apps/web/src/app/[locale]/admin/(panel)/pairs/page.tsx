@@ -7,7 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { allPairs } from '@/lib/admin/pairs';
 import { requireAdmin } from '@/lib/auth';
 import { cn } from '@/lib/cn';
-import { customPairPrice } from '@/lib/rabbits';
+import { pairPrices, pricesOf } from '@/lib/rabbits';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Admin.pairs');
@@ -47,6 +47,11 @@ export default async function AdminPairsPage() {
             const away = [pair.male, pair.female].filter(
               (rabbit) => rabbit.status !== 'for_sale',
             );
+            const { price, before } = pairPrices(
+              pair.price,
+              pricesOf(pair.male),
+              pricesOf(pair.female),
+            );
             return (
               <li key={pair.id}>
                 <Link
@@ -75,15 +80,10 @@ export default async function AdminPairsPage() {
                       {pair.male.name} + {pair.female.name}
                     </span>
                     <span className="block text-small text-muted">
-                      {money(pair.price)} ·{' '}
-                      {t('form.separately', {
-                        total: money(
-                          customPairPrice(
-                            { price: pair.male.price ?? 0 },
-                            { price: pair.female.price ?? 0 },
-                          ),
-                        ),
-                      })}
+                      {money(price)}
+                      {before > price && (
+                        <s className="ms-2">{money(before)}</s>
+                      )}
                     </span>
                     <span
                       className={cn(

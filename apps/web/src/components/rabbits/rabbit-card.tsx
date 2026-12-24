@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { ShopRabbit } from '@/lib/shop';
 import { RabbitPicture } from './rabbit-picture';
+import { RegularPrice, SaleBadge } from './regular-price';
 import { sexSymbol, sexTint } from './sex';
 
 // A rabbit in a list. The whole card opens the rabbit's page; the rabbit
@@ -18,7 +19,11 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card transition duration-(--duration-base) hover:-translate-y-1 hover:shadow-pop"
     >
       <div
-        className={cn('relative h-56 px-10 pt-12 pb-4', sexTint[rabbit.sex])}
+        // Upright, like the photos: they are taken on a phone.
+        className={cn(
+          'relative aspect-4/5 px-10 pt-12 pb-4',
+          sexTint[rabbit.sex],
+        )}
       >
         <RabbitPicture
           photos={rabbit.photos}
@@ -32,6 +37,12 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
           {sexSymbol[rabbit.sex]}{' '}
           {rabbit.sex === 'male' ? t('male') : t('female')}
         </span>
+        {rabbit.status === 'for_sale' && (
+          <SaleBadge
+            rabbit={rabbit}
+            className="absolute end-4 top-4 text-tiny"
+          />
+        )}
         {rabbit.status === 'reserved' && (
           <span className="absolute end-4 top-4 rounded-full bg-ink px-3 py-1 text-tiny font-bold text-white">
             {t('reserved')}
@@ -45,8 +56,12 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
             <h3 className="font-display text-h2">{rabbit.name}</h3>
             <p className="text-small text-muted">{rabbit.breed}</p>
           </div>
-          <p className="font-display text-h3 whitespace-nowrap text-brand">
+          <p className="flex flex-col items-end font-display text-h3 whitespace-nowrap text-brand">
             {format.number(rabbit.price, 'money')}
+            <RegularPrice
+              rabbit={rabbit}
+              className="font-sans text-small font-normal"
+            />
           </p>
         </div>
 
@@ -65,6 +80,12 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
             <dt className="sr-only">{t('ageLabel')}</dt>
             <dd>{t('age', rabbit.age)}</dd>
           </div>
+          {rabbit.left > 1 && (
+            <div className="rounded-full bg-brand-soft px-3 py-1 font-bold text-brand">
+              <dt className="sr-only">{t('leftLabel')}</dt>
+              <dd>{t('left', { count: rabbit.left })}</dd>
+            </div>
+          )}
         </dl>
 
         <span className="mt-auto inline-flex items-center gap-1 text-small font-bold text-brand transition-[gap] duration-(--duration-base) group-hover:gap-2">

@@ -6,11 +6,13 @@ import { site } from '@/config/site';
 import { db } from '@/db';
 import { guides, litters, pairs, rabbits, reviews } from '@/db/schema';
 import type { Locale } from '@/i18n/routing';
+import { heldRabbits } from '@/lib/admin/orders';
 import {
   ageFrom,
   ageInDays,
-  customPairPrice,
-  pairSaving,
+  currentPrice,
+  pairPrices,
+  pricesOf,
   todayIn,
 } from '@/lib/rabbits';
 import { slugify } from '@/lib/slug';
@@ -33,7 +35,7 @@ export async function shopData(locale: Locale) {
   cacheTag(shopTag);
 
   const today = todayIn(site.timeZone);
-  const [rabbitRows, pairRows, litterRows] = await Promise.all([
+  const [rabbitRows, pairRows, litterRows, held] = await Promise.all([
     db()
       .select()
       .from(rabbits)
@@ -45,6 +47,7 @@ export async function shopData(locale: Locale) {
       .from(litters)
       .where(eq(litters.visible, true))
       .orderBy(asc(litters.readyDate)),
+    heldRabbits(),
   ]);
 
   // Parents' names, which buyers ask for. Also of rabbits not for sale.
@@ -70,16 +73,23 @@ export async function shopData(locale: Locale) {
       id ? (parentNames.get(id) ?? []) : [],
     );
 
+  // How many a visitor can still have: those here, less those held.
+  const left = (rabbit: (typeof rabbitRows)[number]) =>
+    rabbit.status === 'for_sale'
+      ? Math.max(0, rabbit.quantity - (held.get(rabbit.id) ?? 0))
+      : 0;
+
   const rabbitList = rabbitRows.map((rabbit) => ({
     id: rabbit.id,
     slug: rabbit.slug,
     name: rabbit.name,
     breed: rabbit.breed,
     sex: rabbit.sex,
-    status: rabbit.status,
+    status: left(rabbit) > 0 ? ('for_sale' as const) : ('reserved' as const),
+    left: left(rabbit),
     birthDate: rabbit.birthDate,
     // A listed rabbit always has a price (the admin form asks for one).
-    price: rabbit.price ?? 0,
+    ...pricesOf(rabbit),
     coat: rabbit.coat,
     lop: isLop(rabbit.breed),
     photos: rabbit.photos,
@@ -109,13 +119,13 @@ export async function shopData(locale: Locale) {
         slug: pair.slug,
         maleId: pair.maleId,
         femaleId: pair.femaleId,
-        price: pair.price,
+        ...pairPrices(pair.price, male, female),
         photos: pair.photos,
         about: pick(locale, pair.aboutEn, pair.aboutUr),
         male,
         female,
-        separately: customPairPrice(male, female),
-        saving: pairSaving(pair.price, male, female),
+        // Put together by a visitor or the owner (customPair).
+        custom: false,
       },
     ];
   });
@@ -147,6 +157,33 @@ export async function shopData(locale: Locale) {
     pairs: pairList,
     upcoming,
     guides: await guidesIn(locale),
+  };
+}
+
+// The pair behind a customPairSlug address, or null when one of the two is not free.
+// When the two are a ready-made pair it is that one, for its better price.
+export function customPair(data: ShopData, slug: string): ShopPair | null {
+  const [boy, girl, ...rest] = slug.split('--');
+  const male = data.forSale.find((r) => r.slug === boy && r.sex === 'male');
+  const female = data.forSale.find(
+    (r) => r.slug === girl && r.sex === 'female',
+  );
+  if (!male || !female || rest.length > 0) return null;
+  const ready = data.pairs.find(
+    (pair) => pair.maleId === male.id && pair.femaleId === female.id,
+  );
+  if (ready) return ready;
+  return {
+    id: slug,
+    slug,
+    maleId: male.id,
+    femaleId: female.id,
+    ...pairPrices(null, male, female),
+    photos: [],
+    about: '',
+    male,
+    female,
+    custom: true,
   };
 }
 
@@ -196,7 +233,7 @@ export async function soldRabbit(slug: string) {
     coat: row.coat,
     lop: isLop(row.breed),
     photos: row.photos,
-    price: row.soldPrice ?? row.price ?? 0,
+    price: row.soldPrice ?? currentPrice(row),
   };
 }
 

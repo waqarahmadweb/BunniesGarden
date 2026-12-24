@@ -42,9 +42,17 @@ export default async function AdminOrdersPage({
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-h1">{t('title')}</h1>
-        <p className="text-body text-muted">{t('intro')}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-h1">{t('title')}</h1>
+          <p className="text-body text-muted">{t('intro')}</p>
+        </div>
+        <Link
+          href="/admin/orders/new"
+          className="rounded-full bg-brand px-6 py-3 text-body font-bold text-white"
+        >
+          {t('addSale')}
+        </Link>
       </div>
 
       <nav
@@ -90,7 +98,8 @@ export default async function AdminOrdersPage({
                     {order.item}
                   </span>
                   <span className="block truncate text-small text-muted">
-                    {order.name} · {order.city}
+                    {[order.name, order.city].filter(Boolean).join(' · ') ||
+                      t('noBuyer')}
                     <span className="sm:hidden">
                       {' '}
                       · {format.dateTime(order.createdAt, 'when')}

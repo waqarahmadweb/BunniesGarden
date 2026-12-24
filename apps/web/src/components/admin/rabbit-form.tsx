@@ -6,6 +6,7 @@ import { saveRabbit } from '@/app/[locale]/admin/(panel)/rabbits/actions';
 import { DatePicker } from '@/components/ui/date-picker';
 import { describedBy, Field, inputClass } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
+import { Link } from '@/i18n/navigation';
 import type { AdminRabbit, ParentChoice } from '@/lib/admin/rabbits';
 import { BilingualField } from './bilingual-field';
 import {
@@ -18,7 +19,7 @@ import { ParentFields } from './parent-fields';
 import { PhotoManager } from './photo-manager';
 import { useNewId, useSaveForm } from './use-save-form';
 
-const statuses = ['pet', 'for_sale', 'reserved', 'sold'] as const;
+const statuses = ['pet', 'for_sale', 'reserved'] as const;
 
 // Add a rabbit, with its photos in the same form.
 export function NewRabbitForm({
@@ -37,11 +38,14 @@ export function NewRabbitForm({
 // the fields for a new one.
 export function RabbitForm({
   rabbit,
+  saleOrder,
   newId,
   parents,
   today,
 }: {
   rabbit?: AdminRabbit;
+  // The order this rabbit was sold with, when there is one.
+  saleOrder?: string;
   newId?: string;
   parents: ParentChoice[];
   today: string;
@@ -56,6 +60,8 @@ export function RabbitForm({
   const [coat, setCoat] = useState(rabbit?.coat ?? defaultCoat);
   const [status, setStatus] = useState(rabbit?.status ?? 'pet');
   const [uploading, setUploading] = useState(false);
+  // Sold with an order: the order has the day and price, and can be undone.
+  const inOrder = rabbit?.status === 'sold' && saleOrder !== undefined;
   const error = (field: keyof typeof state.errors) => {
     const code = state.errors[field];
     return code ? t(`errors.${code}`) : null;
@@ -117,21 +123,48 @@ export function RabbitForm({
         />
       </Field>
 
-      <Field id="status" label={t('form.status')}>
-        <select
-          id="status"
-          name="status"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as typeof status)}
-          className={inputClass()}
-        >
-          {statuses.map((status) => (
-            <option key={status} value={status}>
-              {t(`status.${status}`)}
-            </option>
-          ))}
-        </select>
-      </Field>
+      {inOrder ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-body font-bold">{t('form.status')}</p>
+          <input type="hidden" name="status" value="sold" />
+          <p className="flex flex-wrap items-center gap-3 py-3 text-body">
+            {t('status.sold')}
+            <Link
+              href={`/admin/orders/${saleOrder}`}
+              className="font-bold text-brand underline underline-offset-4"
+            >
+              {t('seeOrder')}
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <Field id="status" label={t('form.status')}>
+          <select
+            id="status"
+            name="status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as typeof status)}
+            className={inputClass()}
+          >
+            {(rabbit?.status === 'sold'
+              ? ([...statuses, 'sold'] as const)
+              : statuses
+            ).map((status) => (
+              <option key={status} value={status}>
+                {t(`status.${status}`)}
+              </option>
+            ))}
+          </select>
+          {rabbit && rabbit.status !== 'sold' && (
+            <Link
+              href={`/admin/orders/new?rabbit=${rabbit.id}`}
+              className="self-start text-small font-bold text-brand underline underline-offset-4"
+            >
+              {t('recordSale')}
+            </Link>
+          )}
+        </Field>
+      )}
       <Field
         id="price"
         label={t('form.price')}
@@ -156,7 +189,56 @@ export function RabbitForm({
         />
       </Field>
 
-      {status === 'sold' && (
+      <Field
+        id="salePrice"
+        label={t('form.salePrice')}
+        hint={t('form.salePriceHint')}
+        error={error('salePrice')}
+      >
+        <input
+          id="salePrice"
+          name="salePrice"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          step={100}
+          dir="ltr"
+          defaultValue={rabbit?.salePrice ?? ''}
+          aria-describedby={describedBy(
+            'salePrice',
+            t('form.salePriceHint'),
+            error('salePrice'),
+          )}
+          className={inputClass(error('salePrice'))}
+        />
+      </Field>
+      {status !== 'sold' && (
+        <Field
+          id="quantity"
+          label={t('form.quantity')}
+          hint={t('form.quantityHint')}
+          error={error('quantity')}
+        >
+          <input
+            id="quantity"
+            name="quantity"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={99}
+            dir="ltr"
+            defaultValue={Math.max(1, rabbit?.quantity ?? 1)}
+            aria-describedby={describedBy(
+              'quantity',
+              t('form.quantityHint'),
+              error('quantity'),
+            )}
+            className={inputClass(error('quantity'))}
+          />
+        </Field>
+      )}
+
+      {status === 'sold' && !inOrder && (
         <>
           <Field id="soldOn" label={t('form.soldOn')}>
             <DatePicker

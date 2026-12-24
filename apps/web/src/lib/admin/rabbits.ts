@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import { site } from '@/config/site';
 import { db } from '@/db';
 import { orders, rabbits } from '@/db/schema';
-import { orderRabbitIds } from '@/lib/admin/orders';
+import { orderRabbitIds } from '@/lib/order';
 import { todayIn } from '@/lib/rabbits';
 
 export async function allRabbits() {

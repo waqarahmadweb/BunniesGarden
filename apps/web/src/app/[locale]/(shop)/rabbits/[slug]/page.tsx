@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { RabbitArt } from '@/components/rabbits/rabbit-art';
 import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { SoldRabbitPage } from '@/components/rabbits/sold-rabbit';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
+import { FreeGifts } from '@/components/shop/free-gifts';
 import { ProductData } from '@/components/shop/product-data';
 import { ShareButton } from '@/components/shop/share-button';
 import { RabbitCard } from '@/components/rabbits/rabbit-card';
+import { RegularPrice, SaleBadge } from '@/components/rabbits/regular-price';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
 import {
   ArrowIcon,
@@ -81,6 +83,7 @@ export default async function RabbitPage({
       brand: site.name,
       price,
     }),
+    { path: `/rabbits/${rabbit.slug}`, locale: await getLocale() },
   );
   const pair = data.pairs.find(
     (p) => p.maleId === rabbit.id || p.femaleId === rabbit.id,
@@ -118,7 +121,7 @@ export default async function RabbitPage({
             {t('back')}
           </Link>
 
-          <div className="grid items-start gap-10 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
             {/* The rabbit, big */}
             <div className="intro-0">
               <PhotoGallery
@@ -148,9 +151,20 @@ export default async function RabbitPage({
                 <p className="mt-2 text-body text-muted">{rabbit.about}</p>
               </div>
 
-              <p className="intro-2 font-display text-display text-brand">
-                {price}
-              </p>
+              <div className="intro-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="font-display text-display text-brand">{price}</p>
+                <RegularPrice rabbit={rabbit} className="text-h3" />
+                {rabbit.status === 'for_sale' && (
+                  <SaleBadge rabbit={rabbit} className="text-small" />
+                )}
+                {rabbit.left > 1 && (
+                  <p className="rounded-full bg-card px-4 py-1 text-small font-bold text-brand shadow-card">
+                    {tHome('rabbit.left', { count: rabbit.left })}
+                  </p>
+                )}
+              </div>
+
+              <FreeGifts />
 
               <dl className="intro-3 grid grid-cols-2 gap-3">
                 {facts.map(([label, value]) => (
@@ -248,10 +262,15 @@ export default async function RabbitPage({
                     <span className="block text-small text-muted">
                       <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
                       <bdi>{pair.female.name}</bdi> ·{' '}
-                      <bdi>{format.number(pair.price, 'money')}</bdi> ·{' '}
-                      {tHome('ready.save', {
-                        amount: format.number(pair.saving, 'money'),
-                      })}
+                      <bdi>{format.number(pair.price, 'money')}</bdi>
+                      {pair.saving > 0 && (
+                        <>
+                          {' · '}
+                          {tHome('ready.save', {
+                            amount: format.number(pair.saving, 'money'),
+                          })}
+                        </>
+                      )}
                     </span>
                   </span>
                   <ArrowIcon className="size-5 shrink-0 text-brand" />

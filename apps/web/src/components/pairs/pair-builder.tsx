@@ -1,21 +1,23 @@
 'use client';
 
 import { useSiteSettings } from '@/components/site-settings';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
+import { RegularPrice } from '@/components/rabbits/regular-price';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
+import { ShareButton } from '@/components/shop/share-button';
 import { ChatIcon, CheckIcon, PlusIcon } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { ShopPair, ShopRabbit } from '@/lib/shop';
 import type { Sex } from '@/lib/rabbits';
-import { customPairPrice } from '@/lib/rabbits';
+import { customPairPrice, customPairSlug } from '@/lib/rabbits';
 import { whatsappLink } from '@/lib/whatsapp';
 
 type Rabbit = ShopRabbit;
-type ReadyPair = Pick<ShopPair, 'maleId' | 'femaleId' | 'price' | 'saving'>;
+type ReadyPair = Pick<ShopPair, 'maleId' | 'femaleId' | 'price'>;
 
 // Make your own pair in three plain steps: tap a boy, tap a girl, send it on
 // WhatsApp. Big cards and one clear total, so it works on any phone.
@@ -27,6 +29,7 @@ export function PairBuilder({
   readyPairs: ReadyPair[];
 }) {
   const t = useTranslations('Home');
+  const locale = useLocale();
   const contact = useSiteSettings();
   const format = useFormatter();
   const money = (value: number) => format.number(value, 'money');
@@ -49,7 +52,11 @@ export function PairBuilder({
   const total = boy && girl ? customPairPrice(boy, girl) : null;
   // Until both are picked, the total counts what is picked so far.
   const runningTotal = (boy?.price ?? 0) + (girl?.price ?? 0);
-  // The same two as a ready-made pair cost less: say so.
+  // Before any sale price, to cross out beside the total.
+  const normalTotal =
+    (boy?.regularPrice ?? boy?.price ?? 0) +
+    (girl?.regularPrice ?? girl?.price ?? 0);
+  // The same two as a ready-made pair can cost less: say so.
   const ready =
     boy && girl
       ? readyPairs.find(
@@ -66,6 +73,7 @@ export function PairBuilder({
             girl: girl.name,
             total: money(total),
           }),
+          { path: `/pairs/${customPairSlug(boy, girl)}`, locale },
         )
       : null;
 
@@ -140,17 +148,22 @@ export function PairBuilder({
                     total !== null ? 'text-brand' : 'text-muted',
                   )}
                 >
+                  {normalTotal > runningTotal && (
+                    <s className="me-2 font-sans text-small font-normal text-muted">
+                      {money(normalTotal)}
+                    </s>
+                  )}
                   {money(runningTotal)}
                 </p>
               </div>
-              {ready && (
+              {ready && total !== null && ready.price < total && (
                 <a
                   href="#ready"
                   className="rounded-lg bg-accent-soft p-3 text-small font-bold underline-offset-4 hover:underline"
                 >
                   {t('build.matchesReady', {
                     price: money(ready.price),
-                    amount: money(ready.saving),
+                    amount: money(total - ready.price),
                   })}
                 </a>
               )}
@@ -168,12 +181,26 @@ export function PairBuilder({
               </a>
             ) : null}
             {send && boy && girl ? (
-              <Link
-                href={`/order?boy=${boy.slug}&girl=${girl.slug}`}
-                className="flex items-center justify-center rounded-full border-2 border-brand px-6 py-3 text-body font-bold text-brand"
-              >
-                {t('build.order')}
-              </Link>
+              <>
+                <Link
+                  href={`/order?boy=${boy.slug}&girl=${girl.slug}`}
+                  className="flex items-center justify-center rounded-full border-2 border-brand px-6 py-3 text-body font-bold text-brand"
+                >
+                  {t('build.order')}
+                </Link>
+                {/* A page of its own for these two, to send to someone. */}
+                <Link
+                  href={`/pairs/${customPairSlug(boy, girl)}`}
+                  className="flex items-center justify-center rounded-full px-6 py-2 text-body font-bold text-brand underline underline-offset-4"
+                >
+                  {t('build.see')}
+                </Link>
+                <ShareButton
+                  title={`${boy.name} ${t('ready.and')} ${girl.name}`}
+                  path={`/pairs/${customPairSlug(boy, girl)}`}
+                  className="justify-center"
+                />
+              </>
             ) : (
               <div className="flex flex-col gap-2">
                 <button
@@ -322,6 +349,7 @@ function Choices({
             <span className="font-display text-h3 text-brand">
               {format.number(rabbit.price, 'money')}
             </span>
+            <RegularPrice rabbit={rabbit} />
             <span className="absolute end-2 top-2 hidden size-9 place-items-center rounded-full bg-brand text-white shadow-card group-has-checked:grid motion-safe:group-has-checked:animate-pop">
               <CheckIcon className="size-5" />
               <span className="sr-only">{t('build.picked')}</span>

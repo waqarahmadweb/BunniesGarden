@@ -10,6 +10,7 @@ import {
   HomeIcon,
   LeafIcon,
 } from '@/components/ui/icons';
+import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
@@ -30,6 +31,7 @@ export default async function AboutPage() {
   const t = await getTranslations('AboutPage');
   const contact = await siteSettings();
   const tHeader = await getTranslations('Header');
+  const tHome = await getTranslations('Home');
 
   return (
     <>
@@ -98,7 +100,10 @@ export default async function AboutPage() {
               <ArrowIcon className="size-5" />
             </Link>
             <a
-              href={whatsappLink(contact.whatsapp)}
+              href={whatsappLink(
+                contact.whatsapp,
+                tHome('whatsappMessage', { brand: site.name }),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={tHeader('whatsapp')}

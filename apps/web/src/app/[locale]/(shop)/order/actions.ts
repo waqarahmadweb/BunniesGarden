@@ -67,6 +67,7 @@ export async function submitOrder(
     girlId?: string;
     litterId?: string;
     price?: number;
+    quantity?: number;
   } = {};
   const [kind, key] = input.item.split(':');
   if (kind === 'rabbit') {
@@ -85,6 +86,7 @@ export async function submitOrder(
         boyId: pair.maleId,
         girlId: pair.femaleId,
         price: pair.price,
+        quantity: 2,
       });
     }
   } else if (kind === 'litter') {
@@ -107,6 +109,7 @@ export async function submitOrder(
         boyId: boy.id,
         girlId: girl.id,
         price: customPairPrice(boy, girl),
+        quantity: 2,
       });
     } else if (!errors.boy) {
       errors.boy = 'pair';

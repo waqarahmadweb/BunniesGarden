@@ -72,12 +72,16 @@
       "color": "Colour",
       "ageLabel": "Age",
       "details": "See details",
-      "reserved": "Reserved"
+      "reserved": "Reserved",
+      "regularPrice": "Normal price",
+      "off": "{percent}% off",
+      "left": "{count} available",
+      "leftLabel": "How many"
     },
     "ready": {
       "title": "Ready-made pairs",
       "badge": "Best price",
-      "text": "A boy and a girl I matched by age and temper. Cheaper than buying the two one by one.",
+      "text": "A boy and a girl I matched by age and temper.",
       "save": "You save {amount}",
       "separately": "{amount} if bought one by one",
       "and": "and",
@@ -104,7 +108,8 @@
       "message": "Hi, I'd like to make this pair from {brand}: {boy} and {girl}. Total {total}.",
       "matchesReady": "Good news: this is a ready-made pair for {price}. You save {amount}.",
       "order": "Order this pair",
-      "start": "Start"
+      "start": "Start",
+      "see": "See this pair's page"
     },
     "promise": {
       "title": "How they're raised",
@@ -214,7 +219,10 @@
     "see": "See {name}",
     "order": "Order this pair",
     "ask": "Ask about this pair on WhatsApp",
-    "others": "More pairs"
+    "others": "More pairs",
+    "custom": "A pair made for you",
+    "customText": "A boy and a girl picked to go home together.",
+    "normally": "Normal price"
   },
   "ComingSoonPage": {
     "title": "Coming soon",
@@ -265,7 +273,8 @@
     "baby": "Baby",
     "groupLitters": "Babies coming soon",
     "privacy": "Your details are used only for your order.",
-    "privacyLink": "Privacy"
+    "privacyLink": "Privacy",
+    "pair": "Pair"
   },
   "AboutPage": {
     "title": "About me",
@@ -289,7 +298,7 @@
       },
       "age": {
         "title": "Never too young",
-        "text": "Babies stay with their mother until at least eight weeks, when they eat on their own."
+        "text": "Babies stay with their mother until they are 6 to 8 weeks old, when they eat on their own."
       }
     },
     "helpTitle": "After they go home",
@@ -315,7 +324,7 @@
       },
       "age": {
         "q": "How old are they when they go home?",
-        "a": "At least eight weeks old, once they eat hay and pellets on their own."
+        "a": "At 6 to 8 weeks old, once they eat hay and pellets on their own."
       },
       "pair": {
         "q": "Why buy a pair?",
@@ -345,10 +354,30 @@
   },
   "Share": {
     "share": "Share",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "copy": "Copy the link to this pair"
   },
   "Delivery": {
     "title": "Delivery"
+  },
+  "Gifts": {
+    "free": "Free",
+    "title": "Free with every rabbit",
+    "text": "Three things for the first days at home. You pay nothing extra.",
+    "withRabbit": "with this rabbit",
+    "withPair": "with this pair",
+    "box": {
+      "title": "Cargo box",
+      "text": "A box with air holes for a safe trip home."
+    },
+    "feed": {
+      "title": "Feed",
+      "text": "Food to start with, so you are ready on day one."
+    },
+    "hay": {
+      "title": "Hay",
+      "text": "Hay to munch on. Rabbits need it every day."
+    }
   },
   "Reviews": {
     "title": "What buyers say",
@@ -546,14 +575,20 @@
         "health": "Health (tick only what is true)",
         "vaccinated": "Vaccinated",
         "dewormed": "Dewormed",
-        "litterTrained": "Litter trained"
+        "litterTrained": "Litter trained",
+        "salePrice": "Sale price (PKR, optional)",
+        "salePriceHint": "Lower than the price. Empty means no discount.",
+        "quantity": "How many",
+        "quantityHint": "More than 1 when you have several just like this one. Each sale takes one off."
       },
       "errors": {
         "name": "Please write a name.",
         "breed": "Please write the breed.",
         "birthDate": "Please choose a birth date, not in the future.",
         "price": "Please write a price for a rabbit that is for sale.",
-        "color": "Please write the colour in English."
+        "color": "Please write the colour in English.",
+        "salePrice": "The sale price must be lower than the price.",
+        "quantity": "Use a number from 1 to 99."
       },
       "search": "Search by name, breed or colour",
       "filter": "Show rabbits",
@@ -562,13 +597,17 @@
       "statusOf": "Status of {name}",
       "promised": "This rabbit is in a confirmed order, so it can't be deleted now.",
       "delete": "Delete rabbit",
-      "deleteText": "Delete this rabbit for good? Its photos, care tasks, ready-made pairs and sales record go too.",
+      "deleteText": "Delete this rabbit for good? Its photos, care tasks and ready-made pairs go too. Sales saved as orders stay.",
       "deleteSure": "Yes, delete it",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "onSale": "Sale",
+      "many": "{count} here",
+      "seeOrder": "See its order",
+      "recordSale": "Sold it? Write in the sale"
     },
     "pairs": {
       "title": "Ready-made pairs",
-      "intro": "A boy and a girl sold together, for less than the two prices added.",
+      "intro": "A boy and a girl sold together.",
       "add": "Add a pair",
       "edit": "Edit pair",
       "empty": "No pairs yet. Add your first one.",
@@ -581,15 +620,15 @@
         "boy": "Boy",
         "girl": "Girl",
         "pick": "Choose one",
-        "price": "Pair price (PKR)",
-        "priceHint": "Lower than the two prices added.",
-        "separately": "One by one: {total}",
-        "saves": "Buyer saves {amount}",
+        "price": "Pair price (PKR, optional)",
+        "priceHint": "Leave empty to use the two rabbits' own prices added, with their sale prices.",
         "aboutEn": "About (English)",
         "aboutUr": "About (Urdu)",
         "save": "Save pair",
         "saving": "Saving...",
-        "saved": "Saved."
+        "saved": "Saved.",
+        "shopShows": "The shop shows {price}.",
+        "insteadOf": "{before} is crossed out."
       },
       "delete": "Delete pair",
       "deleteText": "Delete this pair and its photos? The two rabbits stay.",
@@ -598,7 +637,7 @@
       "errors": {
         "boy": "Please choose a boy.",
         "girl": "Please choose a girl.",
-        "price": "Please write a price lower than the two prices added.",
+        "price": "This must be lower than the two prices added. Or leave it empty.",
         "exists": "These two are already a pair."
       },
       "related": "These two are close family. Please don't sell them to have babies together."
@@ -734,7 +773,19 @@
       "saveNote": "Save note",
       "savingNote": "Saving...",
       "savedNote": "Saved.",
-      "seeLitter": "See this litter"
+      "seeLitter": "See this litter",
+      "addSale": "Add a sale",
+      "noBuyer": "Buyer not written down",
+      "addedByYou": "Added by you {date}",
+      "soldOn": "Sold on {date}",
+      "undo": "Undo this sale",
+      "undoText": "The order becomes cancelled and its rabbits go back on sale.",
+      "undoSure": "Yes, undo it",
+      "paid": "Paid in total (PKR)",
+      "paidError": "Please write the price in whole rupees.",
+      "changePrice": "Change the price",
+      "savePrice": "Save price",
+      "goBack": "Back"
     },
     "guides": {
       "title": "Care guides",
@@ -887,7 +938,16 @@
       "forSale": "Rabbits for sale",
       "sales": "{count, plural, =0 {Sold this month} one {Sold this month (# rabbit)} other {Sold this month (# rabbits)}}",
       "noOrders": "No new orders.",
-      "noCare": "Nothing due. All caught up!"
+      "noCare": "Nothing due. All caught up!",
+      "salesTitle": "Sales",
+      "earnedAll": "Earned in total",
+      "earnedYear": "This year",
+      "earnedLastMonth": "Last month",
+      "average": "Average price",
+      "averageHint": "for one rabbit",
+      "rabbitsSold": "{count, plural, one {# rabbit sold} other {# rabbits sold}}",
+      "byMonth": "Earned each month (PKR)",
+      "byBreed": "Best-selling breeds"
     },
     "waiting": {
       "title": "Waiting list",
@@ -932,6 +992,40 @@
       "errors": {
         "name": "Please write the buyer's name.",
         "text": "Please write what they said in English."
+      }
+    },
+    "sale": {
+      "title": "Add a sale",
+      "intro": "For a rabbit you sold outside the website. It is saved as a sold order.",
+      "back": "All orders",
+      "what": "What did you sell?",
+      "kind": {
+        "rabbit": "Rabbit",
+        "pair": "Pair"
+      },
+      "rabbit": "Rabbit",
+      "boy": "Boy",
+      "girl": "Girl",
+      "pick": "Choose one",
+      "quantity": "How many",
+      "here": "{count} here",
+      "price": "Paid in total (PKR)",
+      "priceHint": "The normal price is filled in. Change it if you agreed on another.",
+      "soldOn": "Sold on",
+      "buyer": "Buyer (optional)",
+      "name": "Name",
+      "phone": "Phone",
+      "city": "City",
+      "note": "My note",
+      "save": "Save sale",
+      "saving": "Saving...",
+      "errors": {
+        "rabbit": "Please choose a rabbit.",
+        "boy": "Please choose a boy.",
+        "girl": "Please choose a girl.",
+        "quantity": "You do not have that many.",
+        "price": "Please write what was paid.",
+        "soldOn": "Please choose a date, not in the future."
       }
     }
   },

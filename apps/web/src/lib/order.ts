@@ -40,14 +40,36 @@ export function validateOrder(
   return errors;
 }
 
+type OrderedRabbits = {
+  rabbitId: string | null;
+  boyId: string | null;
+  girlId: string | null;
+  quantity: number;
+};
+
+// The rabbits an order is for: one rabbit, or a pair's boy and girl.
+export const orderRabbitIds = (order: Omit<OrderedRabbits, 'quantity'>) =>
+  [order.rabbitId, order.boyId, order.girlId].filter(
+    (id): id is string => id !== null,
+  );
+
+// How many of each of its rabbits an order takes. A pair takes one of each.
+export const takesOfEach = (order: OrderedRabbits) =>
+  order.rabbitId ? order.quantity : 1;
+
+// How many rabbits left with an order. Pairs from before the quantity was
+// saved say 1, so their boy and girl are counted too.
+export const rabbitsIn = (order: OrderedRabbits) =>
+  Math.max(order.quantity, orderRabbitIds(order).length);
+
 export type OrderStatus = 'new' | 'confirmed' | 'done' | 'cancelled';
 
-// Where an order can go next (AGENTS.md, "Buying"). Sold and cancelled are
-// the end. An order can be marked sold straight away, after a WhatsApp chat.
+// Where an order can go next (AGENTS.md, "Buying"). A sale can be undone;
+// cancelled is the end. An order can be marked sold straight away, after a WhatsApp chat.
 export const orderNext: Record<OrderStatus, OrderStatus[]> = {
   new: ['confirmed', 'done', 'cancelled'],
   confirmed: ['done', 'cancelled'],
-  done: [],
+  done: ['cancelled'],
   cancelled: [],
 };
 

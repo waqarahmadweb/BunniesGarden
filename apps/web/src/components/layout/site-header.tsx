@@ -48,6 +48,7 @@ const pages = [
 // and WhatsApp are always in sight.
 export function SiteHeader() {
   const t = useTranslations('Header');
+  const tHome = useTranslations('Home');
   const contact = useSiteSettings();
   const pathname = usePathname();
   // A menu belongs to the page it was opened on, so it closes by itself when
@@ -177,7 +178,10 @@ export function SiteHeader() {
           <div className="flex items-center gap-2">
             <LocaleSwitcher />
             <a
-              href={whatsappLink(contact.whatsapp)}
+              href={whatsappLink(
+                contact.whatsapp,
+                tHome('whatsappMessage', { brand: site.name }),
+              )}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t('whatsapp')}

@@ -61,6 +61,11 @@ export const rabbits = pgTable('rabbits', {
   birthDate: date('birth_date', { mode: 'string' }).notNull(),
   // Whole rupees. Null for pets, which are not for sale.
   price: integer('price'),
+  // The lower price while it is on sale. Null when there is no discount.
+  salePrice: integer('sale_price'),
+  // How many rabbits just like this one are still here. Selling one takes one
+  // off; at zero the status turns to sold.
+  quantity: integer('quantity').notNull().default(1),
   status: rabbitStatusEnum('status').notNull().default('pet'),
   colorEn: text('color_en').notNull().default(''),
   colorUr: text('color_ur').notNull().default(''),
@@ -97,8 +102,9 @@ export const pairs = pgTable(
     femaleId: uuid('female_id')
       .notNull()
       .references(() => rabbits.id, { onDelete: 'cascade' }),
-    // The ready-made price, lower than the two single prices together.
-    price: integer('price').notNull(),
+    // Its own price, lower than the two single prices together. Null: the two
+    // prices added.
+    price: integer('price'),
     aboutEn: text('about_en').notNull().default(''),
     aboutUr: text('about_ur').notNull().default(''),
     photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
@@ -157,6 +163,12 @@ export const orders = pgTable('orders', {
   note: text('note').notNull().default(''),
   // What the buyer was asked to pay. Null when nothing was picked yet.
   price: integer('price'),
+  // How many rabbits it is for: 2 for a pair.
+  quantity: integer('quantity').notNull().default(1),
+  // Set when it is marked sold: the shop's day.
+  soldOn: date('sold_on', { mode: 'string' }),
+  // A sale the owner wrote in, not sent from the order form.
+  manual: boolean('manual').notNull().default(false),
   // The owner's own note. Never shown to the buyer.
   adminNote: text('admin_note').notNull().default(''),
   status: orderStatusEnum('status').notNull().default('new'),

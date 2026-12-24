@@ -7,6 +7,7 @@ import { db } from '@/db';
 import { pairs, rabbits, rabbitStatusEnum } from '@/db/schema';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
+import { saleOrders } from '@/lib/admin/orders';
 import { newWithPhotos } from '@/lib/admin/photos';
 import {
   isPromised,
@@ -20,7 +21,8 @@ import { todayIn } from '@/lib/rabbits';
 import { shopTag } from '@/lib/shop';
 import { slugify, uniqueSlug } from '@/lib/slug';
 
-type RabbitField = 'name' | 'breed' | 'birthDate' | 'price' | 'color';
+type RabbitField =
+  'name' | 'breed' | 'birthDate' | 'price' | 'salePrice' | 'quantity' | 'color';
 export type RabbitFormState = {
   errors: Partial<Record<RabbitField, RabbitField>>;
   saved: number;
@@ -44,13 +46,27 @@ export async function saveRabbit(
     ? (value as Locale)
     : routing.defaultLocale;
 
-  const status = (rabbitStatusEnum.enumValues as readonly string[]).includes(
+  const existing = id ? await rabbitById(id) : null;
+  if (id && !existing) return previous;
+  const asked = (rabbitStatusEnum.enumValues as readonly string[]).includes(
     text('status'),
   )
     ? (text('status') as Status)
     : 'pet';
+  // A rabbit is sold by an order, so every sale is on record. One that left
+  // with an order only comes back when that order is undone.
+  const inOrder =
+    existing?.status === 'sold' && (await saleOrders()).has(existing.id);
+  const status = inOrder
+    ? 'sold'
+    : asked === 'sold' && existing?.status !== 'sold'
+      ? (existing?.status ?? 'pet')
+      : asked;
   const priceText = text('price');
   const price = priceText ? Math.round(Number(priceText)) : null;
+  const saleText = text('salePrice');
+  const salePrice = saleText ? Math.round(Number(saleText)) : null;
+  const quantity = Number(text('quantity') || 1);
   const birthDate = text('birthDate');
   const coat = /^#[0-9a-f]{6}$/i.test(text('coat')) ? text('coat') : '#d9b48f';
 
@@ -60,6 +76,8 @@ export async function saveRabbit(
     sex: text('sex') === 'female' ? ('female' as const) : ('male' as const),
     birthDate,
     price: price !== null && Number.isFinite(price) && price > 0 ? price : null,
+    salePrice,
+    quantity,
     status,
     colorEn: text('colorEn', 40),
     colorUr: text('colorUr', 40),
@@ -70,7 +88,7 @@ export async function saveRabbit(
     dewormed: data.get('dewormed') === 'on',
     litterTrained: data.get('litterTrained') === 'on',
     ...(await readParents(data, id)),
-    ...soldDetails(status, price, {
+    ...soldDetails(status, salePrice ?? price, {
       soldOn:
         /^\d{4}-\d{2}-\d{2}$/.test(text('soldOn')) &&
         text('soldOn') <= todayIn(site.timeZone)
@@ -93,10 +111,27 @@ export async function saveRabbit(
   // A rabbit shown in the shop needs a price and a colour visitors can read.
   if (status !== 'pet' && input.price === null) errors.price = 'price';
   if (status !== 'pet' && !input.colorEn) errors.color = 'color';
+  // A discount is a real one: lower than the normal price.
+  if (
+    salePrice !== null &&
+    !(salePrice > 0 && input.price !== null && salePrice < input.price)
+  )
+    errors.salePrice = 'salePrice';
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
+    errors.quantity = 'quantity';
   if (Object.keys(errors).length > 0) return { ...previous, errors };
 
-  if (id) {
-    await db().update(rabbits).set(input).where(eq(rabbits.id, id));
+  if (existing) {
+    await db()
+      .update(rabbits)
+      .set({
+        ...input,
+        ...(inOrder && {
+          soldOn: existing.soldOn,
+          soldPrice: existing.soldPrice,
+        }),
+      })
+      .where(eq(rabbits.id, existing.id));
     // The shop shows the change at once.
     updateTag(shopTag);
     refresh();
@@ -120,19 +155,29 @@ export async function saveRabbit(
 }
 
 // Changes only the status, from the list. Says what is missing when the shop
-// can't show the rabbit yet.
+// can't show the rabbit yet. Selling goes through an order instead.
 export async function setRabbitStatus(
   id: string,
   status: Status,
 ): Promise<'ok' | 'price' | 'color'> {
   await assertAdmin();
   const rabbit = await rabbitById(id);
-  if (!rabbit || !rabbitStatusEnum.enumValues.includes(status)) return 'ok';
+  if (
+    !rabbit ||
+    status === 'sold' ||
+    !rabbitStatusEnum.enumValues.includes(status) ||
+    (rabbit.status === 'sold' && (await saleOrders()).has(rabbit.id))
+  )
+    return 'ok';
   if (status !== 'pet' && rabbit.price === null) return 'price';
   if (status !== 'pet' && !rabbit.colorEn) return 'color';
   await db()
     .update(rabbits)
-    .set({ status, ...soldDetails(status, rabbit.price, rabbit) })
+    .set({
+      status,
+      quantity: Math.max(1, rabbit.quantity),
+      ...soldDetails(status, rabbit.price, rabbit),
+    })
     .where(eq(rabbits.id, rabbit.id));
   updateTag(shopTag);
   refresh();
