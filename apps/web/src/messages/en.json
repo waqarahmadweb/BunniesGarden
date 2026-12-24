@@ -725,7 +725,10 @@
       },
       "videoOf": "Video {number}",
       "emptyReview": "No photo yet. A review can do without.",
-      "emptyGuide": "No photos yet. Add some when a picture helps to explain."
+      "emptyGuide": "No photos yet. Add some when a picture helps to explain.",
+      "nameEn": "Name (English)",
+      "nameUr": "Name (Urdu)",
+      "namesHint": "Write what each one shows, for example \"Dried Lusan\". Names save by themselves."
     },
     "orders": {
       "title": "Orders",

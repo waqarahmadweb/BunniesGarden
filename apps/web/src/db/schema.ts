@@ -23,6 +23,9 @@ export type Photo = {
   height: number;
   // Cloudinary's id for the file, used to delete it when the photo is removed.
   publicId?: string;
+  // What the picture shows, written under it. Only a guide's photos have one.
+  nameEn?: string;
+  nameUr?: string;
 };
 
 export const sexEnum = pgEnum('sex', ['male', 'female']);

@@ -30,7 +30,8 @@ export function PhotoGallery({
   tint,
   fallback,
 }: {
-  photos: Photo[];
+  // With a name, it shows under the photo.
+  photos: (Photo & { name?: string })[];
   alt: string;
   tint: string;
   fallback: React.ReactNode;
@@ -40,6 +41,7 @@ export function PhotoGallery({
   const slides = useRef<HTMLUListElement>(null);
   const thumbs = useRef<HTMLUListElement>(null);
   const many = photos.length > 1;
+  const hasNames = photos.some((photo) => photo.name);
 
   // The slide in view is the current one, however the visitor got there.
   useEffect(() => {
@@ -125,7 +127,7 @@ export function PhotoGallery({
                     playsInline
                     preload="none"
                     poster={videoStill(photo.src, 1200)}
-                    aria-label={t('videoOf', { name: alt })}
+                    aria-label={t('videoOf', { name: photo.name || alt })}
                     className="absolute inset-0 size-full bg-ink object-contain"
                   >
                     {videoSources(photo.src).map((source) => (
@@ -136,7 +138,7 @@ export function PhotoGallery({
                   <Image
                     src={photo.src}
                     alt={t('photoOf', {
-                      name: alt,
+                      name: photo.name || alt,
                       number: photoIndex + 1,
                       total: photos.length,
                     })}
@@ -172,6 +174,16 @@ export function PhotoGallery({
           </>
         )}
       </div>
+
+      {/* Its line stays when a photo has no name, so nothing jumps. */}
+      {hasNames && (
+        <p
+          aria-live="polite"
+          className="min-h-8 text-center font-display text-h3 wrap-anywhere"
+        >
+          {photos[index]?.name}
+        </p>
+      )}
 
       {many && (
         <ul

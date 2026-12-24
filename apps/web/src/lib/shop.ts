@@ -207,7 +207,10 @@ export async function guidesIn(locale: Locale) {
     minutes: guide.minutes,
     videoId: guide.videoId,
     video: guide.videoId !== null || guide.photos.some((photo) => photo.video),
-    photos: guide.photos,
+    photos: guide.photos.map(({ nameEn = '', nameUr = '', ...photo }) => ({
+      ...photo,
+      name: pick(locale, nameEn, nameUr),
+    })),
     sections: guide.sections.map((section) => ({
       heading: pick(locale, section.headingEn, section.headingUr),
       text: pick(locale, section.textEn, section.textUr),

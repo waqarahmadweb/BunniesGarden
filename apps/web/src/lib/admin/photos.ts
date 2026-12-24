@@ -11,6 +11,7 @@ export const photoOwners: readonly PhotoOwner[] = [
   'guide',
 ];
 const maxPhotos = 20;
+const maxPhotoName = 60;
 
 // Each rabbit, pair, litter, review and guide keeps its files in its own folder.
 export const folderOf = (owner: PhotoOwner, id: string) =>
@@ -28,6 +29,8 @@ export function cleanPhotos(
   if (!Array.isArray(list)) return [];
   const { cloudName } = cloudinaryAccount();
   const folder = folderOf(owner, id);
+  const cut = (value: unknown) =>
+    typeof value === 'string' ? value.trim().slice(0, maxPhotoName) : '';
   return list.slice(0, maxPhotos).flatMap((photo: Partial<Photo> | null) => {
     if (typeof photo?.src !== 'string' || typeof photo.publicId !== 'string')
       return [];
@@ -45,6 +48,10 @@ export function cleanPhotos(
         height: Math.max(1, Math.round(Number(photo.height) || 1)),
         publicId: photo.publicId,
         ...(video && { video }),
+        ...(owner === 'guide' && {
+          nameEn: cut(photo.nameEn),
+          nameUr: cut(photo.nameUr),
+        }),
       },
     ];
   });

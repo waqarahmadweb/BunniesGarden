@@ -19,6 +19,7 @@ import type { Photo } from '@/db/schema';
 import type { PhotoOwner } from '@/lib/admin/photos';
 import { cn } from '@/lib/cn';
 import { shrinkImage } from '@/lib/shrink-image';
+import { BilingualField } from './bilingual-field';
 
 const maxPhotos = 20;
 // Cloudinary's own limits. Photos are made small first, so they stay far
@@ -64,19 +65,52 @@ export function PhotoManager({
   const [removing, setRemoving] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const input = useRef<HTMLInputElement>(null);
+  // The list as it is right now, also for work that began before a change.
+  const latest = useRef(initial);
+  const nameTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const named = owner === 'guide';
+
+  const put = (next: Photo[]) => {
+    latest.current = next;
+    setPhotos(next);
+  };
 
   const save = (next: Photo[]) => {
-    const previous = photos;
-    setPhotos(next);
+    const previous = latest.current;
+    put(next);
     if (draft) return;
     startSaving(async () => {
       try {
-        setPhotos(await savePhotos(owner, id, next));
+        const saved = await savePhotos(owner, id, next);
+        // Something changed meanwhile: that is newer, and saves by itself.
+        if (latest.current === next) put(saved);
       } catch {
-        setPhotos(previous);
+        if (latest.current === next) put(previous);
         setError('save');
       }
     });
+  };
+
+  // A name is saved a moment after the last letter, or after its Urdu arrives.
+  const rename = (src: string, names: Pick<Photo, 'nameEn' | 'nameUr'>) => {
+    put(
+      latest.current.map((photo) =>
+        photo.src === src ? { ...photo, ...names } : photo,
+      ),
+    );
+    if (draft) return;
+    clearTimeout(nameTimer.current);
+    nameTimer.current = setTimeout(() => {
+      const list = latest.current;
+      startSaving(async () => {
+        try {
+          await savePhotos(owner, id, list);
+        } catch {
+          // The words stay on screen, to try again.
+          setError('save');
+        }
+      });
+    }, 1000);
   };
 
   const remove = (photo: Photo) => {
@@ -144,7 +178,7 @@ export function PhotoManager({
     }
     setProgress(null);
     onBusy?.(false);
-    if (added.length > 0) save([...photos, ...added]);
+    if (added.length > 0) save([...latest.current, ...added]);
   };
 
   const move = (from: number, to: number) => {
@@ -173,6 +207,7 @@ export function PhotoManager({
         <div>
           <h2 className="font-display text-h2">{t('title')}</h2>
           <p className="text-small text-muted">{t('intro')}</p>
+          {named && <p className="text-small text-muted">{t('namesHint')}</p>}
         </div>
         <div className="flex items-center gap-3">
           {locked && <SpinnerIcon className="size-5 text-brand" />}
@@ -219,7 +254,15 @@ export function PhotoManager({
           )}
         </p>
       ) : (
-        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ol
+          className={cn(
+            'grid gap-3',
+            // Room to write under each one.
+            named
+              ? 'sm:grid-cols-2'
+              : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
+          )}
+        >
           {photos.map((photo, index) => (
             <li
               key={photo.publicId ?? photo.src}
@@ -249,6 +292,23 @@ export function PhotoManager({
                   </span>
                 )}
               </div>
+
+              {named && (
+                <BilingualField
+                  name={`photo-${photo.publicId ?? photo.src}`}
+                  labelEn={t('nameEn')}
+                  labelUr={t('nameUr')}
+                  en={photo.nameEn}
+                  ur={photo.nameUr}
+                  maxLength={60}
+                  onChange={({ en, ur }) =>
+                    rename(photo.src, {
+                      ...(en !== undefined && { nameEn: en }),
+                      ...(ur !== undefined && { nameUr: ur }),
+                    })
+                  }
+                />
+              )}
 
               {/* Big enough for a thumb: every button is 44 pixels high. */}
               {removing === photo.src ? (
