@@ -9,6 +9,7 @@ same change that leaves it.
 - [ ] **Admin password changed from the short starter password** to a strong one only the owner knows
 - [x] Order form saves each order for the admin
 - [ ] `CRON_SECRET` set on Vercel (any long random text), so the daily clean-up of unused photos runs
+- [ ] `ANALYTICS_TOKEN` and `ANALYTICS_PROJECT_ID` set on Vercel, so the admin shows the visitors
 - [ ] Delivery text written in the admin, Settings
 - [ ] Privacy page read and agreed by the owner
 - [ ] Health facts ticked and real photos added for each rabbit

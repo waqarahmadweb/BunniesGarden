@@ -7,6 +7,7 @@ import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { SoldRabbitPage } from '@/components/rabbits/sold-rabbit';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { FreeGifts } from '@/components/shop/free-gifts';
+import { OrderBar } from '@/components/shop/order-bar';
 import { ProductData } from '@/components/shop/product-data';
 import { ShareButton } from '@/components/shop/share-button';
 import { RabbitCard } from '@/components/rabbits/rabbit-card';
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/icons';
 import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/cn';
 import type { Locale } from '@/i18n/routing';
 import { shopData, shopSlugs, soldRabbit } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
@@ -79,7 +81,7 @@ export default async function RabbitPage({
     contact.whatsapp,
     t('askMessage', {
       name: rabbit.name,
-      breed: rabbit.breed,
+      breed: rabbit.breedName,
       brand: site.name,
       price,
     }),
@@ -91,7 +93,7 @@ export default async function RabbitPage({
   const others = data.rabbits.filter((r) => r.id !== rabbit.id).slice(0, 3);
 
   const facts = [
-    [t('breed'), rabbit.breed],
+    [t('breed'), rabbit.breedName],
     [t('color'), rabbit.color],
     [t('sex'), `${sexSymbol[rabbit.sex]} ${sexLabel}`],
     [t('born'), format.dateTime(new Date(rabbit.birthDate), 'long')],
@@ -104,7 +106,7 @@ export default async function RabbitPage({
   return (
     <div className="font-sans">
       <ProductData
-        name={`${rabbit.name}, ${rabbit.breed}`}
+        name={`${rabbit.name}, ${rabbit.breedName}`}
         description={rabbit.about}
         path={`/rabbits/${rabbit.slug}`}
         price={rabbit.price}
@@ -115,7 +117,7 @@ export default async function RabbitPage({
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
             href="/rabbits"
-            className="group mb-6 inline-flex items-center gap-2 text-small font-bold text-brand"
+            className="group mb-3 inline-flex min-h-11 items-center gap-2 text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180 transition-transform duration-(--duration-base) group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
             {t('back')}
@@ -141,7 +143,9 @@ export default async function RabbitPage({
             {/* The details */}
             <div className="flex flex-col gap-6">
               <div className="intro-1">
-                <p className="text-body font-bold text-brand">{rabbit.breed}</p>
+                <p className="text-body font-bold text-brand">
+                  {rabbit.breedName}
+                </p>
                 <h1 className="font-display text-display">{rabbit.name}</h1>
                 {rabbit.status === 'reserved' && (
                   <p className="mt-2 inline-block rounded-full bg-ink px-4 py-1 text-small font-bold text-white">
@@ -201,14 +205,15 @@ export default async function RabbitPage({
                 </ul>
               )}
 
-              {/* One compact row: order first, then WhatsApp and pairing */}
+              {/* One compact row: order first, then WhatsApp and pairing. On
+                  phones the first two are in the bar at the bottom */}
               <div className="intro-4 flex flex-wrap items-center gap-3">
                 {/* A reserved rabbit can only be asked about, not ordered or paired. */}
                 {rabbit.status === 'for_sale' && (
                   <>
                     <Link
                       href={`/order?rabbit=${rabbit.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
+                      className="hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
                     >
                       {t('order', { name: rabbit.name })}
                     </Link>
@@ -219,7 +224,11 @@ export default async function RabbitPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t('ask', { name: rabbit.name })}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card"
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card',
+                    // On phones it is in the bar, which a reserved one lacks.
+                    rabbit.status === 'for_sale' && 'max-lg:hidden',
+                  )}
                 >
                   <ChatIcon className="size-4" />
                   {tHeader('whatsapp')}
@@ -291,6 +300,17 @@ export default async function RabbitPage({
           ))}
         </ul>
       </section>
+
+      {rabbit.status === 'for_sale' && (
+        <OrderBar
+          name={rabbit.name}
+          detail={price}
+          href={`/order?rabbit=${rabbit.slug}`}
+          label={tHeader('order')}
+          ask={ask}
+          askLabel={t('ask', { name: rabbit.name })}
+        />
+      )}
     </div>
   );
 }

@@ -17,3 +17,14 @@ export function uniqueSlug(base: string, taken: Set<string>): string {
   while (taken.has(`${base}-${number}`)) number += 1;
   return `${base}-${number}`;
 }
+
+// The address that goes with a name: the one it has while it still fits, so
+// shared links keep working, else the first free one.
+export function slugFor(name: string, current: string, taken: Set<string>) {
+  const base = slugify(name);
+  const fits =
+    current === base ||
+    (current.startsWith(`${base}-`) &&
+      /^\d+$/.test(current.slice(base.length + 1)));
+  return fits ? current : uniqueSlug(base, taken);
+}

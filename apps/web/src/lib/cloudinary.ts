@@ -65,3 +65,36 @@ export async function destroyPhoto(photo: Photo) {
   );
   return response.ok;
 }
+
+type Used = { usage?: number; limit?: number; used_percent?: number };
+
+// How much of the Cloudinary plan the photos and videos use. Null when it
+// can't be read.
+export async function cloudinaryUsage() {
+  try {
+    const { cloudName, apiKey, apiSecret } = cloudinaryAccount();
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/usage`,
+      {
+        headers: { Authorization: `Basic ${btoa(`${apiKey}:${apiSecret}`)}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20_000),
+      },
+    );
+    if (!response.ok) return null;
+    const usage = (await response.json()) as {
+      credits?: Used;
+      storage?: Used;
+      bandwidth?: Used;
+    };
+    return {
+      // Only plans that count in credits have these.
+      credits: usage.credits?.usage ?? null,
+      limit: usage.credits?.limit ?? null,
+      storageBytes: usage.storage?.usage ?? 0,
+      bandwidthBytes: usage.bandwidth?.usage ?? 0,
+    };
+  } catch {
+    return null;
+  }
+}

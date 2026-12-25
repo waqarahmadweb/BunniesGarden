@@ -1,5 +1,6 @@
 'use server';
 
+import { and, eq, isNull } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { db } from '@/db';
 import { orders } from '@/db/schema';
@@ -73,7 +74,7 @@ export async function submitOrder(
   if (kind === 'rabbit') {
     const rabbit = rabbits.find((r) => r.slug === key);
     if (rabbit) {
-      item = `${rabbit.name} (${rabbit.breed}), ${money(rabbit.price)}`;
+      item = `${rabbit.name} (${rabbit.breedName}), ${money(rabbit.price)}`;
       ids.rabbitId = rabbit.id;
       ids.price = rabbit.price;
     }
@@ -93,7 +94,7 @@ export async function submitOrder(
     // A baby has no price yet: the owner agrees on it with the buyer.
     const litter = upcoming.find((l) => l.id === key);
     if (litter) {
-      item = `${t('baby')}: ${litter.breed}, ${tHome('upcoming.readyOn', {
+      item = `${t('baby')}: ${litter.breedName}, ${tHome('upcoming.readyOn', {
         date: format.dateTime(new Date(litter.readyDate), 'long'),
       })}`;
       ids.litterId = litter.id;
@@ -136,16 +137,33 @@ export async function submitOrder(
     if (data.get('website') || (await orderLimit.isOver(key)))
       throw new Error('Looks like spam');
     await orderLimit.count(key);
-    await db()
-      .insert(orders)
-      .values({
-        ...ids,
-        item,
-        name,
-        phone,
-        city: input.city.trim(),
-        note: input.note.trim(),
-      });
+    const values = {
+      ...ids,
+      item,
+      name,
+      phone,
+      city: input.city.trim(),
+      note: input.note.trim(),
+    };
+    // The same buyer asking for the same again, before it is answered, is one
+    // order: the newest details count.
+    const same = (['rabbitId', 'boyId', 'girlId', 'litterId'] as const).map(
+      (key) => (ids[key] ? eq(orders[key], ids[key]) : isNull(orders[key])),
+    );
+    const [sent] = await db()
+      .update(orders)
+      .set(values)
+      .where(
+        and(
+          eq(orders.phone, phone),
+          eq(orders.status, 'new'),
+          // "Not sure yet" has nothing else to tell it by.
+          input.item === 'unsure' ? eq(orders.item, item) : undefined,
+          ...same,
+        ),
+      )
+      .returning({ id: orders.id });
+    if (!sent) await db().insert(orders).values(values);
   } catch (error) {
     // The server log is the only place the owner can see why.
     // oxlint-disable-next-line no-console

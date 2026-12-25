@@ -47,14 +47,14 @@ export function SettingsForm({ current }: { current: SiteSettings }) {
           className={inputClass(error('whatsapp'))}
         />
       </Field>
-      <Field id="city" label={t('city')}>
-        <input
-          id="city"
-          name="city"
-          defaultValue={current.city ?? ''}
-          className={inputClass()}
-        />
-      </Field>
+      <BilingualField
+        name="city"
+        labelEn={t('city')}
+        labelUr={t('cityUr')}
+        en={current.city.en}
+        ur={current.city.ur === current.city.en ? '' : current.city.ur}
+        maxLength={60}
+      />
       <BilingualField
         name="delivery"
         labelEn={t('deliveryEn')}

@@ -6,6 +6,7 @@ import {
   BellIcon,
   BookIcon,
   CalendarIcon,
+  ChartIcon,
   CheckIcon,
   HeartIcon,
   HomeIcon,
@@ -15,6 +16,7 @@ import {
   SettingsIcon,
   StarIcon,
   UserIcon,
+  WalletIcon,
 } from '@/components/ui/icons';
 import { InstallButton } from '@/components/install-button';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -28,6 +30,8 @@ const sections = [
   { href: '/admin/pairs', key: 'pairs', icon: HeartIcon, tab: true },
   { href: '/admin/orders', key: 'orders', icon: OrderIcon, tab: false },
   { href: '/admin/care', key: 'care', icon: CheckIcon, tab: true },
+  { href: '/admin/costs', key: 'costs', icon: WalletIcon, tab: false },
+  { href: '/admin/visits', key: 'visits', icon: ChartIcon, tab: false },
   { href: '/admin/litters', key: 'litters', icon: CalendarIcon, tab: false },
   { href: '/admin/waiting', key: 'waiting', icon: BellIcon, tab: false },
   { href: '/admin/reviews', key: 'reviews', icon: StarIcon, tab: false },

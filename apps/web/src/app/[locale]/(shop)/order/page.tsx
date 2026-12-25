@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
-import { OrderForm } from '@/components/order/order-form';
+import { OrderForm, type OrderOptions } from '@/components/order/order-form';
+import { sexSymbol } from '@/components/rabbits/sex';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { FreeGifts } from '@/components/shop/free-gifts';
 import { ChatIcon } from '@/components/ui/icons';
-import { shopData } from '@/lib/shop';
+import type { Sex } from '@/lib/rabbits';
+import { shopData, type ShopRabbit } from '@/lib/shop';
 import { site } from '@/config/site';
 import { whatsappDisplay, whatsappLink } from '@/lib/whatsapp';
 import { submitOrder } from './actions';
@@ -28,36 +30,52 @@ export default async function OrderPage() {
     upcoming,
   } = await shopData(await getLocale());
   const money = (value: number) => format.number(value, 'money');
-  const sexLabel = (sex: 'male' | 'female') =>
-    sex === 'male' ? tHome('rabbit.male') : tHome('rabbit.female');
 
-  const options = {
-    rabbits: rabbits.map((rabbit) => ({
-      value: `rabbit:${rabbit.slug}`,
-      label: `${rabbit.name} (${sexLabel(rabbit.sex)}, ${rabbit.breed}), ${money(rabbit.price)}`,
-    })),
+  const pictureOf = (rabbit: ShopRabbit) => ({
+    photo: rabbit.photos[0],
+    coat: rabbit.coat,
+    lop: rabbit.lop,
+    sex: rabbit.sex,
+  });
+  // A single rabbit as a choice. `value` is what the form sends.
+  const choiceOf = (rabbit: ShopRabbit, value: string) => ({
+    value,
+    name: `${sexSymbol[rabbit.sex]} ${rabbit.name}`,
+    detail: rabbit.breedName,
+    price: money(rabbit.price),
+    pictures: [pictureOf(rabbit)],
+  });
+  const ofSex = (sex: Sex) =>
+    rabbits
+      .filter((rabbit) => rabbit.sex === sex)
+      .map((rabbit) => choiceOf(rabbit, rabbit.slug));
+
+  const options: OrderOptions = {
+    rabbits: rabbits.map((rabbit) => choiceOf(rabbit, `rabbit:${rabbit.slug}`)),
     pairs: pairs.map((pair) => ({
       value: `pair:${pair.id}`,
-      label: `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}, ${money(pair.price)}`,
+      name: `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}`,
+      detail: [...new Set([pair.male.breedName, pair.female.breedName])].join(
+        ' · ',
+      ),
+      price: money(pair.price),
+      // Its own photo of the two together, else one of each.
+      pictures: pair.photos[0]
+        ? [{ ...pictureOf(pair.male), photo: pair.photos[0] }]
+        : [pictureOf(pair.male), pictureOf(pair.female)],
     })),
     litters: upcoming.map((litter) => ({
       value: `litter:${litter.id}`,
-      label: `${litter.breed}, ${tHome('upcoming.readyOn', {
+      name: litter.breedName,
+      detail: tHome('upcoming.readyOn', {
         date: format.dateTime(new Date(litter.readyDate), 'long'),
-      })}`,
+      }),
+      pictures: [
+        { photo: litter.photos[0], coat: litter.coat, lop: litter.lop },
+      ],
     })),
-    boys: rabbits
-      .filter((rabbit) => rabbit.sex === 'male')
-      .map((rabbit) => ({
-        value: rabbit.slug,
-        label: `${rabbit.name}, ${money(rabbit.price)}`,
-      })),
-    girls: rabbits
-      .filter((rabbit) => rabbit.sex === 'female')
-      .map((rabbit) => ({
-        value: rabbit.slug,
-        label: `${rabbit.name}, ${money(rabbit.price)}`,
-      })),
+    boys: ofSex('male'),
+    girls: ofSex('female'),
   };
 
   return (

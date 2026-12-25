@@ -39,9 +39,9 @@
     cursor: pointer;
   }
 
-  /* Phones: room under the page for the pair total bar, so it never covers
-     the footer. */
-  body:has([data-pair-bar]) {
+  /* Phones: room under the page for a bar with the price and button, so it
+     never covers the footer. */
+  body:has([data-phone-bar]) {
     @variant max-lg {
       padding-bottom: calc(var(--spacing) * 20);
     }

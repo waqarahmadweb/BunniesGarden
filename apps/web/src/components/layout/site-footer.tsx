@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   ChatIcon,
   FacebookIcon,
@@ -35,6 +35,7 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
   const t = useTranslations('Footer');
   const nav = useTranslations('Header');
   const tHome = useTranslations('Home');
+  const city = contact.city[useLocale()];
   const links = socials.flatMap((social) => {
     const href = contact.social[social.key];
     return href ? [{ ...social, href }] : [];
@@ -64,12 +65,12 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
 
         <nav aria-label={t('pages')} className="flex flex-col gap-3">
           <h2 className="font-display text-h3">{t('pages')}</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col lg:gap-2">
             {pages.map((page) => (
               <li key={page.key}>
                 <Link
                   href={page.href}
-                  className="text-body text-white underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center text-body text-white underline-offset-4 hover:underline lg:min-h-0"
                 >
                   {nav(page.key)}
                 </Link>
@@ -97,10 +98,10 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
             app="shop"
             className="inline-flex items-center gap-2 self-start rounded-full px-5 py-3 text-body font-bold text-white ring-2 ring-white/60 transition-colors duration-(--duration-fast) hover:bg-white/15"
           />
-          {contact.city && (
+          {city && (
             <p className="flex items-center gap-2 text-body text-white">
               <PinIcon className="size-5" />
-              {contact.city}
+              {city}
             </p>
           )}
           {links.length > 0 && (
@@ -127,9 +128,12 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
       </div>
 
       <div className="border-t border-white/20">
-        <div className="mx-auto flex max-w-(--container-page) flex-wrap justify-between gap-x-6 gap-y-2 px-6 py-5 text-small text-white">
+        <div className="mx-auto flex max-w-(--container-page) flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-5 text-small text-white">
           <p>{t('rights', { brand: site.name })}</p>
-          <Link href="/privacy" className="underline underline-offset-4">
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 lg:min-h-0"
+          >
             {t('privacy')}
           </Link>
         </div>

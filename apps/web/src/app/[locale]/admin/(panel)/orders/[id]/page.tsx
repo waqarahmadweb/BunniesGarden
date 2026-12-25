@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import { OrderActions } from '@/components/admin/order-actions';
+import { OrderDelivery } from '@/components/admin/order-delivery';
 import { OrderNote } from '@/components/admin/order-note';
 import { OrderStatusPill } from '@/components/admin/order-status';
 import { RabbitPicture } from '@/components/rabbits/rabbit-picture';
@@ -14,8 +16,9 @@ import { orderById } from '@/lib/admin/orders';
 import { requireAdmin } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { orderNumber, takesOfEach } from '@/lib/order';
-import { currentPrice } from '@/lib/rabbits';
+import { currentPrice, todayIn } from '@/lib/rabbits';
 import { toWhatsappNumber, whatsappLink } from '@/lib/whatsapp';
+import { deleteOrder, forgetBuyer } from '../actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Admin.orders');
@@ -40,6 +43,15 @@ export default async function OrderPage({
       ? takesOfEach(order) *
         order.rabbits.reduce((sum, rabbit) => sum + currentPrice(rabbit), 0)
       : null;
+  const isOpen = order.status === 'new' || order.status === 'confirmed';
+  const hasDetails = [
+    order.name,
+    order.phone,
+    order.city,
+    order.note,
+    order.adminNote,
+    order.deliveryNote,
+  ].some(Boolean);
   const card = 'flex flex-col gap-4 rounded-xl bg-card p-5 shadow-card';
   const when = (date: Date) =>
     format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' });
@@ -149,7 +161,44 @@ export default async function OrderPage({
                 </span>
               </p>
             )}
+            {order.advance > 0 && (
+              <dl className="flex flex-col gap-1 text-body">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">{t('advance')}</dt>
+                  <dd className="font-bold">
+                    {format.number(order.advance, 'money')}
+                  </dd>
+                </div>
+                {isOpen && order.price !== null && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">{t('stillToPay')}</dt>
+                    <dd className="font-bold">
+                      {format.number(
+                        Math.max(0, order.price - order.advance),
+                        'money',
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </section>
+
+          {order.status !== 'cancelled' && (
+            <section className={card}>
+              <h2 className="font-display text-h3">{t('delivery')}</h2>
+              <OrderDelivery
+                id={order.id}
+                today={todayIn(site.timeZone)}
+                saved={{
+                  advance: order.advance,
+                  way: order.deliveryWay,
+                  deliverOn: order.deliverOn,
+                  note: order.deliveryNote,
+                }}
+              />
+            </section>
+          )}
 
           {!order.manual && (
             <section className={card}>
@@ -232,6 +281,35 @@ export default async function OrderPage({
           </section>
         </div>
       </div>
+
+      {(order.status === 'new' || order.status === 'cancelled') && (
+        <ConfirmDelete
+          id={order.id}
+          action={deleteOrder}
+          labels={{
+            open: t('delete'),
+            text: t('deleteText'),
+            sure: t('deleteSure'),
+            cancel: t('keep'),
+          }}
+        />
+      )}
+      {order.status === 'confirmed' && (
+        <p className="text-small text-muted">{t('deleteFirst')}</p>
+      )}
+      {/* A sale stays, for the totals: only the buyer is forgotten. */}
+      {order.status === 'done' && hasDetails && (
+        <ConfirmDelete
+          id={order.id}
+          action={forgetBuyer}
+          labels={{
+            open: t('forget'),
+            text: t('forgetText'),
+            sure: t('forgetSure'),
+            cancel: t('keep'),
+          }}
+        />
+      )}
     </div>
   );
 }

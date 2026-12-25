@@ -11,10 +11,13 @@ import {
 } from 'react';
 import { translationsDone } from '@/lib/translate';
 
-// Everything in the form as one text, to see whether anything changed.
+// Everything in the form as one text, to see whether anything changed. Not the
+// "...Was" fields: they hold what was saved, not what the owner typed.
 const contents = (data: FormData) =>
   new URLSearchParams(
-    [...data].map(([key, value]) => [key, String(value)]),
+    [...data]
+      .filter(([key]) => !key.endsWith('Was'))
+      .map(([key, value]) => [key, String(value)]),
   ).toString();
 
 // useActionState for the admin's bigger forms. Sent by hand, because a plain

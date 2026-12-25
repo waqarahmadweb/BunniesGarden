@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/layout/page-hero';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { ChatIcon, PhoneIcon, PinIcon, PlusIcon } from '@/components/ui/icons';
@@ -18,6 +18,7 @@ export default async function ContactPage() {
   const t = await getTranslations('ContactPage');
   const tHome = await getTranslations('Home');
   const contact = await siteSettings();
+  const city = contact.city[await getLocale()];
   const number = whatsappDisplay(contact.whatsapp);
 
   return (
@@ -55,12 +56,12 @@ export default async function ContactPage() {
               {t('call')} <bdi dir="ltr">{number}</bdi>
             </span>
           </a>
-          {contact.city && (
+          {city && (
             <p className="flex items-center gap-3 rounded-xl bg-card p-5 text-body font-bold shadow-card">
               <span className="grid size-11 place-items-center rounded-full bg-meadow text-brand">
                 <PinIcon className="size-5" />
               </span>
-              {t('city', { city: contact.city })}
+              {t('city', { city })}
             </p>
           )}
           <DeliveryInfo />

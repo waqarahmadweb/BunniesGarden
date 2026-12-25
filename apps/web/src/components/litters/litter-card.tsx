@@ -17,7 +17,7 @@ export function LitterCard({ litter }: { litter: ShopUpcoming }) {
           photos={litter.photos}
           coat={litter.coat}
           lop={litter.lop}
-          alt={litter.breed}
+          alt={litter.breedName}
           sizes="(min-width: 640px) 16rem, 100vw"
           artClassName="mx-auto h-full max-w-full motion-safe:group-hover:animate-hop"
         />
@@ -35,7 +35,7 @@ export function LitterCard({ litter }: { litter: ShopUpcoming }) {
               href={`/coming-soon/${litter.slug}`}
               className="after:absolute after:inset-0 after:rounded-xl"
             >
-              {litter.breed}
+              {litter.breedName}
             </Link>
           </h3>
           <p className="text-small font-bold text-brand">

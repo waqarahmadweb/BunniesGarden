@@ -43,10 +43,12 @@ src/
       admin/
         (auth)/          login/ and setup/ (one-time owner account)
         (panel)/         the admin frame: menu, reminders bell, sign-out
-          overview/      new orders, care due and sales this month
+          overview/      new orders, care due, profit and sales
           care/          care to-do list with history
           rabbits/       rabbits list, new/, [id]/ edit
           pairs/         ready-made pairs list, new/, [id]/ edit with photos
+          costs/         what is spent on the rabbits, for the profit
+          visits/        visitors (Vercel) and photo storage credits (Cloudinary)
           litters/       Coming soon litters list, new/, [id]/ edit with photos,
                          [id]/list/ turns the babies into rabbits
           waiting/       buyers who asked for a breed

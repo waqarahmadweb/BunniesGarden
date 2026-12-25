@@ -153,6 +153,17 @@
       "all": "All litters"
     }
   },
+  "Breeds": {
+    "Holland Lop": "Holland Lop",
+    "Mini Lop": "Mini Lop",
+    "Lionhead": "Lionhead",
+    "Netherland Dwarf": "Netherland Dwarf",
+    "Dutch": "Dutch",
+    "Angora": "Angora",
+    "Mini Rex": "Mini Rex",
+    "New Zealand White": "New Zealand White",
+    "Desi (local)": "Desi (local)"
+  },
   "Rabbit": {
     "back": "All rabbits",
     "breed": "Breed",
@@ -230,13 +241,10 @@
     "title": "Order a rabbit",
     "intro": "Fill this in and I will call or message you to agree on the day and place.",
     "what": "What would you like?",
-    "pickOne": "Choose one",
     "groupRabbits": "Single rabbits",
     "groupPairs": "Ready-made pairs",
     "custom": "Make my own pair",
     "notSure": "Not sure yet, please help me choose",
-    "boy": "Boy",
-    "girl": "Girl",
     "pickBoy": "Choose a boy",
     "pickGirl": "Choose a girl",
     "name": "Your name",
@@ -264,7 +272,8 @@
     "groupLitters": "Babies coming soon",
     "privacy": "Your details are used only for your order.",
     "privacyLink": "Privacy",
-    "pair": "Pair"
+    "pair": "Pair",
+    "notSureText": "No problem. Send the form and I will help you choose."
   },
   "AboutPage": {
     "title": "About me",
@@ -402,7 +411,7 @@
     "intro": "What this site keeps about you, in plain words.",
     "what": {
       "title": "What I keep",
-      "text": "Only what you type yourself: your name, phone number, city and note from the order form, or your name and number when you ask me to tell you about a breed."
+      "text": "Only what you tell me: your name, phone number, city and note from the order form, the address if I deliver to you, or your name and number when you ask me to tell you about a breed."
     },
     "why": {
       "title": "Why",
@@ -443,7 +452,9 @@
       "close": "Close the menu",
       "overview": "Overview",
       "waiting": "Waiting list",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "costs": "Costs",
+      "visits": "Visitors"
     },
     "bell": {
       "label": "Reminders",
@@ -578,7 +589,8 @@
         "price": "Please write a price for a rabbit that is for sale.",
         "color": "Please write the colour in English.",
         "salePrice": "The sale price must be lower than the price.",
-        "quantity": "Use a number from 1 to 99."
+        "quantity": "Use a number from 1 to 99.",
+        "stock": "The stock or status changed while this form was open, for example by a sale. Check both, then save again."
       },
       "search": "Search by name, breed or colour",
       "filter": "Show rabbits",
@@ -676,7 +688,8 @@
       "contact": "Contact details",
       "whatsapp": "WhatsApp number",
       "whatsappHint": "A Pakistani mobile, for example 0300 1234567.",
-      "city": "City for pick-up (optional)",
+      "city": "City for pick-up (English, optional)",
+      "cityUr": "City for pick-up (Urdu, optional)",
       "instagram": "Instagram link (optional)",
       "facebook": "Facebook link (optional)",
       "youtube": "YouTube link (optional)",
@@ -779,7 +792,30 @@
       "paidError": "Please write the price in whole rupees.",
       "changePrice": "Change the price",
       "savePrice": "Save price",
-      "goBack": "Back"
+      "goBack": "Back",
+      "advance": "Paid in advance",
+      "stillToPay": "Still to pay",
+      "delivery": "Advance and delivery",
+      "advanceField": "Paid in advance (PKR)",
+      "advanceError": "Use whole rupees, not more than the price.",
+      "way": "How they get it",
+      "ways": {
+        "none": "Not agreed yet",
+        "pickup": "Pick-up",
+        "delivery": "Delivery"
+      },
+      "deliverOn": "Day (optional)",
+      "deliverOnError": "Please choose a day.",
+      "deliveryNote": "Address or cargo details",
+      "deliveryNoteHint": "For example: the address, the bus cargo company, the receipt number.",
+      "saveDelivery": "Save details",
+      "delete": "Delete order",
+      "deleteText": "Delete this order and the buyer's details for good?",
+      "deleteSure": "Yes, delete it",
+      "deleteFirst": "To delete this order, cancel it first. Its rabbits then go back on sale.",
+      "forget": "Delete the buyer's details",
+      "forgetText": "Delete the name, phone, city, address and notes for good? The sale stays in your totals.",
+      "forgetSure": "Yes, delete them"
     },
     "guides": {
       "title": "Care guides",
@@ -941,7 +977,12 @@
       "averageHint": "for one rabbit",
       "rabbitsSold": "{count, plural, one {# rabbit sold} other {# rabbits sold}}",
       "byMonth": "Earned each month (PKR)",
-      "byBreed": "Best-selling breeds"
+      "byBreed": "Best-selling breeds",
+      "profitTitle": "Profit",
+      "profitThisMonth": "This month",
+      "profitAll": "In total",
+      "spent": "after {amount} costs",
+      "seeCosts": "See and add costs"
     },
     "waiting": {
       "title": "Waiting list",
@@ -1021,6 +1062,65 @@
         "price": "Please write what was paid.",
         "soldOn": "Please choose a date, not in the future."
       }
+    },
+    "costs": {
+      "title": "Costs",
+      "intro": "What you spend on the rabbits. The overview takes it off your sales to show the profit.",
+      "kind": "What for",
+      "kinds": {
+        "feed": "Feed and hay",
+        "vet": "Vet and medicine",
+        "other": "Other"
+      },
+      "amount": "Amount (PKR)",
+      "spentOn": "Day",
+      "note": "Note (optional)",
+      "save": "Add cost",
+      "saving": "Saving...",
+      "empty": "No costs yet. Add the first one above.",
+      "remove": "Delete",
+      "removeSure": "Yes, delete it",
+      "keep": "Keep it",
+      "errors": {
+        "amount": "Please write the amount in whole rupees.",
+        "spentOn": "Please choose a day, not in the future."
+      }
+    },
+    "visits": {
+      "title": "Visitors",
+      "intro": "Who visits the live site. Admin pages are not counted.",
+      "day": "Last 24 hours",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "pageviews": "{count, plural, one {# page opened} other {# pages opened}}",
+      "visitors": "{count, plural, one {# visitor} other {# visitors}}",
+      "byDay": "Visitors each day",
+      "countries": "Countries",
+      "devices": "Devices",
+      "systems": "Android and iPhone",
+      "pages": "Most visited pages",
+      "period": "Last 30 days. Someone who comes back on another day counts again.",
+      "device": {
+        "mobile": "Phone",
+        "desktop": "Computer",
+        "tablet": "Tablet"
+      },
+      "other": "Other",
+      "none": "No visits yet.",
+      "problem": {
+        "missing": "Not connected yet. Add ANALYTICS_TOKEN and ANALYTICS_PROJECT_ID to the settings on Vercel.",
+        "token": "Vercel did not accept the token. It may be wrong or expired: make a new one.",
+        "project": "Vercel did not find the project. Check ANALYTICS_PROJECT_ID, and add ANALYTICS_TEAM_ID if the project belongs to a team.",
+        "failed": "The visitor numbers could not be read right now. Try again later."
+      },
+      "storage": "Photo storage credits",
+      "storageText": "Cloudinary, the service that keeps your photos and videos. Last 30 days.",
+      "credits": "{used} of {limit} credits used",
+      "creditsOnly": "{used} credits used",
+      "creditsLow": "Almost used up. Delete old videos, or move to a bigger plan.",
+      "stored": "Photos and videos kept",
+      "sent": "Sent to visitors",
+      "storageFailed": "The credits could not be read right now. Try again later."
     }
   },
   "NotFound": {

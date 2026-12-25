@@ -6,13 +6,13 @@ import { db } from '@/db';
 import { pairs } from '@/db/schema';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
-import { pairById, pairChoices } from '@/lib/admin/pairs';
+import { pairById, pairChoices, pairName } from '@/lib/admin/pairs';
 import { newWithPhotos } from '@/lib/admin/photos';
 import { assertAdmin } from '@/lib/auth';
 import { destroyPhoto } from '@/lib/cloudinary';
 import { customPairPrice } from '@/lib/rabbits';
 import { shopTag } from '@/lib/shop';
-import { slugify, uniqueSlug } from '@/lib/slug';
+import { slugFor, slugify, uniqueSlug } from '@/lib/slug';
 
 type PairError = 'boy' | 'girl' | 'price' | 'exists';
 export type PairFormState = {
@@ -87,24 +87,28 @@ export async function savePair(
     aboutUr: text('aboutUr', 600),
   };
 
-  if (existing) {
-    await db().update(pairs).set(input).where(eq(pairs.id, existing.id));
-    updateTag(shopTag);
-    refresh();
-    return { errors: {}, saved: previous.saved + 1 };
-  }
-
   const taken = new Set(
     (await db().select({ slug: pairs.slug }).from(pairs)).map(
       (row) => row.slug,
     ),
   );
+  if (existing) {
+    const slug = slugFor(pairName(male, female), existing.slug, taken);
+    await db()
+      .update(pairs)
+      .set({ ...input, slug })
+      .where(eq(pairs.id, existing.id));
+    updateTag(shopTag);
+    refresh();
+    return { errors: {}, saved: previous.saved + 1 };
+  }
+
   await db()
     .insert(pairs)
     .values({
       ...input,
       ...newWithPhotos('pair', data),
-      slug: uniqueSlug(slugify(`${male.name} and ${female.name}`), taken),
+      slug: uniqueSlug(slugify(pairName(male, female)), taken),
     });
   updateTag(shopTag);
   return redirect({ href: '/admin/pairs', locale: localeOf(data) });

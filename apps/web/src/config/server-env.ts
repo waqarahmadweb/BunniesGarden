@@ -34,4 +34,16 @@ export const serverEnv = {
   get CLOUDINARY_URL() {
     return required('CLOUDINARY_URL');
   },
+  // Visitor numbers in the admin, from Vercel. Optional: without the first
+  // two, the page says what is missing.
+  get ANALYTICS_TOKEN() {
+    return process.env.ANALYTICS_TOKEN?.trim() || null;
+  },
+  get ANALYTICS_PROJECT_ID() {
+    return process.env.ANALYTICS_PROJECT_ID?.trim() || null;
+  },
+  // Only when the project belongs to a Vercel team.
+  get ANALYTICS_TEAM_ID() {
+    return process.env.ANALYTICS_TEAM_ID?.trim() || null;
+  },
 };

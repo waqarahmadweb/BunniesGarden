@@ -12,6 +12,7 @@ import { Link } from '@/i18n/navigation';
 // "Tell me when you have this breed": the owner gets the buyer's number.
 export function BreedAlertForm({ breed: first = '' }: { breed?: string }) {
   const t = useTranslations('BreedAlert');
+  const tBreed = useTranslations('Breeds');
   const [state, action, pending] = useActionState(askForBreed, {
     status: 'idle',
     errors: {},
@@ -67,7 +68,9 @@ export function BreedAlertForm({ breed: first = '' }: { breed?: string }) {
             >
               <option value="">{t('any')}</option>
               {breeds.map((breed) => (
-                <option key={breed.name}>{breed.name}</option>
+                <option key={breed.name} value={breed.name}>
+                  {tBreed(breed.name)}
+                </option>
               ))}
             </select>
           </Field>

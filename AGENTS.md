@@ -58,6 +58,8 @@ These are the business rules. Code follows them; change them here first.
 - In the admin, sold rabbits show only in their own group, not in "All".
 - A rabbit's page names its parents when they are ours, also when a parent
   is a pet.
+- A page address follows the name: renaming a rabbit changes its address and
+  those of its pairs. Old addresses stop working.
 - Health facts (vaccinated, dewormed, litter trained) show only when true.
   Nothing is said about the rest.
 - A sold rabbit's page stays up, says "Sold" and leads to similar rabbits.
@@ -85,6 +87,8 @@ These are the business rules. Code follows them; change them here first.
 - A cargo box, feed and hay come free with every rabbit and pair.
 - When a rabbit is reserved or sold, every pair that holds it is hidden.
 - Money is stored as whole rupees (integers), never as floats.
+- The database itself refuses a wrong price or stock (the checks in
+  `apps/web/src/db/schema.ts`), as the last guard behind the forms.
 
 ### Buying
 
@@ -98,8 +102,21 @@ These are the business rules. Code follows them; change them here first.
 - **Every sale is an order.** A sale made outside the site is written in by the
   owner (Orders, Add a sale), and the overview counts sold orders. Undoing a
   sale cancels the order and puts its rabbits back on sale.
+- The same buyer (phone number) asking for the same again, before the owner
+  has answered, is one order. The newest details count.
+- An order can hold an advance, how the buyer gets the rabbit (pick-up or
+  delivery), the day, and the address or cargo details. Only the owner sees
+  them.
+- **Deleting:** a new or cancelled order can be deleted. A confirmed one is
+  cancelled first. A sale stays for the totals; only the buyer's details are
+  deleted.
 - The WhatsApp button opens a chat with a ready message naming the rabbit or
   pair, its price and its link.
+
+### Costs and profit (admin)
+
+- The owner writes in what is spent: feed, vet or other, with the day.
+- **Profit** is the sold orders less the costs of the same month or year.
 
 ### Care to-do list (admin)
 

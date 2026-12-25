@@ -52,7 +52,7 @@ export default async function GuidePage({
         <div className="mx-auto flex max-w-(--container-prose) flex-col gap-4 px-6 pt-8 pb-12">
           <Link
             href="/guides"
-            className="group inline-flex items-center gap-2 self-start text-small font-bold text-brand"
+            className="group inline-flex min-h-11 items-center gap-2 self-start text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180 transition-transform duration-(--duration-base) group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
             {t('back')}

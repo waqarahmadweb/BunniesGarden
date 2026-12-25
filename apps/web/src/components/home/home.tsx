@@ -62,12 +62,14 @@ export async function Home() {
               {t('titleLead')}{' '}
               <span className="relative inline-block text-brand">
                 {t('titleAccent')}
-                {/* A carrot-orange line drawn under the words */}
+                {/* A carrot-orange line drawn under the words. Urdu takes two
+                    lines on phones and in two columns: there it is as long as
+                    the last one, and drawn from the right. */}
                 <svg
                   viewBox="0 0 300 20"
                   preserveAspectRatio="none"
                   aria-hidden
-                  className="absolute inset-x-0 -bottom-2 h-3 w-full"
+                  className="absolute start-0 -bottom-2 h-3 w-full rtl:-scale-x-100 rtl:max-sm:w-2/3 rtl:lg:w-2/3"
                 >
                   <path
                     d="M3 14C60 5 140 3 297 9"
@@ -90,9 +92,10 @@ export async function Home() {
               >
                 {t('heroRabbits')}
               </a>
+              {/* Not on phones: "Pairs" is always in their bottom bar. */}
               <Link
                 href="/pairs#build"
-                className="rounded-full bg-card px-6 py-3 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
+                className="max-sm:hidden rounded-full bg-card px-6 py-3 text-body font-bold text-brand shadow-card transition duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-pop"
               >
                 {t('heroBuild')}
               </Link>

@@ -95,7 +95,7 @@ export function stockUpdates(
     const next = moveStock(rabbit, held.get(rabbit.id) ?? 0, change);
     // The shop can't show one without a price and colour: it stays at home.
     if (
-      next.status === 'for_sale' &&
+      (next.status === 'for_sale' || next.status === 'reserved') &&
       (rabbit.price === null || !rabbit.colorEn)
     )
       next.status = 'pet';

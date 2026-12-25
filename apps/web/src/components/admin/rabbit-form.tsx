@@ -21,6 +21,18 @@ import { useNewId, useSaveForm } from './use-save-form';
 
 const statuses = ['pet', 'for_sale', 'reserved'] as const;
 
+// A field that follows its saved value until the owner changes it, for what a
+// sale can change while the form is open. Also gives the saved value it knows.
+function useFollowing<Value>(saved: Value) {
+  const [known, setKnown] = useState(saved);
+  const [value, setValue] = useState(saved);
+  if (saved !== known) {
+    setKnown(saved);
+    if (value === known) setValue(saved);
+  }
+  return [value, setValue, known] as const;
+}
+
 // Add a rabbit, with its photos in the same form.
 export function NewRabbitForm({
   newId,
@@ -58,7 +70,10 @@ export function RabbitForm({
   });
   const [breed, setBreed] = useState(rabbit?.breed ?? defaultBreed);
   const [coat, setCoat] = useState(rabbit?.coat ?? defaultCoat);
-  const [status, setStatus] = useState(rabbit?.status ?? 'pet');
+  const [status, setStatus, statusWas] = useFollowing(rabbit?.status ?? 'pet');
+  const [quantity, setQuantity] = useFollowing(
+    String(Math.max(1, rabbit?.quantity ?? 1)),
+  );
   const [uploading, setUploading] = useState(false);
   // Sold with an order: the order has the day and price, and can be undone.
   const inOrder = rabbit?.status === 'sold' && saleOrder !== undefined;
@@ -73,7 +88,14 @@ export function RabbitForm({
       className="grid gap-5 rounded-xl bg-card p-5 shadow-card sm:grid-cols-2 sm:p-8"
     >
       <input type="hidden" name="locale" value={locale} />
-      {rabbit && <input type="hidden" name="id" value={rabbit.id} />}
+      {rabbit && (
+        <>
+          <input type="hidden" name="id" value={rabbit.id} />
+          {/* The stock this form knows, to notice a sale in the meantime. */}
+          <input type="hidden" name="statusWas" value={statusWas} />
+          <input type="hidden" name="quantityWas" value={rabbit.quantity} />
+        </>
+      )}
 
       <Field id="name" label={t('form.name')} error={error('name')}>
         <input
@@ -227,7 +249,8 @@ export function RabbitForm({
             min={1}
             max={99}
             dir="ltr"
-            defaultValue={Math.max(1, rabbit?.quantity ?? 1)}
+            value={quantity}
+            onChange={(event) => setQuantity(event.target.value)}
             aria-describedby={describedBy(
               'quantity',
               t('form.quantityHint'),
@@ -319,6 +342,14 @@ export function RabbitForm({
         </>
       )}
 
+      {error('stock') && (
+        <p
+          role="alert"
+          className="rounded-lg bg-error-soft p-3 text-small font-bold text-error sm:col-span-2"
+        >
+          {error('stock')}
+        </p>
+      )}
       <div className="flex items-center gap-4 sm:col-span-2">
         <SubmitButton
           pending={pending || uploading}

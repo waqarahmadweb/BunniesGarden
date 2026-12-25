@@ -1,23 +1,31 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import type { OrderState } from '@/app/[locale]/(shop)/order/actions';
 import { ChatIcon, SpinnerIcon } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { OrderField } from '@/lib/order';
 import { Logo } from '@/components/layout/logo';
-
-type Option = { value: string; label: string };
+import { PhotoChoices, type Choice } from './photo-choices';
 
 export type OrderOptions = {
-  rabbits: Option[];
-  pairs: Option[];
-  litters: Option[];
-  boys: Option[];
-  girls: Option[];
+  rabbits: Choice[];
+  pairs: Choice[];
+  litters: Choice[];
+  boys: Choice[];
+  girls: Choice[];
 };
+
+const kinds = ['rabbit', 'pair', 'custom', 'litter', 'unsure'] as const;
+type Kind = (typeof kinds)[number];
+
+// The one a link asked for comes first, so it is in view on phones.
+const putFirst = (choices: Choice[], value: string) =>
+  choices.toSorted(
+    (a, b) => Number(b.value === value) - Number(a.value === value),
+  );
 
 // The order form. Every field is controlled, so nothing typed is lost when
 // the server sends back an error. Big fields and one clear button, for
@@ -44,33 +52,45 @@ export function OrderForm({
     note: '',
   });
 
+  const [kind, setKind] = useState<Kind>(
+    options.rabbits.length > 0
+      ? 'rabbit'
+      : options.litters.length > 0
+        ? 'litter'
+        : 'unsure',
+  );
+  const [linked, setLinked] = useState({ item: '', boy: '', girl: '' });
+
   // Links from rabbit and pair pages fill in what to order:
   // ?rabbit=<slug>, ?pair=<id>, ?litter=<id>, or ?boy=<slug>&girl=<slug>.
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    const rabbit = query.get('rabbit');
-    const pair = query.get('pair');
-    const litter = query.get('litter');
-    const boy = query.get('boy');
-    const girl = query.get('girl');
-    setValues((current) => {
-      if (rabbit) return { ...current, item: `rabbit:${rabbit}` };
-      if (pair) return { ...current, item: `pair:${pair}` };
-      if (litter) return { ...current, item: `litter:${litter}` };
-      if (boy || girl) {
-        return { ...current, item: 'custom', boy: boy ?? '', girl: girl ?? '' };
-      }
-      return current;
-    });
+    const boy = query.get('boy') ?? '';
+    const girl = query.get('girl') ?? '';
+    const one = (['rabbit', 'pair', 'litter'] as const).find((key) =>
+      query.get(key),
+    );
+    if (!one && !boy && !girl) return;
+    const asked = one
+      ? { item: `${one}:${query.get(one)}`, boy: '', girl: '' }
+      : { item: 'custom', boy, girl };
+    setKind(one ?? 'custom');
+    setLinked(asked);
+    setValues((current) => ({ ...current, ...asked }));
   }, []);
+
+  const pickKind = (next: Kind) => {
+    setKind(next);
+    // These two have nothing more to pick as the item itself.
+    const item = next === 'custom' || next === 'unsure' ? next : '';
+    setValues((current) => ({ ...current, item }));
+  };
+  const pick = (field: 'item' | 'boy' | 'girl') => (value: string) =>
+    setValues((current) => ({ ...current, [field]: value }));
 
   const set =
     (field: keyof typeof values) =>
-    (
-      event: React.ChangeEvent<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >,
-    ) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setValues((current) => ({ ...current, [field]: event.target.value }));
 
   const errors = state.status === 'error' ? state.errors : {};
@@ -114,9 +134,35 @@ export function OrderForm({
       errors[field] ? 'border-error' : 'border-field',
     );
 
+  const kindLabel: Record<Kind, string> = {
+    rabbit: t('groupRabbits'),
+    pair: t('groupPairs'),
+    custom: t('custom'),
+    litter: t('groupLitters'),
+    unsure: t('notSure'),
+  };
+  const lists = {
+    rabbit: options.rabbits,
+    pair: options.pairs,
+    litter: options.litters,
+  };
+  // Only what there is right now.
+  const shownKinds = kinds.filter((option) =>
+    option === 'custom'
+      ? options.boys.length > 0 && options.girls.length > 0
+      : option === 'unsure' || lists[option].length > 0,
+  );
+
   return (
     <form
       action={formAction}
+      // Sent by hand: a plain form action empties the form after each answer,
+      // which would untick the picked photo.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+      }}
       noValidate
       className="flex flex-col gap-6 rounded-xl bg-card p-6 shadow-pop sm:p-8"
     >
@@ -131,80 +177,71 @@ export function OrderForm({
         className="hidden"
       />
 
-      <Field label={t('what')} error={errorFor('item')} id="item">
-        <select
-          id="item"
-          name="item"
-          value={values.item}
-          onChange={set('item')}
-          aria-invalid={Boolean(errors.item)}
-          aria-describedby={errors.item ? 'item-error' : undefined}
-          className={fieldClass('item')}
-        >
-          <option value="">{t('pickOne')}</option>
-          <optgroup label={t('groupRabbits')}>
-            {options.rabbits.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={t('groupPairs')}>
-            {options.pairs.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </optgroup>
-          {options.litters.length > 0 && (
-            <optgroup label={t('groupLitters')}>
-              {options.litters.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          <option value="custom">{t('custom')}</option>
-          <option value="unsure">{t('notSure')}</option>
-        </select>
-      </Field>
-
-      {values.item === 'custom' && (
-        <div className="grid gap-4 rounded-lg bg-meadow p-4 motion-safe:animate-pop sm:grid-cols-2">
-          {(
-            [
-              ['boy', t('boy'), t('pickBoy'), options.boys],
-              ['girl', t('girl'), t('pickGirl'), options.girls],
-            ] as const
-          ).map(([field, label, placeholder, list]) => (
-            <Field
-              key={field}
-              label={label}
-              id={field}
-              error={field === 'boy' ? errorFor('boy') : null}
+      <fieldset>
+        <legend className="mb-2 text-body font-bold">{t('what')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {shownKinds.map((option) => (
+            <label
+              key={option}
+              className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-chip px-4 text-small font-bold transition-colors duration-(--duration-fast) has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
-              <select
-                id={field}
-                name={field}
-                value={values[field]}
-                onChange={set(field)}
-                aria-invalid={field === 'boy' && Boolean(errors.boy)}
-                aria-describedby={
-                  field === 'boy' && errors.boy ? 'boy-error' : undefined
-                }
-                className={fieldClass(field)}
-              >
-                <option value="">{placeholder}</option>
-                {list.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              <input
+                type="radio"
+                name="kind"
+                value={option}
+                checked={kind === option}
+                onChange={() => pickKind(option)}
+                className="sr-only"
+              />
+              {kindLabel[option]}
+            </label>
           ))}
         </div>
+      </fieldset>
+
+      {(kind === 'rabbit' || kind === 'pair' || kind === 'litter') && (
+        <PhotoChoices
+          // A new row for a linked one: the old would stay scrolled to where
+          // its first card has moved.
+          key={`${kind} ${linked.item}`}
+          id="item"
+          legend={kindLabel[kind]}
+          choices={putFirst(lists[kind], linked.item)}
+          selected={values.item}
+          error={errorFor('item')}
+          onSelect={pick('item')}
+        />
+      )}
+      {kind === 'custom' && (
+        <>
+          <input type="hidden" name="item" value="custom" />
+          <PhotoChoices
+            key={`boy ${linked.boy}`}
+            id="boy"
+            legend={t('pickBoy')}
+            choices={putFirst(options.boys, linked.boy)}
+            selected={values.boy}
+            error={errorFor('boy')}
+            onSelect={pick('boy')}
+          />
+          <PhotoChoices
+            key={`girl ${linked.girl}`}
+            id="girl"
+            legend={t('pickGirl')}
+            choices={putFirst(options.girls, linked.girl)}
+            selected={values.girl}
+            error={null}
+            onSelect={pick('girl')}
+          />
+        </>
+      )}
+      {kind === 'unsure' && (
+        <>
+          <input type="hidden" name="item" value="unsure" />
+          <p className="rounded-lg bg-meadow p-4 text-body">
+            {t('notSureText')}
+          </p>
+        </>
       )}
 
       <div className="grid gap-6 sm:grid-cols-2">

@@ -280,3 +280,20 @@ export function InstallIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function WalletIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2H4Zm0 0A2.5 2.5 0 0 1 6.5 5H17v2.5" />
+      <circle cx="16" cy="13.25" r="1" />
+    </svg>
+  );
+}
+
+export function ChartIcon({ className }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 20h16M7 16v-4M12 16V6M17 16V9" />
+    </svg>
+  );
+}

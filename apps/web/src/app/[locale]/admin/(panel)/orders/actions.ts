@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
@@ -227,4 +227,86 @@ export async function saveOrderNote(
     .where(eq(orders.id, id));
   refresh();
   return { saved: previous.saved + 1 };
+}
+
+// Deletes an order for good, with the buyer's details. Only one that holds no
+// rabbits and is no sale: a confirmed one is cancelled first.
+export async function deleteOrder(data: FormData) {
+  await assertAdmin();
+  const id = String(data.get('id') ?? '');
+  if (/^[0-9a-f-]{36}$/i.test(id))
+    await db()
+      .delete(orders)
+      .where(
+        and(eq(orders.id, id), inArray(orders.status, ['new', 'cancelled'])),
+      );
+  const value = String(data.get('locale'));
+  return redirect({
+    href: '/admin/orders',
+    locale: routing.locales.includes(value as Locale)
+      ? (value as Locale)
+      : routing.defaultLocale,
+  });
+}
+
+// Forgets who bought it, and keeps the sale for the totals.
+export async function forgetBuyer(data: FormData) {
+  await assertAdmin();
+  const id = String(data.get('id') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await db()
+    .update(orders)
+    .set({
+      name: '',
+      phone: '',
+      city: '',
+      note: '',
+      adminNote: '',
+      deliveryNote: '',
+    })
+    .where(and(eq(orders.id, id), eq(orders.status, 'done')));
+  refresh();
+}
+
+type DeliveryField = 'advance' | 'deliverOn';
+export type DeliveryState = {
+  errors: Partial<Record<DeliveryField, DeliveryField>>;
+  saved: number;
+};
+
+// Saves what was paid in advance, and how and when the buyer gets the rabbit.
+export async function saveOrderDelivery(
+  previous: DeliveryState,
+  data: FormData,
+): Promise<DeliveryState> {
+  await assertAdmin();
+  const text = (key: string, max = 40) =>
+    String(data.get(key) ?? '')
+      .trim()
+      .slice(0, max);
+  const order = await orderById(text('id'));
+  if (!order) return previous;
+  const advance = Number(text('advance') || 0);
+  const way = text('deliveryWay');
+  const deliverOn = text('deliverOn');
+
+  const errors: DeliveryState['errors'] = {};
+  // An advance is part of the price, never more.
+  if (!isPrice(advance) || (order.price !== null && advance > order.price))
+    errors.advance = 'advance';
+  if (deliverOn && !/^\d{4}-\d{2}-\d{2}$/.test(deliverOn))
+    errors.deliverOn = 'deliverOn';
+  if (Object.keys(errors).length > 0) return { ...previous, errors };
+
+  await db()
+    .update(orders)
+    .set({
+      advance,
+      deliveryWay: way === 'pickup' || way === 'delivery' ? way : null,
+      deliverOn: deliverOn || null,
+      deliveryNote: text('deliveryNote', 500),
+    })
+    .where(eq(orders.id, order.id));
+  refresh();
+  return { errors: {}, saved: previous.saved + 1 };
 }

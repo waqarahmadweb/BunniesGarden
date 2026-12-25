@@ -85,6 +85,20 @@
       "when": 1798134411605,
       "tag": "0011_classy_randall_flagg",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798192884381,
+      "tag": "0012_order_details_costs_and_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798192885975,
+      "tag": "0013_rename_addresses",
+      "breakpoints": true
     }
   ]
 }

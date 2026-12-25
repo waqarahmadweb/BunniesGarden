@@ -34,7 +34,7 @@ export async function SoldRabbitPage({
         <div className="mx-auto flex max-w-(--container-page) flex-col gap-6 px-6 pt-8 pb-16">
           <Link
             href="/rabbits"
-            className="inline-flex items-center gap-2 self-start text-small font-bold text-brand"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180" />
             {tRabbit('back')}

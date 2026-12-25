@@ -55,7 +55,7 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="font-display text-h2">{rabbit.name}</h3>
-            <p className="text-small text-muted">{rabbit.breed}</p>
+            <p className="text-small text-muted">{rabbit.breedName}</p>
           </div>
           <p className="flex flex-col items-end font-display text-h3 whitespace-nowrap text-brand">
             {format.number(rabbit.price, 'money')}

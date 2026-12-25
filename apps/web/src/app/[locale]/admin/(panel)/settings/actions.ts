@@ -47,7 +47,8 @@ export async function saveSettings(
 
   const values = {
     whatsapp,
-    city: text('city'),
+    city: text('cityEn').slice(0, 60),
+    cityUr: text('cityUr').slice(0, 60),
     ...links,
     deliveryEn: long('deliveryEn'),
     deliveryUr: long('deliveryUr'),

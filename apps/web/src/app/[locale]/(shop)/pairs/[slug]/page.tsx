@@ -9,6 +9,7 @@ import { RegularPrice } from '@/components/rabbits/regular-price';
 import { sexSymbol, sexTint } from '@/components/rabbits/sex';
 import { DeliveryInfo } from '@/components/shop/delivery-info';
 import { FreeGifts } from '@/components/shop/free-gifts';
+import { OrderBar } from '@/components/shop/order-bar';
 import { ProductData } from '@/components/shop/product-data';
 import { ShareButton } from '@/components/shop/share-button';
 import { ArrowIcon, ChatIcon } from '@/components/ui/icons';
@@ -83,6 +84,9 @@ export default async function PairPage({
         }),
     { path: `/pairs/${pair.slug}`, locale: await getLocale() },
   );
+  const order = pair.custom
+    ? `/order?boy=${pair.male.slug}&girl=${pair.female.slug}`
+    : `/order?pair=${pair.id}`;
   const others = data.pairs.filter((p) => p.id !== pair.id);
   const sexLabel = (sex: 'male' | 'female') =>
     sex === 'male' ? tHome('rabbit.male') : tHome('rabbit.female');
@@ -103,7 +107,7 @@ export default async function PairPage({
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
             href="/pairs"
-            className="group mb-6 inline-flex items-center gap-2 text-small font-bold text-brand"
+            className="group mb-3 inline-flex min-h-11 items-center gap-2 text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180 transition-transform duration-(--duration-base) group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
             {t('back')}
@@ -163,12 +167,8 @@ export default async function PairPage({
 
               <div className="intro-3 flex flex-wrap items-center gap-3">
                 <Link
-                  href={
-                    pair.custom
-                      ? `/order?boy=${pair.male.slug}&girl=${pair.female.slug}`
-                      : `/order?pair=${pair.id}`
-                  }
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
+                  href={order}
+                  className="hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-brand text-white shadow-card"
                 >
                   {t('order')}
                 </Link>
@@ -177,7 +177,7 @@ export default async function PairPage({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t('ask')}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card"
+                  className="max-lg:hidden inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card"
                 >
                   <ChatIcon className="size-4" />
                   {tHeader('whatsapp')}
@@ -197,7 +197,7 @@ export default async function PairPage({
         <ul className="grid gap-6 md:grid-cols-2">
           {[pair.male, pair.female].map((rabbit) => (
             <li key={rabbit.id} className="reveal">
-              <article className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card">
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card transition duration-(--duration-base) hover:-translate-y-1 hover:shadow-pop">
                 <div
                   className={cn(
                     'relative aspect-4/5 min-h-0 w-full px-10 pt-8 pb-4',
@@ -231,7 +231,7 @@ export default async function PairPage({
                   <dl className="grid grid-cols-2 gap-3">
                     {(
                       [
-                        [tRabbit('breed'), rabbit.breed],
+                        [tRabbit('breed'), rabbit.breedName],
                         [tRabbit('color'), rabbit.color],
                         [tRabbit('age'), tHome('rabbit.age', rabbit.age)],
                         [
@@ -246,9 +246,10 @@ export default async function PairPage({
                       </div>
                     ))}
                   </dl>
+                  {/* The link covers the whole card. */}
                   <Link
                     href={`/rabbits/${rabbit.slug}`}
-                    className="mt-auto inline-flex items-center gap-1 text-body font-bold text-brand transition-[gap] duration-(--duration-base) hover:gap-2"
+                    className="after:absolute after:inset-0 after:rounded-xl mt-auto inline-flex items-center gap-1 text-body font-bold text-brand transition-[gap] duration-(--duration-base) hover:gap-2"
                   >
                     {t('see', { name: rabbit.name })}
                     <ArrowIcon className="size-4" />
@@ -300,7 +301,7 @@ export default async function PairPage({
             ))}
           </dl>
           <p className="mt-4 text-small text-muted">
-            {t('breeds')}: {pair.male.breed} · {pair.female.breed}
+            {t('breeds')}: {pair.male.breedName} · {pair.female.breedName}
           </p>
         </div>
       </section>
@@ -335,6 +336,15 @@ export default async function PairPage({
           </ul>
         </section>
       )}
+
+      <OrderBar
+        name={names}
+        detail={money(pair.price)}
+        href={order}
+        label={tHeader('order')}
+        ask={ask}
+        askLabel={t('ask')}
+      />
     </div>
   );
 }

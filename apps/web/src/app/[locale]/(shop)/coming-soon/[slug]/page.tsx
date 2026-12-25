@@ -37,7 +37,7 @@ export async function generateMetadata({
   const t = await getTranslations('ComingSoonPage');
   return shareMetadata(
     (await rootLocale()) as Locale,
-    t('litter', { breed: litter.breed }),
+    t('litter', { breed: litter.breedName }),
     litter.note || t('intro'),
     litter.photos,
   );
@@ -59,7 +59,7 @@ export default async function LitterPage({
   const reserve = whatsappLink(
     contact.whatsapp,
     tHome('upcoming.reserveMessage', {
-      breed: litter.breed,
+      breed: litter.breedName,
       date: day(litter.readyDate),
       brand: site.name,
     }),
@@ -80,7 +80,7 @@ export default async function LitterPage({
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
             href="/coming-soon"
-            className="mb-6 inline-flex items-center gap-2 text-small font-bold text-brand"
+            className="mb-3 inline-flex min-h-11 items-center gap-2 text-small font-bold text-brand"
           >
             <ArrowIcon className="size-4 rotate-180" />
             {t('back')}
@@ -90,7 +90,7 @@ export default async function LitterPage({
             <div className="intro-0 min-w-0">
               <PhotoGallery
                 photos={litter.photos}
-                alt={litter.breed}
+                alt={litter.breedName}
                 tint="bg-hay"
                 fallback={
                   <RabbitArt
@@ -111,7 +111,9 @@ export default async function LitterPage({
                         time: tHome('duration', litter.readyIn),
                       })}
                 </p>
-                <h1 className="font-display text-display">{litter.breed}</h1>
+                <h1 className="font-display text-display">
+                  {litter.breedName}
+                </h1>
                 <p className="font-display text-h2 text-brand">
                   {tHome('upcoming.babies', { count: litter.count })}
                 </p>
@@ -152,7 +154,7 @@ export default async function LitterPage({
                     <ChatIcon className="size-5" />
                     {tHome('upcoming.reserve')}
                   </a>
-                  <ShareButton title={litter.breed} />
+                  <ShareButton title={litter.breedName} />
                 </div>
                 <p className="text-small text-muted">{t('how')}</p>
               </div>

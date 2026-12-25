@@ -6,6 +6,7 @@ import { site } from '@/config/site';
 import { db } from '@/db';
 import { guides, litters, pairs, rabbits, reviews } from '@/db/schema';
 import type { Locale } from '@/i18n/routing';
+import { breedName } from '@/lib/breed-name';
 import { heldRabbits } from '@/lib/admin/orders';
 import {
   ageFrom,
@@ -84,6 +85,7 @@ export async function shopData(locale: Locale) {
     slug: rabbit.slug,
     name: rabbit.name,
     breed: rabbit.breed,
+    breedName: breedName(locale, rabbit.breed),
     sex: rabbit.sex,
     status: left(rabbit) > 0 ? ('for_sale' as const) : ('reserved' as const),
     left: left(rabbit),
@@ -137,6 +139,7 @@ export async function shopData(locale: Locale) {
     slug: `${slugify(litter.breed)}-${litterCode(litter.id)}`,
     parents: parentsOf(litter),
     breed: litter.breed,
+    breedName: breedName(locale, litter.breed),
     birthDate: litter.birthDate,
     readyDate: litter.readyDate,
     count: litter.count,

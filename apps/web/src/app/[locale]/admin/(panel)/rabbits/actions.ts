@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, or } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import { refresh, updateTag } from 'next/cache';
 import { site } from '@/config/site';
 import { db } from '@/db';
@@ -8,6 +8,7 @@ import { pairs, rabbits, rabbitStatusEnum } from '@/db/schema';
 import { redirect } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { saleOrders } from '@/lib/admin/orders';
+import { renamePairsOf } from '@/lib/admin/pairs';
 import { newWithPhotos } from '@/lib/admin/photos';
 import {
   isPromised,
@@ -19,10 +20,17 @@ import { assertAdmin } from '@/lib/auth';
 import { destroyPhoto } from '@/lib/cloudinary';
 import { todayIn } from '@/lib/rabbits';
 import { shopTag } from '@/lib/shop';
-import { slugify, uniqueSlug } from '@/lib/slug';
+import { slugFor, slugify, uniqueSlug } from '@/lib/slug';
 
 type RabbitField =
-  'name' | 'breed' | 'birthDate' | 'price' | 'salePrice' | 'quantity' | 'color';
+  | 'name'
+  | 'breed'
+  | 'birthDate'
+  | 'price'
+  | 'salePrice'
+  | 'quantity'
+  | 'color'
+  | 'stock';
 export type RabbitFormState = {
   errors: Partial<Record<RabbitField, RabbitField>>;
   saved: number;
@@ -57,16 +65,31 @@ export async function saveRabbit(
   // with an order only comes back when that order is undone.
   const inOrder =
     existing?.status === 'sold' && (await saleOrders()).has(existing.id);
+  // A sale can change the stock while the form is open. What the owner didn't
+  // touch then stays as it is now; what they did touch is asked again.
+  const typed = data.has('quantity') ? Number(text('quantity') || 1) : null;
+  const touched =
+    asked !== text('statusWas') ||
+    (typed !== null && typed !== Math.max(1, Number(text('quantityWas'))));
+  const changed =
+    existing !== null &&
+    (existing.status !== text('statusWas') ||
+      existing.quantity !== Number(text('quantityWas')));
   const status = inOrder
     ? 'sold'
-    : asked === 'sold' && existing?.status !== 'sold'
-      ? (existing?.status ?? 'pet')
-      : asked;
+    : existing && !touched
+      ? existing.status
+      : asked === 'sold' && existing?.status !== 'sold'
+        ? (existing?.status ?? 'pet')
+        : asked;
   const priceText = text('price');
   const price = priceText ? Math.round(Number(priceText)) : null;
   const saleText = text('salePrice');
   const salePrice = saleText ? Math.round(Number(saleText)) : null;
-  const quantity = Number(text('quantity') || 1);
+  const quantity =
+    existing && (inOrder || !touched)
+      ? existing.quantity
+      : (typed ?? existing?.quantity ?? 1);
   const birthDate = text('birthDate');
   const coat = /^#[0-9a-f]{6}$/i.test(text('coat')) ? text('coat') : '#d9b48f';
 
@@ -117,25 +140,13 @@ export async function saveRabbit(
     !(salePrice > 0 && input.price !== null && salePrice < input.price)
   )
     errors.salePrice = 'salePrice';
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
+  if (typed !== null && (!Number.isInteger(typed) || typed < 1 || typed > 99))
     errors.quantity = 'quantity';
-  if (Object.keys(errors).length > 0) return { ...previous, errors };
-
-  if (existing) {
-    await db()
-      .update(rabbits)
-      .set({
-        ...input,
-        ...(inOrder && {
-          soldOn: existing.soldOn,
-          soldPrice: existing.soldPrice,
-        }),
-      })
-      .where(eq(rabbits.id, existing.id));
-    // The shop shows the change at once.
-    updateTag(shopTag);
-    refresh();
-    return { errors: {}, saved: previous.saved + 1 };
+  if (changed && touched && !inOrder) errors.stock = 'stock';
+  if (Object.keys(errors).length > 0) {
+    // Shows the stock as it is now.
+    if (errors.stock) refresh();
+    return { ...previous, errors };
   }
 
   const taken = new Set(
@@ -143,6 +154,40 @@ export async function saveRabbit(
       (row) => row.slug,
     ),
   );
+
+  if (existing) {
+    const slug = slugFor(input.name, existing.slug, taken);
+    const written = await db()
+      .update(rabbits)
+      .set({
+        ...input,
+        slug,
+        ...(inOrder && {
+          soldOn: existing.soldOn,
+          soldPrice: existing.soldPrice,
+        }),
+      })
+      // Only while the stock is still what was just read.
+      .where(
+        and(
+          eq(rabbits.id, existing.id),
+          eq(rabbits.status, existing.status),
+          eq(rabbits.quantity, existing.quantity),
+        ),
+      )
+      .returning({ id: rabbits.id });
+    if (written.length === 0) {
+      refresh();
+      return { ...previous, errors: { stock: 'stock' } };
+    }
+    if (input.name !== existing.name || slug !== existing.slug)
+      await renamePairsOf(existing.id);
+    // The shop shows the change at once.
+    updateTag(shopTag);
+    refresh();
+    return { errors: {}, saved: previous.saved + 1 };
+  }
+
   await db()
     .insert(rabbits)
     .values({

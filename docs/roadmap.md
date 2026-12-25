@@ -30,6 +30,8 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 - [x] Ready-made pairs, with photos of the two together
 - [x] Coming soon litters: photos, birth date, ready date
 - [x] Orders: confirm, reserve, mark sold
+- [x] Order details: advance, pick-up or delivery, delete
+- [x] Costs and profit
 - [x] Admin account page: change the password
 - [x] Admin contact settings: WhatsApp, city, social links
 

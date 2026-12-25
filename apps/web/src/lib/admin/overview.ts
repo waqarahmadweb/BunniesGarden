@@ -2,7 +2,7 @@ import 'server-only';
 import { eq } from 'drizzle-orm';
 import { site } from '@/config/site';
 import { db } from '@/db';
-import { orders, rabbits } from '@/db/schema';
+import { costs, orders, rabbits } from '@/db/schema';
 import { careList } from '@/lib/admin/care';
 import { heldRabbits, orderPage } from '@/lib/admin/orders';
 import { orderRabbitIds, rabbitsIn } from '@/lib/order';
@@ -68,18 +68,26 @@ const totalOf = (sales: Sale[]) => ({
 // What needs the owner today, and how sales are going.
 export async function overview() {
   const today = todayIn(site.timeZone);
-  const [fresh, care, rows, done, held] = await Promise.all([
+  const [fresh, care, rows, done, held, spent] = await Promise.all([
     orderPage('new', 1),
     careList(today),
     db().select().from(rabbits),
     db().select().from(orders).where(eq(orders.status, 'done')),
     heldRabbits(),
+    db().select({ day: costs.spentOn, amount: costs.amount }).from(costs),
   ]);
 
   const sales = allSales(done, rows);
   const inMonth = (month: string) =>
     totalOf(sales.filter((sale) => sale.day.startsWith(month)));
   const all = totalOf(sales);
+  // Earned and spent on days that start with this: a month, a year or all.
+  const balance = (start: string) => ({
+    earned: totalOf(sales.filter((sale) => sale.day.startsWith(start))).money,
+    spent: spent
+      .filter((cost) => cost.day.startsWith(start))
+      .reduce((sum, cost) => sum + cost.amount, 0),
+  });
 
   const breeds = new Map<string, number>();
   for (const breed of sales.flatMap((sale) => sale.breeds))
@@ -99,6 +107,12 @@ export async function overview() {
           sum + Math.max(0, rabbit.quantity - (held.get(rabbit.id) ?? 0)),
         0,
       ),
+    profit: {
+      thisMonth: balance(monthBack(today, 0)),
+      lastMonth: balance(monthBack(today, 1)),
+      year: balance(today.slice(0, 4)),
+      all: balance(''),
+    },
     sales: {
       all,
       average: all.count > 0 ? Math.round(all.money / all.count) : 0,
@@ -121,3 +135,4 @@ export async function overview() {
 }
 
 export type Sales = Awaited<ReturnType<typeof overview>>['sales'];
+export type Profit = Awaited<ReturnType<typeof overview>>['profit'];

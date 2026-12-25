@@ -11,7 +11,8 @@ export type SiteSettings = {
   // Null: the colours of tokens.css.
   theme: SiteTheme | null;
   whatsapp: string;
-  city: string | null;
+  // The pick-up city per language; Urdu falls back to English. Empty hides it.
+  city: { en: string; ur: string };
   // The owner's delivery text per language; Urdu falls back to English.
   delivery: { en: string; ur: string };
   social: {
@@ -33,7 +34,10 @@ export async function siteSettings(): Promise<SiteSettings> {
   return {
     theme: row?.theme ?? null,
     whatsapp: row?.whatsapp ?? '',
-    city: orNull(row?.city),
+    city: {
+      en: row?.city ?? '',
+      ur: row?.cityUr || (row?.city ?? ''),
+    },
     delivery: {
       en: row?.deliveryEn ?? '',
       ur: row?.deliveryUr || (row?.deliveryEn ?? ''),

@@ -6,11 +6,14 @@ export function PageHero({
   title,
   intro,
   edge = 'fill-canvas',
+  children,
 }: {
   title: string;
   intro: string;
   // The grass edge takes the colour of the section below it.
   edge?: 'fill-canvas' | 'fill-hay';
+  // A button under the text.
+  children?: React.ReactNode;
 }) {
   return (
     <section className="relative overflow-hidden bg-meadow">
@@ -20,6 +23,7 @@ export function PageHero({
       <div className="relative mx-auto flex max-w-(--container-page) flex-col gap-4 px-6 pt-14 pb-24">
         <h1 className="intro-0 font-display text-display">{title}</h1>
         <p className="intro-1 max-w-2xl text-body text-muted">{intro}</p>
+        {children}
       </div>
       <svg
         viewBox="0 0 1440 60"

@@ -1,7 +1,8 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -42,6 +43,9 @@ export const orderStatusEnum = pgEnum('order_status', [
   'done',
   'cancelled',
 ]);
+// How the buyer gets the rabbit: comes for it, or it is sent.
+export const deliveryWayEnum = pgEnum('delivery_way', ['pickup', 'delivery']);
+export const costKindEnum = pgEnum('cost_kind', ['feed', 'vet', 'other']);
 export const careScopeEnum = pgEnum('care_scope', ['room', 'rabbit']);
 
 const timestamps = {
@@ -54,45 +58,64 @@ const timestamps = {
 
 // ---- Shop -----------------------------------------------------------------
 
-export const rabbits = pgTable('rabbits', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  slug: text('slug').notNull().unique(),
-  name: text('name').notNull(),
-  breed: text('breed').notNull(),
-  sex: sexEnum('sex').notNull(),
-  // Only the birth date is stored; ages are worked out from it.
-  birthDate: date('birth_date', { mode: 'string' }).notNull(),
-  // Whole rupees. Null for pets, which are not for sale.
-  price: integer('price'),
-  // The lower price while it is on sale. Null when there is no discount.
-  salePrice: integer('sale_price'),
-  // How many rabbits just like this one are still here. Selling one takes one
-  // off; at zero the status turns to sold.
-  quantity: integer('quantity').notNull().default(1),
-  status: rabbitStatusEnum('status').notNull().default('pet'),
-  colorEn: text('color_en').notNull().default(''),
-  colorUr: text('color_ur').notNull().default(''),
-  aboutEn: text('about_en').notNull().default(''),
-  aboutUr: text('about_ur').notNull().default(''),
-  // Coat colour for the drawing shown until photos are uploaded.
-  coat: text('coat').notNull().default('#d9b48f'),
-  photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
-  // What buyers ask about first. The page names only what is true.
-  vaccinated: boolean('vaccinated').notNull().default(false),
-  dewormed: boolean('dewormed').notNull().default(false),
-  litterTrained: boolean('litter_trained').notNull().default(false),
-  // Parents, when they are our own rabbits.
-  motherId: uuid('mother_id').references((): AnyPgColumn => rabbits.id, {
-    onDelete: 'set null',
-  }),
-  fatherId: uuid('father_id').references((): AnyPgColumn => rabbits.id, {
-    onDelete: 'set null',
-  }),
-  // Set while the status is "sold": the shop's day and the final price.
-  soldOn: date('sold_on', { mode: 'string' }),
-  soldPrice: integer('sold_price'),
-  ...timestamps,
-});
+export const rabbits = pgTable(
+  'rabbits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull().unique(),
+    name: text('name').notNull(),
+    breed: text('breed').notNull(),
+    sex: sexEnum('sex').notNull(),
+    // Only the birth date is stored; ages are worked out from it.
+    birthDate: date('birth_date', { mode: 'string' }).notNull(),
+    // Whole rupees. Null for pets, which are not for sale.
+    price: integer('price'),
+    // The lower price while it is on sale. Null when there is no discount.
+    salePrice: integer('sale_price'),
+    // How many rabbits just like this one are still here. Selling one takes one
+    // off; at zero the status turns to sold.
+    quantity: integer('quantity').notNull().default(1),
+    status: rabbitStatusEnum('status').notNull().default('pet'),
+    colorEn: text('color_en').notNull().default(''),
+    colorUr: text('color_ur').notNull().default(''),
+    aboutEn: text('about_en').notNull().default(''),
+    aboutUr: text('about_ur').notNull().default(''),
+    // Coat colour for the drawing shown until photos are uploaded.
+    coat: text('coat').notNull().default('#d9b48f'),
+    photos: jsonb('photos').$type<Photo[]>().notNull().default([]),
+    // What buyers ask about first. The page names only what is true.
+    vaccinated: boolean('vaccinated').notNull().default(false),
+    dewormed: boolean('dewormed').notNull().default(false),
+    litterTrained: boolean('litter_trained').notNull().default(false),
+    // Parents, when they are our own rabbits.
+    motherId: uuid('mother_id').references((): AnyPgColumn => rabbits.id, {
+      onDelete: 'set null',
+    }),
+    fatherId: uuid('father_id').references((): AnyPgColumn => rabbits.id, {
+      onDelete: 'set null',
+    }),
+    // Set while the status is "sold": the shop's day and the final price.
+    soldOn: date('sold_on', { mode: 'string' }),
+    soldPrice: integer('sold_price'),
+    ...timestamps,
+  },
+  (table) => [
+    // The last guard behind the forms: an empty price passes, a wrong one
+    // never does.
+    check('rabbits_price_check', sql`${table.price} > 0`),
+    check(
+      'rabbits_sale_price_check',
+      sql`${table.salePrice} is null or (${table.price} is not null and ${table.salePrice} > 0 and ${table.salePrice} < ${table.price})`,
+    ),
+    check('rabbits_sold_price_check', sql`${table.soldPrice} >= 0`),
+    check('rabbits_quantity_check', sql`${table.quantity} >= 0`),
+    // What the shop shows has a price and is still here.
+    check(
+      'rabbits_in_shop_check',
+      sql`${table.status} not in ('for_sale', 'reserved') or (${table.price} is not null and ${table.quantity} > 0)`,
+    ),
+  ],
+);
 
 export const pairs = pgTable(
   'pairs',
@@ -116,6 +139,7 @@ export const pairs = pgTable(
   (table) => [
     index('pairs_male_idx').on(table.maleId),
     index('pairs_female_idx').on(table.femaleId),
+    check('pairs_price_check', sql`${table.price} > 0`),
   ],
 );
 
@@ -143,40 +167,75 @@ export const litters = pgTable('litters', {
   ...timestamps,
 });
 
-export const orders = pgTable('orders', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  // What was ordered, as the buyer saw it (kept even if the rabbit is
-  // later edited or removed).
-  item: text('item').notNull(),
-  rabbitId: uuid('rabbit_id').references(() => rabbits.id, {
-    onDelete: 'set null',
-  }),
-  pairId: uuid('pair_id').references(() => pairs.id, { onDelete: 'set null' }),
-  boyId: uuid('boy_id').references(() => rabbits.id, { onDelete: 'set null' }),
-  girlId: uuid('girl_id').references(() => rabbits.id, {
-    onDelete: 'set null',
-  }),
-  // A baby asked for from a litter on the way.
-  litterId: uuid('litter_id').references(() => litters.id, {
-    onDelete: 'set null',
-  }),
-  name: text('name').notNull(),
-  phone: text('phone').notNull(),
-  city: text('city').notNull(),
-  note: text('note').notNull().default(''),
-  // What the buyer was asked to pay. Null when nothing was picked yet.
-  price: integer('price'),
-  // How many rabbits it is for: 2 for a pair.
-  quantity: integer('quantity').notNull().default(1),
-  // Set when it is marked sold: the shop's day.
-  soldOn: date('sold_on', { mode: 'string' }),
-  // A sale the owner wrote in, not sent from the order form.
-  manual: boolean('manual').notNull().default(false),
-  // The owner's own note. Never shown to the buyer.
-  adminNote: text('admin_note').notNull().default(''),
-  status: orderStatusEnum('status').notNull().default('new'),
-  ...timestamps,
-});
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // What was ordered, as the buyer saw it (kept even if the rabbit is
+    // later edited or removed).
+    item: text('item').notNull(),
+    rabbitId: uuid('rabbit_id').references(() => rabbits.id, {
+      onDelete: 'set null',
+    }),
+    pairId: uuid('pair_id').references(() => pairs.id, {
+      onDelete: 'set null',
+    }),
+    boyId: uuid('boy_id').references(() => rabbits.id, {
+      onDelete: 'set null',
+    }),
+    girlId: uuid('girl_id').references(() => rabbits.id, {
+      onDelete: 'set null',
+    }),
+    // A baby asked for from a litter on the way.
+    litterId: uuid('litter_id').references(() => litters.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    phone: text('phone').notNull(),
+    city: text('city').notNull(),
+    note: text('note').notNull().default(''),
+    // What the buyer was asked to pay. Null when nothing was picked yet.
+    price: integer('price'),
+    // How many rabbits it is for: 2 for a pair.
+    quantity: integer('quantity').notNull().default(1),
+    // Set when it is marked sold: the shop's day.
+    soldOn: date('sold_on', { mode: 'string' }),
+    // A sale the owner wrote in, not sent from the order form.
+    manual: boolean('manual').notNull().default(false),
+    // The owner's own note. Never shown to the buyer.
+    adminNote: text('admin_note').notNull().default(''),
+    // Paid before the rabbit is handed over, in whole rupees.
+    advance: integer('advance').notNull().default(0),
+    // Null until agreed.
+    deliveryWay: deliveryWayEnum('delivery_way'),
+    // The day agreed for pick-up or delivery.
+    deliverOn: date('deliver_on', { mode: 'string' }),
+    // The address, the cargo company, the receipt number...
+    deliveryNote: text('delivery_note').notNull().default(''),
+    status: orderStatusEnum('status').notNull().default('new'),
+    ...timestamps,
+  },
+  (table) => [
+    check('orders_price_check', sql`${table.price} >= 0`),
+    check('orders_advance_check', sql`${table.advance} >= 0`),
+    check('orders_quantity_check', sql`${table.quantity} >= 1`),
+  ],
+);
+
+// What the rabbits cost the owner, to work out the profit.
+export const costs = pgTable(
+  'costs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kind: costKindEnum('kind').notNull(),
+    // Whole rupees.
+    amount: integer('amount').notNull(),
+    spentOn: date('spent_on', { mode: 'string' }).notNull(),
+    note: text('note').notNull().default(''),
+    ...timestamps,
+  },
+  (table) => [check('costs_amount_check', sql`${table.amount} > 0`)],
+);
 
 // A care guide's part: a heading and its text, in both languages.
 export type GuideSection = {
@@ -215,6 +274,7 @@ export const settings = pgTable('settings', {
   whatsapp: text('whatsapp').notNull(),
   // Where buyers collect their rabbit. Empty hides it.
   city: text('city').notNull().default(''),
+  cityUr: text('city_ur').notNull().default(''),
   instagram: text('instagram').notNull().default(''),
   facebook: text('facebook').notNull().default(''),
   youtube: text('youtube').notNull().default(''),

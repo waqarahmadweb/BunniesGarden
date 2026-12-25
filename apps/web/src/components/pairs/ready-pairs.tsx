@@ -80,7 +80,7 @@ export function ReadyPairs({
                         {[pair.male, pair.female].map((rabbit) => (
                           <li key={rabbit.id}>
                             {sexSymbol[rabbit.sex]} {rabbit.name}:{' '}
-                            {rabbit.breed} · {t('rabbit.age', rabbit.age)}
+                            {rabbit.breedName} · {t('rabbit.age', rabbit.age)}
                           </li>
                         ))}
                       </ul>

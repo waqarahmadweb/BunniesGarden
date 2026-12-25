@@ -3,6 +3,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import { db } from '@/db';
 import { pairs, rabbits } from '@/db/schema';
 import { pricesOf } from '@/lib/rabbits';
+import { slugFor } from '@/lib/slug';
 
 const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
@@ -18,6 +19,23 @@ export async function allPairs() {
     const female = byId.get(pair.femaleId);
     return male && female ? [{ ...pair, male, female }] : [];
   });
+}
+
+// What a pair's address is made from.
+export const pairName = (male: { name: string }, female: { name: string }) =>
+  `${male.name} and ${female.name}`;
+
+// Gives the pairs of a renamed rabbit an address with its new name.
+export async function renamePairsOf(rabbitId: string) {
+  const all = await allPairs();
+  const taken = new Set(all.map((pair) => pair.slug));
+  for (const pair of all) {
+    if (pair.maleId !== rabbitId && pair.femaleId !== rabbitId) continue;
+    const slug = slugFor(pairName(pair.male, pair.female), pair.slug, taken);
+    if (slug === pair.slug) continue;
+    taken.add(slug);
+    await db().update(pairs).set({ slug }).where(eq(pairs.id, pair.id));
+  }
 }
 
 export async function pairById(id: string) {

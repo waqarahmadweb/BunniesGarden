@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { ProfitReport } from '@/components/admin/profit-report';
 import { SalesReport } from '@/components/admin/sales-report';
 import { Link } from '@/i18n/navigation';
 import { overview } from '@/lib/admin/overview';
@@ -76,6 +77,8 @@ export default async function OverviewPage() {
           </li>
         ))}
       </ul>
+
+      <ProfitReport profit={data.profit} />
 
       <SalesReport sales={data.sales} />
 

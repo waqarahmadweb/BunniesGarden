@@ -235,7 +235,7 @@ export function PairBuilder({
           rabbit is picked, so nobody has to scroll to find them. */}
       {(boy || girl) && (
         <div
-          data-pair-bar
+          data-phone-bar
           className="bottom-tabs fixed inset-x-0 z-(--z-header) border-t border-border bg-card px-4 py-3 shadow-pop lg:hidden"
         >
           <div className="mx-auto flex max-w-(--container-page) items-center justify-between gap-3">
@@ -342,7 +342,7 @@ function Choices({
               />
             </span>
             <span className="font-display text-h3">{rabbit.name}</span>
-            <span className="text-small text-muted">{rabbit.breed}</span>
+            <span className="text-small text-muted">{rabbit.breedName}</span>
             <span className="text-small text-muted">
               {t('rabbit.age', rabbit.age)}
             </span>
