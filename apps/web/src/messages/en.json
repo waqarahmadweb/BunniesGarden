@@ -11,8 +11,6 @@
     "pairs": "Pairs",
     "guides": "Care guides",
     "order": "Order",
-    "menu": "Open menu",
-    "close": "Close menu",
     "whatsapp": "WhatsApp",
     "about": "About",
     "contact": "Contact",
@@ -38,7 +36,10 @@
         "title": "Order form",
         "text": "Send me what you would like"
       }
-    }
+    },
+    "tabHome": "Home",
+    "tabGuides": "Guides",
+    "more": "More"
   },
   "LocaleSwitcher": {
     "label": "Language"
@@ -63,7 +64,8 @@
     "whatsappMessage": "Hi, I saw your rabbits on {brand}. Can you tell me more?",
     "available": {
       "title": "Ready for a new home",
-      "count": "{count, plural, one {# rabbit available} other {# rabbits available}}"
+      "count": "{count, plural, one {# rabbit available} other {# rabbits available}}",
+      "all": "See all rabbits"
     },
     "rabbit": {
       "age": "{unit, select, day {{value, plural, one {# day} other {# days}}} week {{value, plural, one {# week} other {# weeks}}} month {{value, plural, one {# month} other {# months}}} other {{value, plural, one {# year} other {# years}}}} old",
@@ -88,7 +90,8 @@
       "ask": "Ask about this pair",
       "askMessage": "Hi, I'd like the ready-made pair {boy} and {girl} from {brand}, for {price}.",
       "order": "Order this pair",
-      "see": "See this pair"
+      "see": "See this pair",
+      "all": "See all pairs"
     },
     "build": {
       "title": "Make your own pair",
@@ -183,25 +186,12 @@
   "RabbitsPage": {
     "title": "All rabbits",
     "intro": "Every rabbit looking for a home right now. Tap one to see more.",
-    "filters": "Filter rabbits",
     "sex": "Boy or girl",
     "all": "All",
     "boys": "Boys",
     "girls": "Girls",
-    "breed": "Breed",
-    "anyBreed": "Any breed",
-    "age": "Age",
-    "anyAge": "Any age",
-    "young": "Under 3 months",
-    "mid": "3 to 6 months",
-    "older": "Over 6 months",
-    "sort": "Sort by",
-    "newest": "Youngest first",
-    "cheap": "Price: low to high",
-    "dear": "Price: high to low",
-    "count": "{count, plural, =0 {No rabbits match} one {# rabbit} other {# rabbits}}",
-    "empty": "No rabbit matches these filters.",
-    "reset": "Clear filters"
+    "count": "{count, plural, =0 {No rabbits} one {# rabbit} other {# rabbits}}",
+    "empty": "No rabbits here right now."
   },
   "PairsPage": {
     "title": "Rabbit pairs",

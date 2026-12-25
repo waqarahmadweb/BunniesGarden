@@ -101,7 +101,7 @@ export async function shopData(locale: Locale) {
       (fact) => rabbit[fact],
     ),
     age: ageFrom(rabbit.birthDate, today),
-    // For age filters and sorting.
+    // For sorting.
     ageDays: ageInDays(rabbit.birthDate, today),
   }));
 

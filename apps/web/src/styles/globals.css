@@ -133,6 +133,15 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Clear of the shop's bottom bar on phones: a bar on top of it, and the end of
+   the page. */
+@utility bottom-tabs {
+  bottom: calc(var(--spacing) * 16 + env(safe-area-inset-bottom, 0px));
+}
+@utility pb-tabs {
+  padding-bottom: calc(var(--spacing) * 16 + env(safe-area-inset-bottom, 0px));
+}
+
 /* A small panel that opens under a button (the reminders bell): 20rem wide,
    never wider than the screen. */
 @utility w-popover {

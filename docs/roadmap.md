@@ -12,7 +12,7 @@ Built in this order. Each step ships on its own. Tick a step when it is done.
 
 ## 2. Shop
 
-- [x] Rabbit list with filters (sex, breed, age, price)
+- [x] Rabbit list with a boys or girls switch
 - [x] Rabbit page: details, price (photos, video and parents wait for the database)
 - [x] Pair builder: pick a male and a female, price adds up
 - [x] Ready-made pairs with "You save" label

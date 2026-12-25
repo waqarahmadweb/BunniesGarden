@@ -41,7 +41,7 @@ export function SiteFooter({ contact }: { contact: SiteSettings }) {
   });
 
   return (
-    <footer className="relative mt-24 bg-brand text-white">
+    <footer className="pb-tabs relative mt-24 bg-brand text-white lg:pb-0">
       {/* Grass edge from the page into the footer */}
       <svg
         viewBox="0 0 1440 60"

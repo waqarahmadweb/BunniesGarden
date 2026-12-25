@@ -13,9 +13,12 @@ import type { SiteSettings } from '@/lib/settings';
 export function ReadyPairs({
   pairs,
   contact,
+  seeAll = false,
 }: {
   pairs: ShopPair[];
   contact: SiteSettings;
+  // A button to the pairs page, where only some of them show.
+  seeAll?: boolean;
 }) {
   const t = useTranslations('Home');
   const locale = useLocale();
@@ -136,6 +139,15 @@ export function ReadyPairs({
             );
           })}
         </ul>
+        {seeAll && (
+          <Link
+            href="/pairs"
+            className="mx-auto mt-8 flex w-fit items-center gap-2 rounded-full bg-brand px-6 py-3 text-body font-bold text-white shadow-card transition-[gap] duration-(--duration-base) hover:gap-3"
+          >
+            {t('ready.all')}
+            <ArrowIcon className="size-5" />
+          </Link>
+        )}
       </div>
     </section>
   );

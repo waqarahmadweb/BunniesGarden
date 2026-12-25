@@ -38,6 +38,10 @@ export async function Home() {
     t('whatsappMessage', { brand: site.name }),
   );
   const heroPair = pairs.at(0);
+  // A few of them, reserved ones last; the rest have their own page.
+  const someRabbits = rabbits
+    .toSorted((a, b) => Number(b.left > 0) - Number(a.left > 0))
+    .slice(0, 4);
 
   return (
     <div className="font-sans">
@@ -174,17 +178,28 @@ export async function Home() {
           </p>
         </div>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {rabbits.map((rabbit) => (
-            <li key={rabbit.id} className="reveal">
+          {someRabbits.map((rabbit) => (
+            <li
+              key={rabbit.id}
+              // The fourth only fills the row where there are two columns.
+              className="reveal nth-4:hidden sm:max-lg:nth-4:block"
+            >
               <RabbitCard rabbit={rabbit} />
             </li>
           ))}
         </ul>
+        <Link
+          href="/rabbits"
+          className="mx-auto mt-8 flex w-fit items-center gap-2 rounded-full bg-brand px-6 py-3 text-body font-bold text-white shadow-card transition-[gap] duration-(--duration-base) hover:gap-3"
+        >
+          {t('available.all')}
+          <ArrowIcon className="size-5" />
+        </Link>
       </section>
 
       <FreeGiftsBand />
 
-      <ReadyPairs pairs={pairs} contact={contact} />
+      <ReadyPairs pairs={pairs.slice(0, 2)} contact={contact} seeAll />
 
       {/* Making your own pair has its own page: here only the way in. */}
       <section className="bg-meadow">

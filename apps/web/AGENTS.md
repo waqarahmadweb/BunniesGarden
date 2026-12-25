@@ -31,7 +31,7 @@ src/
       layout.tsx         <html lang dir>, fonts, metadata, translations
       (shop)/            public pages, with the shop header and footer
         page.tsx         home
-        rabbits/         all rabbits with filters
+        rabbits/         all rabbits, with a boys or girls switch
         rabbits/[slug]/  one rabbit's page, with its loading skeleton
         pairs/           ready-made pairs and the pair builder
         pairs/[slug]/    one ready-made pair's page, with its loading skeleton
@@ -80,7 +80,7 @@ src/
     tokens.css           the design tokens
     globals.css          Tailwind, tokens, base styles
   components/
-    layout/              header, footer, CenteredPage
+    layout/              header (with the phone's bottom bar), footer, CenteredPage
     locale-switcher.tsx  link to the same page in the other language
   proxy.ts               picks the language and redirects
 ```

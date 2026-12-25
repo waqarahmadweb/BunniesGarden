@@ -7,12 +7,13 @@ import { Logo } from '@/components/layout/logo';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { useSiteSettings } from '@/components/site-settings';
 import {
+  BookIcon,
   CalendarIcon,
   ChatIcon,
   ChevronIcon,
-  CloseIcon,
   HeartIcon,
-  MenuIcon,
+  HomeIcon,
+  MoreIcon,
   OrderIcon,
   PlusIcon,
   RabbitIcon,
@@ -43,9 +44,20 @@ const pages = [
   { href: '/contact', key: 'contact' },
 ] as const;
 
+// The phone's bottom bar. Every page without a place here opens from "More".
+const tabs = [
+  { href: '/', key: 'tabHome', Icon: HomeIcon },
+  { href: '/rabbits', key: 'rabbits', Icon: RabbitIcon },
+  { href: '/pairs', key: 'pairs', Icon: HeartIcon },
+  { href: '/guides', key: 'tabGuides', Icon: BookIcon },
+] as const;
+const isTab = (href: string) => tabs.some((tab) => tab.href === href);
+const moreShop = shop.filter(({ href }) => !isTab(href));
+const morePages = pages.filter(({ href }) => !isTab(href));
+
 // Shop header: sticky, see-through with a blur. Wide screens show four short
-// links, with the shop pages in a panel; phones get one big menu. Language
-// and WhatsApp are always in sight.
+// links, with the shop pages in a panel; phones get a bar with big tabs at the
+// bottom. Language and WhatsApp are always in sight.
 export function SiteHeader() {
   const t = useTranslations('Header');
   const tHome = useTranslations('Home');
@@ -54,11 +66,11 @@ export function SiteHeader() {
   // A menu belongs to the page it was opened on, so it closes by itself when
   // the page changes (a menu link or the language switch).
   const [opened, setOpened] = useState<{
-    menu: 'shop' | 'phone';
+    menu: 'shop' | 'more';
     on: string;
   } | null>(null);
   const open = opened?.on === pathname ? opened.menu : null;
-  const toggle = (menu: 'shop' | 'phone') =>
+  const toggle = (menu: 'shop' | 'more') =>
     setOpened(open === menu ? null : { menu, on: pathname });
   const close = () => setOpened(null);
   const box = useRef<HTMLDivElement>(null);
@@ -72,9 +84,19 @@ export function SiteHeader() {
       active ? 'bg-meadow text-brand' : 'text-ink hover:bg-chip',
     );
 
-  const shopLinks = (
+  const more = open === 'more';
+  const inMore = [...moreShop, ...morePages].some(({ href }) => isActive(href));
+  const tab = (active: boolean) =>
+    cn(
+      'flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-tiny font-bold',
+      active ? 'text-brand' : 'text-muted',
+    );
+  const tabIcon = (active: boolean) =>
+    cn('grid h-8 w-14 place-items-center rounded-full', active && 'bg-meadow');
+
+  const shopLinks = (links: readonly (typeof shop)[number][]) => (
     <ul className="flex flex-col gap-1">
-      {shop.map(({ href, key, Icon, tint }) => (
+      {links.map(({ href, key, Icon, tint }) => (
         <li key={key}>
           <Link
             href={href}
@@ -108,7 +130,7 @@ export function SiteHeader() {
     <div ref={box} className="contents">
       {/* Phones: a tap anywhere outside the menu closes it, without also
           pressing what is behind. */}
-      {open === 'phone' && (
+      {more && (
         <button
           type="button"
           tabIndex={-1}
@@ -159,7 +181,7 @@ export function SiteHeader() {
                   id="shop-menu"
                   className="absolute start-0 top-full mt-3 w-popover rounded-xl bg-card p-3 shadow-pop ring-1 ring-border motion-safe:animate-pop"
                 >
-                  {shopLinks}
+                  {shopLinks(shop)}
                 </div>
               )}
             </div>
@@ -190,34 +212,24 @@ export function SiteHeader() {
               <ChatIcon className="size-5" />
               <span className="hidden sm:inline">{t('whatsapp')}</span>
             </a>
-            <button
-              type="button"
-              onClick={() => toggle('phone')}
-              aria-expanded={open === 'phone'}
-              aria-controls="site-menu"
-              aria-label={open === 'phone' ? t('close') : t('menu')}
-              className="grid size-11 place-items-center rounded-full bg-chip lg:hidden"
-            >
-              {open === 'phone' ? (
-                <CloseIcon className="size-6" />
-              ) : (
-                <MenuIcon className="size-6" />
-              )}
-            </button>
           </div>
         </div>
+      </header>
 
-        {/* Phone menu: big links, easy to tap. Scrolls when it is taller
-            than the screen. */}
-        {open === 'phone' && (
-          <nav
-            id="site-menu"
-            aria-label={t('nav')}
-            className="absolute inset-x-0 top-full flex max-h-menu flex-col gap-3 overflow-y-auto rounded-b-xl bg-card p-4 shadow-pop lg:hidden"
+      {/* Outside the header: its blur would pin the bar to it, not to the
+          screen. */}
+      <nav
+        aria-label={t('nav')}
+        className="pb-safe fixed inset-x-0 bottom-0 z-(--z-popover) border-t border-border bg-card shadow-pop lg:hidden"
+      >
+        {more && (
+          <div
+            id="site-more"
+            className="absolute inset-x-0 bottom-full flex max-h-menu flex-col gap-3 overflow-y-auto rounded-t-xl bg-card p-4"
           >
-            {shopLinks}
-            <ul className="grid grid-cols-3 gap-2 border-t border-border pt-3">
-              {pages.map((page) => (
+            {shopLinks(moreShop)}
+            <ul className="grid grid-cols-2 gap-2 border-t border-border pt-3">
+              {morePages.map((page) => (
                 <li key={page.key}>
                   <Link
                     href={page.href}
@@ -237,17 +249,40 @@ export function SiteHeader() {
               app="shop"
               className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-meadow text-body font-bold text-brand"
             />
-            <button
-              type="button"
-              onClick={close}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full text-body font-bold ring-1 ring-border"
-            >
-              <CloseIcon className="size-5" />
-              {t('close')}
-            </button>
-          </nav>
+          </div>
         )}
-      </header>
+        <div className="flex px-1">
+          {tabs.map(({ href, key, Icon }) => {
+            const active = !more && isActive(href);
+            return (
+              <Link
+                key={key}
+                href={href}
+                onClick={close}
+                aria-current={isActive(href) ? 'page' : undefined}
+                className={tab(active)}
+              >
+                <span className={tabIcon(active)}>
+                  <Icon className="size-6" />
+                </span>
+                {t(key)}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            aria-expanded={more}
+            aria-controls="site-more"
+            onClick={() => toggle('more')}
+            className={tab(more || inMore)}
+          >
+            <span className={tabIcon(more || inMore)}>
+              <MoreIcon className="size-6" />
+            </span>
+            {t('more')}
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }
