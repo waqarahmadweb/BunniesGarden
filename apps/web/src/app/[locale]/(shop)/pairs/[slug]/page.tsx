@@ -200,7 +200,7 @@ export default async function PairPage({
               <article className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card">
                 <div
                   className={cn(
-                    'relative aspect-4/5 px-10 pt-8 pb-4',
+                    'relative aspect-4/5 min-h-0 w-full px-10 pt-8 pb-4',
                     sexTint[rabbit.sex],
                   )}
                 >

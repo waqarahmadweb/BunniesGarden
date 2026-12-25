@@ -19,9 +19,10 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card transition duration-(--duration-base) hover:-translate-y-1 hover:shadow-pop"
     >
       <div
-        // Upright, like the photos: they are taken on a phone.
+        // Upright, like the photos: they are taken on a phone. Without a set
+        // width, Safari on iPhone makes it wider without end.
         className={cn(
-          'relative aspect-4/5 px-10 pt-12 pb-4',
+          'relative aspect-4/5 min-h-0 w-full px-10 pt-12 pb-4',
           sexTint[rabbit.sex],
         )}
       >
