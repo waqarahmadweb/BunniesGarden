@@ -89,6 +89,7 @@ export async function shopData(locale: Locale) {
     sex: rabbit.sex,
     status: left(rabbit) > 0 ? ('for_sale' as const) : ('reserved' as const),
     left: left(rabbit),
+    pairOnly: rabbit.pairOnly,
     birthDate: rabbit.birthDate,
     // A listed rabbit always has a price (the admin form asks for one).
     ...pricesOf(rabbit),
@@ -115,13 +116,16 @@ export async function shopData(locale: Locale) {
     const male = forSale.find((rabbit) => rabbit.id === pair.maleId);
     const female = forSale.find((rabbit) => rabbit.id === pair.femaleId);
     if (!male || !female) return [];
+    const prices = pairPrices(pair.price, male, female);
     return [
       {
         id: pair.id,
         slug: pair.slug,
         maleId: pair.maleId,
         femaleId: pair.femaleId,
-        ...pairPrices(pair.price, male, female),
+        ...prices,
+        // Whether the two can also be bought one by one, to compare with.
+        separately: prices.hasOwnPrice && !male.pairOnly && !female.pairOnly,
         photos: pair.photos,
         about: pick(locale, pair.aboutEn, pair.aboutUr),
         male,
@@ -182,6 +186,7 @@ export function customPair(data: ShopData, slug: string): ShopPair | null {
     maleId: male.id,
     femaleId: female.id,
     ...pairPrices(null, male, female),
+    separately: false,
     photos: [],
     about: '',
     male,

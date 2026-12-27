@@ -55,9 +55,11 @@ export function OrderForm({
   const [kind, setKind] = useState<Kind>(
     options.rabbits.length > 0
       ? 'rabbit'
-      : options.litters.length > 0
-        ? 'litter'
-        : 'unsure',
+      : options.pairs.length > 0
+        ? 'pair'
+        : options.litters.length > 0
+          ? 'litter'
+          : 'unsure',
   );
   const [linked, setLinked] = useState({ item: '', boy: '', girl: '' });
 

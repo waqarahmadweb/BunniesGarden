@@ -76,6 +76,8 @@ export const rabbits = pgTable(
     // off; at zero the status turns to sold.
     quantity: integer('quantity').notNull().default(1),
     status: rabbitStatusEnum('status').notNull().default('pet'),
+    // Buyers can have it only together with a partner.
+    pairOnly: boolean('pair_only').notNull().default(false),
     colorEn: text('color_en').notNull().default(''),
     colorUr: text('color_ur').notNull().default(''),
     aboutEn: text('about_en').notNull().default(''),

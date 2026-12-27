@@ -150,7 +150,7 @@ export default async function PairPage({
                 {pair.saving > 0 && (
                   <div className="flex flex-col items-start gap-2 pb-2">
                     <p className="text-small text-muted line-through">
-                      {pair.hasOwnPrice
+                      {pair.separately
                         ? tHome('ready.separately', {
                             amount: money(pair.before),
                           })
@@ -272,7 +272,7 @@ export default async function PairPage({
                 ...(pair.saving > 0
                   ? ([
                       [
-                        pair.hasOwnPrice ? t('separately') : t('normally'),
+                        pair.separately ? t('separately') : t('normally'),
                         money(pair.before),
                         'line-through text-muted',
                       ],

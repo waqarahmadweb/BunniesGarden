@@ -102,6 +102,7 @@ export async function saveRabbit(
     salePrice,
     quantity,
     status,
+    pairOnly: data.get('pairOnly') === 'on',
     colorEn: text('colorEn', 40),
     colorUr: text('colorUr', 40),
     aboutEn: text('aboutEn', 600),

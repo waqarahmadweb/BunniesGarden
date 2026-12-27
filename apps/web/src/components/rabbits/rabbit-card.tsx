@@ -49,6 +49,11 @@ export function RabbitCard({ rabbit }: { rabbit: ShopRabbit }) {
             {t('reserved')}
           </span>
         )}
+        {rabbit.status === 'for_sale' && rabbit.pairOnly && (
+          <span className="absolute start-4 bottom-4 rounded-full bg-accent-soft px-3 py-1 text-tiny font-bold">
+            {t('pairOnly')}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">

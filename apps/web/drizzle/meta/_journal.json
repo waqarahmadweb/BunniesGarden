@@ -99,6 +99,13 @@
       "when": 1798192885975,
       "tag": "0013_rename_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798400817412,
+      "tag": "0014_pair_only",
+      "breakpoints": true
     }
   ]
 }

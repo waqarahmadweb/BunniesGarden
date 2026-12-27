@@ -78,7 +78,8 @@
       "regularPrice": "Normal price",
       "off": "{percent}% off",
       "left": "{count} available",
-      "leftLabel": "How many"
+      "leftLabel": "How many",
+      "pairOnly": "Only as a pair"
     },
     "ready": {
       "title": "Ready-made pairs",
@@ -176,6 +177,13 @@
     "askMessage": "Hi, I am interested in {name} ({breed}) from {brand}, listed at {price}.",
     "pair": "Make a pair with {name}",
     "inPair": "{name} is also in a ready-made pair",
+    "pairOnly": {
+      "title": "Sold only as a pair",
+      "ready": "{name} can't be bought alone. Take {name} home with a partner: pick a pair here, or make your own.",
+      "build": "{name} can't be bought alone. Choose a partner and take the two home together.",
+      "none": "{name} can't be bought alone, and there is no partner here right now. Ask me on WhatsApp.",
+      "see": "See pairs"
+    },
     "others": "More rabbits",
     "facts": "About {name}",
     "order": "Order {name}",
@@ -580,7 +588,9 @@
         "salePrice": "Sale price (PKR, optional)",
         "salePriceHint": "Lower than the price. Empty means no discount.",
         "quantity": "How many",
-        "quantityHint": "More than 1 when you have several just like this one. Each sale takes one off."
+        "quantityHint": "More than 1 when you have several just like this one. Each sale takes one off.",
+        "pairOnly": "Sell only as a pair",
+        "pairOnlyHint": "Buyers still see this rabbit, with a note that it can't be bought alone, and are led to its pairs."
       },
       "errors": {
         "name": "Please write a name.",
@@ -604,6 +614,7 @@
       "cancel": "Cancel",
       "onSale": "Sale",
       "many": "{count} here",
+      "pairOnly": "Pair only",
       "seeOrder": "See its order",
       "recordSale": "Sold it? Write in the sale"
     },

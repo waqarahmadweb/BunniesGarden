@@ -93,7 +93,7 @@ export function ReadyPairs({
                         </p>
                         {pair.saving > 0 && (
                           <p className="text-small text-muted line-through">
-                            {pair.hasOwnPrice
+                            {pair.separately
                               ? t('ready.separately', {
                                   amount: money(pair.before),
                                 })

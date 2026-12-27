@@ -23,7 +23,7 @@ import { site } from '@/config/site';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import type { Locale } from '@/i18n/routing';
-import { shopData, shopSlugs, soldRabbit } from '@/lib/shop';
+import { shopData, shopSlugs, soldRabbit, type ShopPair } from '@/lib/shop';
 import { whatsappLink } from '@/lib/whatsapp';
 import { siteSettings } from '@/lib/settings';
 import { shareMetadata } from '@/lib/seo';
@@ -87,9 +87,22 @@ export default async function RabbitPage({
     }),
     { path: `/rabbits/${rabbit.slug}`, locale: await getLocale() },
   );
-  const pair = data.pairs.find(
+  const pairs = data.pairs.filter(
     (p) => p.maleId === rabbit.id || p.femaleId === rabbit.id,
   );
+  // Sold only as a pair: no way to order it alone, its pairs come first.
+  const pairOnly = rabbit.status === 'for_sale' && rabbit.pairOnly;
+  const hasPartner = data.forSale.some((r) => r.sex !== rabbit.sex);
+  const canOrder = rabbit.status === 'for_sale' && (!pairOnly || hasPartner);
+  const build = `/pairs?pick=${rabbit.slug}#build`;
+  // On phones: the order form, or where the pairs of this one are.
+  const barHref = !pairOnly
+    ? `/order?rabbit=${rabbit.slug}`
+    : pairs.length === 0
+      ? build
+      : pairs.length === 1
+        ? `/pairs/${pairs[0].slug}`
+        : '#pairs';
   const others = data.rabbits.filter((r) => r.id !== rabbit.id).slice(0, 3);
 
   const facts = [
@@ -105,14 +118,17 @@ export default async function RabbitPage({
 
   return (
     <div className="font-sans">
-      <ProductData
-        name={`${rabbit.name}, ${rabbit.breedName}`}
-        description={rabbit.about}
-        path={`/rabbits/${rabbit.slug}`}
-        price={rabbit.price}
-        status={rabbit.status === 'reserved' ? 'reserved' : 'for_sale'}
-        photos={rabbit.photos}
-      />
+      {/* Search engines would offer it at this price alone. */}
+      {!rabbit.pairOnly && (
+        <ProductData
+          name={`${rabbit.name}, ${rabbit.breedName}`}
+          description={rabbit.about}
+          path={`/rabbits/${rabbit.slug}`}
+          price={rabbit.price}
+          status={rabbit.status === 'reserved' ? 'reserved' : 'for_sale'}
+          photos={rabbit.photos}
+        />
+      )}
       <section className="bg-meadow">
         <div className="mx-auto max-w-(--container-page) px-6 pt-8 pb-16">
           <Link
@@ -168,6 +184,35 @@ export default async function RabbitPage({
                 )}
               </div>
 
+              {pairOnly && (
+                <div
+                  id="pairs"
+                  className="intro-3 flex scroll-mt-20 flex-col gap-3 rounded-xl bg-accent-soft p-5"
+                >
+                  <h2 className="flex items-center gap-2 font-display text-h3">
+                    <HeartIcon className="size-5 shrink-0" />
+                    {t('pairOnly.title')}
+                  </h2>
+                  <p className="text-body">
+                    {t(
+                      pairs.length > 0
+                        ? 'pairOnly.ready'
+                        : hasPartner
+                          ? 'pairOnly.build'
+                          : 'pairOnly.none',
+                      { name: rabbit.name },
+                    )}
+                  </p>
+                  {pairs.map((pair) => (
+                    <PairLink
+                      key={pair.id}
+                      pair={pair}
+                      title={tHome('ready.see')}
+                    />
+                  ))}
+                </div>
+              )}
+
               <FreeGifts />
 
               <dl className="intro-3 grid grid-cols-2 gap-3">
@@ -209,7 +254,7 @@ export default async function RabbitPage({
                   phones the first two are in the bar at the bottom */}
               <div className="intro-4 flex flex-wrap items-center gap-3">
                 {/* A reserved rabbit can only be asked about, not ordered or paired. */}
-                {rabbit.status === 'for_sale' && (
+                {rabbit.status === 'for_sale' && !pairOnly && (
                   <>
                     <Link
                       href={`/order?rabbit=${rabbit.slug}`}
@@ -226,16 +271,16 @@ export default async function RabbitPage({
                   aria-label={t('ask', { name: rabbit.name })}
                   className={cn(
                     'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card',
-                    // On phones it is in the bar, which a reserved one lacks.
-                    rabbit.status === 'for_sale' && 'max-lg:hidden',
+                    // On phones it is in the bar, when there is one.
+                    canOrder && 'max-lg:hidden',
                   )}
                 >
                   <ChatIcon className="size-4" />
                   {tHeader('whatsapp')}
                 </a>
-                {rabbit.status === 'for_sale' && (
+                {canOrder && (
                   <Link
-                    href={`/pairs?pick=${rabbit.slug}#build`}
+                    href={build}
                     className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-card text-brand ring-1 ring-border"
                   >
                     <HeartIcon className="size-4" />
@@ -247,43 +292,13 @@ export default async function RabbitPage({
 
               <DeliveryInfo />
 
-              {pair && (
-                <Link
-                  href={`/pairs/${pair.slug}`}
-                  className="intro-5 flex items-center gap-4 rounded-xl bg-hay p-4 transition-transform duration-(--duration-base) hover:-translate-y-0.5"
-                >
-                  <span className="flex shrink-0">
-                    <RabbitArt
-                      coat={pair.male.coat}
-                      lop={pair.male.lop}
-                      className="size-12"
-                    />
-                    <RabbitArt
-                      coat={pair.female.coat}
-                      lop={pair.female.lop}
-                      className="size-12"
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-small font-bold">
-                      {t('inPair', { name: rabbit.name })}
-                    </span>
-                    <span className="block text-small text-muted">
-                      <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
-                      <bdi>{pair.female.name}</bdi> ·{' '}
-                      <bdi>{format.number(pair.price, 'money')}</bdi>
-                      {pair.saving > 0 && (
-                        <>
-                          {' · '}
-                          {tHome('ready.save', {
-                            amount: format.number(pair.saving, 'money'),
-                          })}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                  <ArrowIcon className="size-5 shrink-0 text-brand" />
-                </Link>
+              {!pairOnly && pairs[0] && (
+                <div className="intro-5">
+                  <PairLink
+                    pair={pairs[0]}
+                    title={t('inPair', { name: rabbit.name })}
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -301,16 +316,58 @@ export default async function RabbitPage({
         </ul>
       </section>
 
-      {rabbit.status === 'for_sale' && (
+      {canOrder && (
         <OrderBar
           name={rabbit.name}
           detail={price}
-          href={`/order?rabbit=${rabbit.slug}`}
-          label={tHeader('order')}
+          href={barHref}
+          label={pairOnly ? t('pairOnly.see') : tHeader('order')}
           ask={ask}
           askLabel={t('ask', { name: rabbit.name })}
         />
       )}
     </div>
+  );
+}
+
+// One ready-made pair as a line to tap: the two, the price and the saving.
+async function PairLink({ pair, title }: { pair: ShopPair; title: string }) {
+  const tHome = await getTranslations('Home');
+  const format = await getFormatter();
+  return (
+    <Link
+      href={`/pairs/${pair.slug}`}
+      className="flex items-center gap-4 rounded-xl bg-hay p-4 transition-transform duration-(--duration-base) hover:-translate-y-0.5"
+    >
+      <span className="flex shrink-0">
+        <RabbitArt
+          coat={pair.male.coat}
+          lop={pair.male.lop}
+          className="size-12"
+        />
+        <RabbitArt
+          coat={pair.female.coat}
+          lop={pair.female.lop}
+          className="size-12"
+        />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-small font-bold">{title}</span>
+        <span className="block text-small text-muted">
+          <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
+          <bdi>{pair.female.name}</bdi> ·{' '}
+          <bdi>{format.number(pair.price, 'money')}</bdi>
+          {pair.saving > 0 && (
+            <>
+              {' · '}
+              {tHome('ready.save', {
+                amount: format.number(pair.saving, 'money'),
+              })}
+            </>
+          )}
+        </span>
+      </span>
+      <ArrowIcon className="size-5 shrink-0 text-brand" />
+    </Link>
   );
 }

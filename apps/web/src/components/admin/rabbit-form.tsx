@@ -261,6 +261,22 @@ export function RabbitForm({
         </Field>
       )}
 
+      <div className="flex flex-col gap-1 sm:col-span-2">
+        <label className="flex cursor-pointer items-center gap-3 py-2 text-body font-bold">
+          <input
+            type="checkbox"
+            name="pairOnly"
+            defaultChecked={rabbit?.pairOnly}
+            aria-describedby="pairOnly-hint"
+            className="size-5 accent-brand"
+          />
+          {t('form.pairOnly')}
+        </label>
+        <p id="pairOnly-hint" className="text-small text-muted">
+          {t('form.pairOnlyHint')}
+        </p>
+      </div>
+
       {status === 'sold' && !inOrder && (
         <>
           <Field id="soldOn" label={t('form.soldOn')}>

@@ -1,0 +1,1 @@
+ALTER TABLE "rabbits" ADD COLUMN "pair_only" boolean DEFAULT false NOT NULL;

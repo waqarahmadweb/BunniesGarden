@@ -72,7 +72,7 @@ export async function submitOrder(
   } = {};
   const [kind, key] = input.item.split(':');
   if (kind === 'rabbit') {
-    const rabbit = rabbits.find((r) => r.slug === key);
+    const rabbit = rabbits.find((r) => r.slug === key && !r.pairOnly);
     if (rabbit) {
       item = `${rabbit.name} (${rabbit.breedName}), ${money(rabbit.price)}`;
       ids.rabbitId = rabbit.id;

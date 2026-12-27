@@ -180,6 +180,11 @@ function RabbitRow({
               {t('onSale')}
             </span>
           )}
+          {rabbit.status !== 'sold' && rabbit.pairOnly && (
+            <span className="ms-2 rounded-full bg-accent-soft px-2 py-0.5 text-tiny font-bold text-ink">
+              {t('pairOnly')}
+            </span>
+          )}
           {rabbit.status !== 'sold' && rabbit.quantity > 1 && (
             <span className="ms-2 rounded-full bg-chip px-2 py-0.5 text-tiny font-bold text-ink">
               {t('many', { count: rabbit.quantity })}

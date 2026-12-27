@@ -51,7 +51,9 @@ export default async function OrderPage() {
       .map((rabbit) => choiceOf(rabbit, rabbit.slug));
 
   const options: OrderOptions = {
-    rabbits: rabbits.map((rabbit) => choiceOf(rabbit, `rabbit:${rabbit.slug}`)),
+    rabbits: rabbits
+      .filter((rabbit) => !rabbit.pairOnly)
+      .map((rabbit) => choiceOf(rabbit, `rabbit:${rabbit.slug}`)),
     pairs: pairs.map((pair) => ({
       value: `pair:${pair.id}`,
       name: `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}`,
