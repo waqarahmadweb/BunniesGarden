@@ -29,6 +29,8 @@ A small rabbit business site with two sides:
 
 - **One database** (Neon) serves both local and live: local test edits show
   on the live site.
+- **Migrations run by themselves** on each live deploy, before the build
+  (`apps/web/vercel.json`). What reaches master changes the live data.
 - **Photos** go to Cloudinary (`CLOUDINARY_URL`).
 - `/api/health` answers yes or no per service and names any missing
   setting, never a value. Check it after each deploy.
