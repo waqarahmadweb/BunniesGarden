@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { webAppName } from '@/lib/web-app';
 
@@ -17,10 +18,11 @@ export async function generateMetadata() {
 }
 
 // The admin is for the owner only: kept out of search, guarded per page.
+// Its provider sends every text, with the admin's own.
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
 }

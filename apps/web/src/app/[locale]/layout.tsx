@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { env } from '@/config/env';
 import { fontVariables } from '@/config/fonts';
 import { site } from '@/config/site';
@@ -40,6 +40,8 @@ export default async function RootLayout({
 }: LayoutProps<'/[locale]'>) {
   const locale = await getLocale();
   const settings = await siteSettings();
+  // The admin's texts stay out of the shop's pages; its layout adds them.
+  const shopMessages = { ...(await getMessages()), Admin: undefined };
 
   return (
     <html
@@ -51,7 +53,7 @@ export default async function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={shopMessages}>
           {/* Contact details from the database, for parts in the browser */}
           <SiteSettingsProvider value={settings}>
             {children}
