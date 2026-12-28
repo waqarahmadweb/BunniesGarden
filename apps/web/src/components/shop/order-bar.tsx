@@ -16,8 +16,8 @@ export function OrderBar({
   detail: string;
   href: string;
   label: string;
-  // The WhatsApp chat about it.
-  ask: string;
+  // The WhatsApp chat about it. Without one there is only the main button.
+  ask?: string;
   askLabel: string;
 }) {
   return (
@@ -31,15 +31,17 @@ export function OrderBar({
           <p className="font-display text-h3 text-brand">{detail}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={ask}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={askLabel}
-            className="grid size-12 place-items-center rounded-full bg-whatsapp text-white"
-          >
-            <ChatIcon className="size-6" />
-          </a>
+          {ask && (
+            <a
+              href={ask}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={askLabel}
+              className="grid size-12 place-items-center rounded-full bg-whatsapp text-white"
+            >
+              <ChatIcon className="size-6" />
+            </a>
+          )}
           <Link
             href={href}
             className="inline-flex min-h-12 items-center rounded-full bg-brand px-8 text-body font-bold text-white"

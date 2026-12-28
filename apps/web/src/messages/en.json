@@ -182,7 +182,8 @@
       "ready": "{name} can't be bought alone. Take {name} home with a partner: pick a pair here, or make your own.",
       "build": "{name} can't be bought alone. Choose a partner and take the two home together.",
       "none": "{name} can't be bought alone, and there is no partner here right now. Ask me on WhatsApp.",
-      "see": "See pairs"
+      "see": "See pairs",
+      "askMessage": "Hi, I am interested in {name} ({breed}) from {brand}. I know {name} is sold only as a pair. Which pairs can I get?"
     },
     "others": "More rabbits",
     "facts": "About {name}",

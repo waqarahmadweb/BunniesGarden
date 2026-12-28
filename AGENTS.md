@@ -69,8 +69,8 @@ These are the business rules. Code follows them; change them here first.
 - The shop shows only rabbits that are for sale. Reserved ones show with a
   "Reserved" mark and can't be picked.
 - A rabbit can be **sold only as a pair**. It shows in the shop with a notice
-  and leads to its pairs; buyers can't order it alone. The owner still can
-  write in a sale of it alone.
+  and leads to its pairs; buyers can't order it alone, and its WhatsApp message
+  asks which pairs there are. The owner still can write in a sale of it alone.
 
 ### Prices
 

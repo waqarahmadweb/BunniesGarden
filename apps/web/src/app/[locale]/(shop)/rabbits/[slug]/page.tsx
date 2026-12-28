@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
+import { PairCover } from '@/components/pairs/pair-cover';
 import { RabbitArt } from '@/components/rabbits/rabbit-art';
 import { PhotoGallery } from '@/components/rabbits/photo-gallery';
 import { SoldRabbitPage } from '@/components/rabbits/sold-rabbit';
@@ -79,7 +80,8 @@ export default async function RabbitPage({
     rabbit.sex === 'male' ? tHome('rabbit.male') : tHome('rabbit.female');
   const ask = whatsappLink(
     contact.whatsapp,
-    t('askMessage', {
+    // Never a promise to sell alone one that leaves only as a pair.
+    t(rabbit.pairOnly ? 'pairOnly.askMessage' : 'askMessage', {
       name: rabbit.name,
       breed: rabbit.breedName,
       brand: site.name,
@@ -272,7 +274,7 @@ export default async function RabbitPage({
                   className={cn(
                     'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-body font-bold transition duration-(--duration-fast) hover:-translate-y-0.5 bg-whatsapp text-white shadow-card',
                     // On phones it is in the bar, when there is one.
-                    canOrder && 'max-lg:hidden',
+                    canOrder && !pairOnly && 'max-lg:hidden',
                   )}
                 >
                   <ChatIcon className="size-4" />
@@ -322,7 +324,7 @@ export default async function RabbitPage({
           detail={price}
           href={barHref}
           label={pairOnly ? t('pairOnly.see') : tHeader('order')}
-          ask={ask}
+          ask={pairOnly ? undefined : ask}
           askLabel={t('ask', { name: rabbit.name })}
         />
       )}
@@ -330,44 +332,40 @@ export default async function RabbitPage({
   );
 }
 
-// One ready-made pair as a line to tap: the two, the price and the saving.
+// One ready-made pair as a card to tap: its cover, the price and the saving.
 async function PairLink({ pair, title }: { pair: ShopPair; title: string }) {
   const tHome = await getTranslations('Home');
   const format = await getFormatter();
+  const names = `${pair.male.name} ${tHome('ready.and')} ${pair.female.name}`;
   return (
     <Link
       href={`/pairs/${pair.slug}`}
-      className="flex items-center gap-4 rounded-xl bg-hay p-4 transition-transform duration-(--duration-base) hover:-translate-y-0.5"
+      className="group block overflow-hidden rounded-xl bg-card shadow-card transition duration-(--duration-base) hover:-translate-y-0.5 hover:shadow-pop"
     >
-      <span className="flex shrink-0">
-        <RabbitArt
-          coat={pair.male.coat}
-          lop={pair.male.lop}
-          className="size-12"
-        />
-        <RabbitArt
-          coat={pair.female.coat}
-          lop={pair.female.lop}
-          className="size-12"
-        />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-small font-bold">{title}</span>
-        <span className="block text-small text-muted">
-          <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
-          <bdi>{pair.female.name}</bdi> ·{' '}
-          <bdi>{format.number(pair.price, 'money')}</bdi>
-          {pair.saving > 0 && (
-            <>
-              {' · '}
-              {tHome('ready.save', {
-                amount: format.number(pair.saving, 'money'),
-              })}
-            </>
-          )}
+      <PairCover
+        pair={pair}
+        alt={names}
+        sizes="(min-width: 1024px) 36rem, 100vw"
+      />
+      <span className="flex items-center gap-4 p-4">
+        <span className="min-w-0 flex-1">
+          <span className="block text-small font-bold">{title}</span>
+          <span className="block text-small text-muted">
+            <bdi>{pair.male.name}</bdi> {tHome('ready.and')}{' '}
+            <bdi>{pair.female.name}</bdi> ·{' '}
+            <bdi>{format.number(pair.price, 'money')}</bdi>
+            {pair.saving > 0 && (
+              <>
+                {' · '}
+                {tHome('ready.save', {
+                  amount: format.number(pair.saving, 'money'),
+                })}
+              </>
+            )}
+          </span>
         </span>
+        <ArrowIcon className="size-5 shrink-0 text-brand" />
       </span>
-      <ArrowIcon className="size-5 shrink-0 text-brand" />
     </Link>
   );
 }
