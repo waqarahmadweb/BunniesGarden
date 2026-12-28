@@ -31,7 +31,9 @@ export function OrderActions({
   // The price box: open to mark the order sold, or only to change the price.
   const [pricing, setPricing] = useState<'done' | 'price' | null>(null);
   const [amount, setAmount] = useState('');
-  const [wrongPrice, setWrongPrice] = useState(false);
+  const [wrongPrice, setWrongPrice] = useState<'price' | 'advance' | null>(
+    null,
+  );
   const [taken, setTaken] = useState(false);
   const next = orderNext[status];
 
@@ -47,7 +49,7 @@ export function OrderActions({
   };
   const openPrice = (why: 'done' | 'price') => {
     setAmount(price === null ? '' : String(price));
-    setWrongPrice(false);
+    setWrongPrice(null);
     setAsking(false);
     setPricing(why);
   };
@@ -61,23 +63,22 @@ export function OrderActions({
           ? await moveOrder(id, 'done', value)
           : await saveOrderPrice(id, value);
       setTaken(answer === 'taken');
-      setWrongPrice(answer === 'price');
-      if (answer !== 'price') setPricing(null);
+      const wrong = answer === 'price' || answer === 'advance' ? answer : null;
+      setWrongPrice(wrong);
+      if (!wrong) setPricing(null);
     });
   };
 
   if (pricing) {
+    const paidError =
+      wrongPrice && t(wrongPrice === 'advance' ? 'belowAdvance' : 'paidError');
     return (
       <form
         onSubmit={savePrice}
         noValidate
         className="flex flex-col gap-3 motion-safe:animate-pop"
       >
-        <Field
-          id="paid"
-          label={t('paid')}
-          error={wrongPrice ? t('paidError') : null}
-        >
+        <Field id="paid" label={t('paid')} error={paidError}>
           <input
             id="paid"
             type="number"
@@ -90,12 +91,8 @@ export function OrderActions({
             autoFocus
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
-            aria-describedby={describedBy(
-              'paid',
-              undefined,
-              wrongPrice ? t('paidError') : null,
-            )}
-            className={inputClass(wrongPrice ? t('paidError') : null)}
+            aria-describedby={describedBy('paid', undefined, paidError)}
+            className={inputClass(paidError)}
           />
         </Field>
         <SubmitButton

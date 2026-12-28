@@ -802,6 +802,7 @@
       "undoSure": "Yes, undo it",
       "paid": "Paid in total (PKR)",
       "paidError": "Please write the price in whole rupees.",
+      "belowAdvance": "This is less than the advance already paid. Change the advance first, or write a higher price.",
       "changePrice": "Change the price",
       "savePrice": "Save price",
       "goBack": "Back",

@@ -38,7 +38,7 @@ export async function moveOrder(
   to: OrderStatus,
   // What was paid in the end, when it is marked sold.
   paid?: number,
-): Promise<'ok' | 'taken' | 'price'> {
+): Promise<'ok' | 'taken' | 'price' | 'advance'> {
   await assertAdmin();
   if (paid !== undefined && !isPrice(paid)) return 'price';
   const order = await orderById(id);
@@ -48,6 +48,8 @@ export async function moveOrder(
     refresh();
     return 'taken';
   }
+  // The advance is part of what was paid, never more.
+  if (paid !== undefined && paid < order.advance) return 'advance';
 
   const takes = takesOfEach(order);
   const wasHeld = order.status === 'confirmed' ? -takes : 0;
@@ -87,11 +89,13 @@ export async function moveOrder(
 export async function saveOrderPrice(
   id: string,
   price: number,
-): Promise<'ok' | 'price'> {
+): Promise<'ok' | 'price' | 'advance'> {
   await assertAdmin();
   if (!isPrice(price)) return 'price';
   const order = await orderById(id);
   if (!order || order.status === 'cancelled') return 'ok';
+  // The advance is part of the price, never more.
+  if (price < order.advance) return 'advance';
 
   // Rabbits that left with this order keep their price on record too.
   const sales = await saleOrders();
