@@ -1,4 +1,5 @@
 import 'server-only';
+import { cacheLife } from 'next/cache';
 import { serverEnv } from '@/config/server-env';
 import type { Photo } from '@/db/schema';
 
@@ -13,8 +14,13 @@ export function cloudinaryAccount() {
   };
 }
 
-// Whether Cloudinary accepts our key: its "ping" call answers "ok".
+// Whether Cloudinary accepts our key: its "ping" call answers "ok". Asked at
+// most about once a minute, however often the public health page is opened:
+// each call counts toward Cloudinary's hourly limit.
 export async function cloudinaryWorks() {
+  'use cache: remote';
+  cacheLife({ stale: 60, revalidate: 60, expire: 300 });
+
   const { cloudName, apiKey, apiSecret } = cloudinaryAccount();
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${cloudName}/ping`,
@@ -44,7 +50,9 @@ export async function signParams(params: Record<string, string | number>) {
     .join('');
 }
 
-// Deletes a photo from Cloudinary. A photo already gone counts as done.
+// Deletes a photo from Cloudinary. A photo already gone counts as done. When
+// Cloudinary can't be reached it answers false and never throws, so the change
+// around it still goes through; the daily clean-up deletes the file later.
 export async function destroyPhoto(photo: Photo) {
   if (!photo.publicId) return;
   const publicId = photo.publicId;
@@ -61,9 +69,10 @@ export async function destroyPhoto(photo: Photo) {
     {
       method: 'POST',
       body,
+      signal: AbortSignal.timeout(10_000),
     },
-  );
-  return response.ok;
+  ).catch(() => null);
+  return response?.ok ?? false;
 }
 
 type Used = { usage?: number; limit?: number; used_percent?: number };
