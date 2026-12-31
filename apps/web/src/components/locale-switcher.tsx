@@ -21,9 +21,10 @@ export function LocaleSwitcher() {
             href={pathname}
             locale={locale}
             lang={locale}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-chip px-4 text-body font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-meadow"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-chip px-3 sm:px-4 text-body font-bold text-ink transition-colors duration-(--duration-fast) hover:bg-meadow"
           >
-            <GlobeIcon className="size-5" />
+            {/* Phones have no room for it beside the other buttons. */}
+            <GlobeIcon className="hidden size-5 sm:block" />
             {/* Each language's own name ("اردو"), from the browser's Intl data. */}
             {new Intl.DisplayNames([locale], { type: 'language' }).of(locale)}
           </Link>

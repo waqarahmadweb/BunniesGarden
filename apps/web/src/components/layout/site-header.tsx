@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { InstallButton } from '@/components/install-button';
 import { Logo } from '@/components/layout/logo';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { ShareMenu } from '@/components/shop/share-menu';
 import { useSiteSettings } from '@/components/site-settings';
 import {
   BookIcon,
@@ -57,7 +58,7 @@ const morePages = pages.filter(({ href }) => !isTab(href));
 
 // Shop header: sticky, see-through with a blur. Wide screens show four short
 // links, with the shop pages in a panel; phones get a bar with big tabs at the
-// bottom. Language and WhatsApp are always in sight.
+// bottom. Language, share and WhatsApp are always in sight.
 export function SiteHeader() {
   const t = useTranslations('Header');
   const tHome = useTranslations('Home');
@@ -66,11 +67,11 @@ export function SiteHeader() {
   // A menu belongs to the page it was opened on, so it closes by itself when
   // the page changes (a menu link or the language switch).
   const [opened, setOpened] = useState<{
-    menu: 'shop' | 'more';
+    menu: 'shop' | 'more' | 'share';
     on: string;
   } | null>(null);
   const open = opened?.on === pathname ? opened.menu : null;
-  const toggle = (menu: 'shop' | 'more') =>
+  const toggle = (menu: 'shop' | 'more' | 'share') =>
     setOpened(open === menu ? null : { menu, on: pathname });
   const close = () => setOpened(null);
   const box = useRef<HTMLDivElement>(null);
@@ -140,7 +141,7 @@ export function SiteHeader() {
         />
       )}
       <header className="sticky top-0 z-(--z-header) border-b border-border bg-card/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-(--container-page) items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="relative mx-auto flex max-w-(--container-page) items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
           <Link
             href="/"
             aria-label={t('home', { brand: site.name })}
@@ -197,8 +198,13 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <LocaleSwitcher />
+            <ShareMenu
+              open={open === 'share'}
+              onToggle={() => toggle('share')}
+              onClose={close}
+            />
             <a
               href={whatsappLink(
                 contact.whatsapp,

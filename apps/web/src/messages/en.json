@@ -363,7 +363,12 @@
   "Share": {
     "share": "Share",
     "copied": "Link copied",
-    "copy": "Copy the link to this pair"
+    "copy": "Copy the link to this pair",
+    "page": "Share this page",
+    "link": "Link to this page",
+    "copyLink": "Copy link",
+    "whatsapp": "Send on WhatsApp",
+    "more": "Other apps"
   },
   "Delivery": {
     "title": "Delivery"
